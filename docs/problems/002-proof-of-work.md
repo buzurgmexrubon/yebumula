@@ -1,4 +1,4 @@
-# Problem 002 — Proof of work and progress visibility
+# Problem 002 — Proof of work
 
 Status: accepted
 Date: 2026-12-10
@@ -9,11 +9,6 @@ When the agent says "done", the claim proves nothing. Two questions follow:
 
 1. What proves the work was done at all?
 2. What proves it was done correctly?
-
-The user should not have to read every action in chat: that duplicates work and
-disappears into the scroll. The user needs to see the current stage at a glance,
-open the relevant part when needed, and get details only in logs. Lean-style: if
-the work is proven, the individual steps do not matter.
 
 ## Solution
 
@@ -57,31 +52,13 @@ for every criterion; missing evidence means `failed` or `blocked`, never `done`.
 - `verifying`: evidence has been collected and the kernel is checking it.
 - Only the core performs transitions.
 
-### 5. Board
-
-- The board is a projection of the append-only log, not separately maintained
-  state. Restart and resume rebuild it from the log.
-- Columns: **To do / In progress / Blocked / Verify / Done**.
-- A card shows the title, the state, and one line of evidence (for example
-  "3/3 checks passed"). Expanding it shows the evidence records and log links.
-- The board carries no detail; detail lives in the log.
-
-### 6. UI
-
-- A local web dashboard bound to `127.0.0.1`, read-only, refreshed automatically
-  when the log changes.
-- CLI fallback: `yebumula board` prints the same board as text.
-- Chat is not a progress channel: chat carries questions, decisions and a short
-  final summary; progress lives on the board.
-- The dashboard is never exposed beyond localhost by default.
-
-### 7. Boundaries
+### 5. Boundaries
 
 - A one-step task gets only the success check; no full evidence bundle.
 - A hard task or a retry gets the full evidence per criterion.
 - The kernel stays small and trusted; checkers are code, not model judgments.
 
-### 8. Security
+### 6. Security
 
 - Verifier commands run through the policy gate and sandbox with timeouts
   (see [001](001-evidence-and-stopping.md)).
@@ -90,8 +67,8 @@ for every criterion; missing evidence means `failed` or `blocked`, never `done`.
 ## Rationale
 
 - Lean analogy: a proof is accepted by the kernel, not by the prover's claim;
-  the steps do not matter, the checked result does.
+  the result is checked, the steps do not matter.
 - Reliability: state transitions and evidence are mechanical, so a model error
   or a dishonest claim cannot mark work as done.
-- Usability: the user sees the stage and the evidence on demand; chat stays for
-  dialogue.
+- A progress view can then show the checked result without duplicating the work
+  (see [003](003-progress-board.md)).
