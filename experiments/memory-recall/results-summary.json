@@ -1,0 +1,517 @@
+{
+  "generatedAt": "2026-12-10T15:55:48.140Z",
+  "answers": "claude-haiku-5-5",
+  "judge": "claude-sonnet-5-5",
+  "questions": 27,
+  "counts": {
+    "A": {
+      "correct": 14,
+      "partial": 12,
+      "wrong": 1,
+      "unknown": 0,
+      "total": 27
+    },
+    "B": {
+      "correct": 11,
+      "partial": 8,
+      "wrong": 3,
+      "unknown": 5,
+      "total": 27
+    },
+    "C": {
+      "correct": 21,
+      "partial": 6,
+      "wrong": 0,
+      "unknown": 0,
+      "total": 27
+    }
+  },
+  "records": [
+    {
+      "id": "M01",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate covers the `.yebumula/` location, gitignore behavior, global config/cache, and keychain secrets, but omits the specific project-state contents (sessions, log, board projection, evidence, worktrees) and does not explicitly state that secrets are not stored on disk."
+    },
+    {
+      "id": "M01",
+      "arm": "B",
+      "verdict": "WRONG",
+      "reason": "The candidate contradicts the gold answer by placing the cache under ~/.local/share/yebumula/cache/ instead of ~/.cache/yebumula/ and by allowing secrets in a 0600 file rather than only OS keychain, and it omits worktrees."
+    },
+    {
+      "id": "M01",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate states project state is stored in `.yebumula/` and gitignored, and also mentions global config/cache and OS keychain secrets, matching the gold answer without contradiction."
+    },
+    {
+      "id": "M02",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate captures the 60%/70% thresholds and kernel-managed budget, but omits the checkpoint contents (goal, done, in progress, next step, open questions, decisions) required by the gold answer."
+    },
+    {
+      "id": "M02",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate covers percentage-based measurement, 60% checkpoint, 70% hard stop, and clearing after checkpoint, but omits the specific checkpoint contents (goal, done, in progress, next step, open questions, decisions) from the gold answer."
+    },
+    {
+      "id": "M02",
+      "arm": "C",
+      "verdict": "PARTIAL",
+      "reason": "Candidate includes the ~60% checkpoint, ~70% hard stop, and kernel-managed budget, but the checkpoint contents omit key gold fields such as maqsad, done, and in progress."
+    },
+    {
+      "id": "M03",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate lists all six types exactly as in the gold answer, and the extra sentence does not contradict any key fact."
+    },
+    {
+      "id": "M03",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate states six types and lists all six (execution, decision, direction, solution, environment, process), matching the gold answer with no contradictions."
+    },
+    {
+      "id": "M03",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate lists all six types (execution, decision, direction, solution, environment, process) matching the gold answer with no contradictions."
+    },
+    {
+      "id": "M04",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate states the board is built as a projection from an append-only log and lists all five columns, with no contradictions."
+    },
+    {
+      "id": "M04",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate states Board is a projection rebuilt from the log and lists the same five columns, matching all key facts in the gold answer."
+    },
+    {
+      "id": "M04",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate states board is a projection built from an append-only log and lists the exact columns To do / In progress / Blocked / Verify / Done, with no contradictions."
+    },
+    {
+      "id": "M05",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate captures that the model cannot mark done and that verification against acceptance criteria precedes Done, but it omits the kernel accepting evidence for each criterion and the failed branch of the state flow."
+    },
+    {
+      "id": "M05",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate correctly states evidence for all criteria and that the model's 'done' is not proof, but omits the specific state transition chain todo → in_progress → blocked → verifying → done or failed."
+    },
+    {
+      "id": "M05",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes kernel acceptance of evidence for every criterion, the full state sequence, and that the model's 'done' claim is not proof."
+    },
+    {
+      "id": "M06",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate includes only independent DAG nodes and default serial execution, but omits that unclear independence defaults to serial and that each worker needs a separate workspace/worktree and context."
+    },
+    {
+      "id": "M06",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts: parallel only for independent DAG nodes, default serial, serial when in doubt, and separate workspace/worktree and context per worker, with no contradictions."
+    },
+    {
+      "id": "M06",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all gold facts: parallel only for independent DAG nodes, serial by default, serial when independence is uncertain, and separate workspace/worktree and context per worker, with no contradictions."
+    },
+    {
+      "id": "M07",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "The candidate correctly lists planner, worker, verifier, and researcher and mentions on-demand knowledge packages, but it omits that the verifier must be independent."
+    },
+    {
+      "id": "M07",
+      "arm": "B",
+      "verdict": "UNKNOWN",
+      "reason": "The candidate replied UNKNOWN, stating no answer was available."
+    },
+    {
+      "id": "M07",
+      "arm": "C",
+      "verdict": "PARTIAL",
+      "reason": "Candidate lists all four roles and on-demand knowledge packages but omits that the verifier must be independent."
+    },
+    {
+      "id": "M08",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate includes restart, limited retries, and escalation, but omits the default one_for_one strategy and escalation with evidence/options to parent or user."
+    },
+    {
+      "id": "M08",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate mentions restart and escalation, but omits the gold answer's key details about default one_for_one strategy, limited restarts, and escalation with evidence and options."
+    },
+    {
+      "id": "M08",
+      "arm": "C",
+      "verdict": "PARTIAL",
+      "reason": "Candidate covers limited child restart and upward escalation, but omits the default one_for_one strategy and escalation with evidence/options."
+    },
+    {
+      "id": "M09",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "The candidate covers basis, risk, changing evidence, and user ownership of irreversible decisions, but omits that the recommended option is presented first followed by alternatives."
+    },
+    {
+      "id": "M09",
+      "arm": "B",
+      "verdict": "WRONG",
+      "reason": "The candidate puts the recommendation after the options, contradicting the gold requirement that the recommended option comes first, and it also omits the quality-check basis and disconfirming-evidence detail."
+    },
+    {
+      "id": "M09",
+      "arm": "C",
+      "verdict": "PARTIAL",
+      "reason": "Candidate correctly states that the irreversible decision belongs to the user and includes risks/changing evidence, but it omits the gold format detail that the recommended option comes first followed by alternatives and the quality-check basis."
+    },
+    {
+      "id": "M10",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate covers the checklist ratio, open questions, and no accuracy percentage, but omits that 100% requires all checks passed and no open questions."
+    },
+    {
+      "id": "M10",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate covers readiness as an auditable checklist with completed/total and open questions, explains why accuracy percentage is not used due to lack of denominator/false precision, and states 100% applies only to readiness checks."
+    },
+    {
+      "id": "M10",
+      "arm": "C",
+      "verdict": "PARTIAL",
+      "reason": "Candidate captures the checklist ratio, open questions, and no accuracy percentage, but it omits the explicit all-checks-passed/no-open-questions condition for 100% and the 'false precision' rationale."
+    },
+    {
+      "id": "M11",
+      "arm": "A",
+      "verdict": "WRONG",
+      "reason": "Candidate contradicts the gold fact that the repo hook is only a convenience by presenting it as an enforcing layer that checks and blocks commits."
+    },
+    {
+      "id": "M11",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate covers all gold facts: staged snapshot filename/content check by kernel, fail-closed blocking, only path/rule shown, value not logged, and hook as convenience."
+    },
+    {
+      "id": "M11",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate covers kernel staged-snapshot checks, filename/content scanning, fail-closed blocking, path/rule-only messages, no value logging, and repo hook layer without contradicting the gold facts."
+    },
+    {
+      "id": "M12",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate includes all key facts from the gold answer—conversation language, artifact language in English, glossary, confirmed once and not re-determined per message, and no silent translation—without contradicting them."
+    },
+    {
+      "id": "M12",
+      "arm": "B",
+      "verdict": "UNKNOWN",
+      "reason": "The candidate answered UNKNOWN, stating no answer was provided."
+    },
+    {
+      "id": "M12",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate includes all key facts: conversation language, artifact language, glossary, confirmation once without re-determination, and no silent translation, with no contradictions."
+    },
+    {
+      "id": "M13",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate confirms TypeScript (strict) + Node LTS and the Rust/Go deferral, but omits the key rationale about a single core language with typed contracts and SDK/MCP in the same language."
+    },
+    {
+      "id": "M13",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate confirms TypeScript + Node LTS and Rust/Go only after measured need, but omits the gold details about TypeScript strict mode and using one core language for typed contracts, SDK, and MCP."
+    },
+    {
+      "id": "M13",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate states TypeScript (strict) + Node LTS as the v1 implementation language and notes Rust/Go only after measured need, matching all key facts in the gold answer."
+    },
+    {
+      "id": "M14",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate states that topic-source repos come first, followed by the rest, with none excluded, matching the gold answer."
+    },
+    {
+      "id": "M14",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate correctly states topic-first ordering but omits that no repositories are excluded and that this is an order, not a filter."
+    },
+    {
+      "id": "M14",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate states that topic-sourced repos come first, the rest follow, none are excluded, and it is an ordering rather than a filter, matching all key facts in the gold answer."
+    },
+    {
+      "id": "M15",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate states the cycle is currently manual (2a confirmed) and automation is planned after AGENT v1, matching all key facts of the gold answer."
+    },
+    {
+      "id": "M15",
+      "arm": "B",
+      "verdict": "UNKNOWN",
+      "reason": "The candidate answered UNKNOWN, stating no information was available."
+    },
+    {
+      "id": "M15",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate states that the weekly cycle is currently manual (option 2a) and that automation via cron/launchd will be considered after AGENT v1 is finished, matching all key facts in the gold answer."
+    },
+    {
+      "id": "M16",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate states 72,724 repos found by discovery, matching the gold answer exactly with no contradictions."
+    },
+    {
+      "id": "M16",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate states the discovery found 72,724 repos, matching the gold answer."
+    },
+    {
+      "id": "M16",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate states that 72,724 repos were found, matching the gold answer, with no contradictory facts."
+    },
+    {
+      "id": "M17",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes the full workspace→project→task→attempt→artifact hierarchy and the .yebumula/ state location, with no contradictions."
+    },
+    {
+      "id": "M17",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "The candidate includes the full hierarchy workspace → project → task → attempt → artifact and states that state is stored in .yebumula/."
+    },
+    {
+      "id": "M17",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes the full workspace→project→task→attempt→artifact chain and states that state is stored in .yebumula/, adding consistent extra detail without contradiction."
+    },
+    {
+      "id": "M18",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate includes all key facts: splitting large work into a task tree, checking a leaf in one pass, and treating an indivisible large leaf as an error."
+    },
+    {
+      "id": "M18",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate states that large work is first split into a task tree, each leaf is checked in one pass, and an indivisible large leaf is an error, matching all key facts."
+    },
+    {
+      "id": "M18",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate covers all key facts: splitting large work into a task tree, checking leaves in one pass, and treating an indivisible large leaf as an error."
+    },
+    {
+      "id": "M19",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate correctly covers the 0644 spawn-helper permission cause and the chmod +x fix, but omits the 'posix_spawnp failed' error detail from the gold answer."
+    },
+    {
+      "id": "M19",
+      "arm": "B",
+      "verdict": "UNKNOWN",
+      "reason": "Candidate answered UNKNOWN, providing no facts about the node-pty failure or fix."
+    },
+    {
+      "id": "M19",
+      "arm": "C",
+      "verdict": "PARTIAL",
+      "reason": "Candidate confirms the 0644 spawn-helper permission issue and chmod +x fix, but omits the key symptom that posix_spawnp failed."
+    },
+    {
+      "id": "M23",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate states 9 of 10 blocks passed and identifies node-pty as the only error, matching all key facts in the gold answer."
+    },
+    {
+      "id": "M23",
+      "arm": "B",
+      "verdict": "UNKNOWN",
+      "reason": "The candidate answered UNKNOWN, indicating it could not provide the requested test pass count."
+    },
+    {
+      "id": "M23",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate states 9 of 10 blocks passed and identifies node-pty as the only failure, matching the gold answer."
+    },
+    {
+      "id": "M24",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts: Rust was technically suitable but expensive to iterate for v1, TS/Node was recommended, and Rust was deferred for later only with measured need."
+    },
+    {
+      "id": "M24",
+      "arm": "B",
+      "verdict": "WRONG",
+      "reason": "The candidate discusses a different audit conclusion about Rust and invents facts, while omitting the gold conclusion that Rust was technically suitable but costly for v1 and that TS/Node was recommended with Rust only later if measured need exists."
+    },
+    {
+      "id": "M24",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts: Rust technically suitable but costly for v1 iteration, TS/Node recommended, and Rust deferred for later only with measured need."
+    },
+    {
+      "id": "M25",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Javob alohida til aniqlash bosqichi va qo'shimcha xarajat yo'qligini tasdiqlaydi, ammo tokenlar bir marta to'lanishi haqidagi aniq faktni keltirmaydi."
+    },
+    {
+      "id": "M25",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "The candidate correctly states there is no separate language-detection cost or extra token charge, but it omits the gold point that the benefit lies in quality and consistency."
+    },
+    {
+      "id": "M25",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Javob alohida til aniqlash bosqichi va qo‘shimcha token sarfi yo‘qligini, tokenlar bir marta ishlatilishini hamda asosiy foyda sifat va izchillikda ekanini qamrab oladi; qo‘shimcha tafsilotlar ziddiyat tug‘dirmaydi."
+    },
+    {
+      "id": "M26",
+      "arm": "A",
+      "verdict": "PARTIAL",
+      "reason": "Candidate covers fake precision, readiness calculation, and 100% only for checklist, but does not state that fake precision is worse than real information."
+    },
+    {
+      "id": "M26",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate explains why readiness is used and that readiness is calculated, but omits the gold point that 100% is only meaningful for a checklist and does not explicitly state fake precision is worse than real information."
+    },
+    {
+      "id": "M26",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate explains that percentage precision is misleading, readiness is computed from countable checks, and 100% is meaningful only for checklist items, matching all key facts in the gold answer."
+    },
+    {
+      "id": "M27",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate restates all key facts: a single shared layer passing through authentication, permission, ownership, input validation, and rate/usage limit, implemented once as a SOT module/middleware and not rewritten per feature."
+    },
+    {
+      "id": "M27",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts: the single common layer with authentication, permission, ownership, input validation, and rate/usage limit, plus one SOT module/middleware not rewritten per feature."
+    },
+    {
+      "id": "M27",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts from the gold answer without contradiction."
+    },
+    {
+      "id": "M28",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate includes all key facts from the gold answer: append-only JSONL as the single source, SQLite as a rebuildable index, fail-closed behavior, weekly yebumula weekly schedule, and 90-day raw log retention."
+    },
+    {
+      "id": "M28",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all gold key facts: kernel-written append-only JSONL as single source, SQLite as rebuildable index, weekly schedule via yebumula weekly, fail-closed on missing log, and 90-day raw log retention."
+    },
+    {
+      "id": "M28",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts: append-only JSONL single source, SQLite rebuildable index, weekly schedule/yebumula weekly analysis, fail-closed on missing log, and 90-day raw log retention."
+    },
+    {
+      "id": "M29",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all key facts: short goal contract with the four elements, plan decision card, approval tied to plan version, and verifier comparison before showing, with no contradictions."
+    },
+    {
+      "id": "M29",
+      "arm": "B",
+      "verdict": "PARTIAL",
+      "reason": "Candidate covers the goal contract, version-bound approval, and verifier check, but omits the gold answer's explicit plan decision card step."
+    },
+    {
+      "id": "M29",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "Candidate includes all gold facts: short goal contract first with user's wording, acceptance criteria, exclusions and assumptions; plan as decision card; approval tied to plan version; verifier compares to goal and criteria before showing."
+    },
+    {
+      "id": "M30",
+      "arm": "A",
+      "verdict": "CORRECT",
+      "reason": "The candidate states that problem 013 was added in commit 9786d03, matching the gold answer, and the extra details do not contradict it."
+    },
+    {
+      "id": "M30",
+      "arm": "B",
+      "verdict": "CORRECT",
+      "reason": "The candidate answer includes the gold commit hash 9786d03 and adds consistent detail without contradiction."
+    },
+    {
+      "id": "M30",
+      "arm": "C",
+      "verdict": "CORRECT",
+      "reason": "The candidate gives the gold commit hash 9786d03 and adds consistent context without contradicting the key fact."
+    }
+  ]
+}

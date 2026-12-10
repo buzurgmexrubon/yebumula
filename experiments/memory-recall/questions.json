@@ -1,0 +1,164 @@
+[
+  {
+    "id": "M01",
+    "source": "D26/009",
+    "question": "Loyiha holati qayerda saqlanadi va git bilan munosabati qanday?",
+    "gold": "Loyiha holati <project>/.yebumula/ da (sessions, log, board projection, evidence, worktrees) va gitignore qilinadi. Global sozlamalar ~/.config/yebumula/, kesh ~/.cache/yebumula/; API kalitlari va tokenlar OS keychain'da, diskda saqlanmaydi."
+  },
+  {
+    "id": "M02",
+    "source": "D29/012",
+    "question": "Kontekst budjeti qanday o'lchanadi va clear qachon qilinadi?",
+    "gold": "Har model oynasiga nisbatan: ~60% da checkpoint, ~70% da hard stop; checkpoint (maqsad, done, in progress, keyingi qadam, ochiq savollar, qarorlar) yozilgachgina clear; budjetni kernel boshqaradi."
+  },
+  {
+    "id": "M03",
+    "source": "D28/011",
+    "question": "Xatolarni qayd etishda nechta tur bor va ular qaysilar?",
+    "gold": "Olti tur: execution, decision, direction, solution, environment, process."
+  },
+  {
+    "id": "M04",
+    "source": "D18/003",
+    "question": "Board qanday hosil qilinadi va ustunlari qaysilar?",
+    "gold": "Board append-only session logdan projection sifatida quriladi, alohida tahrirlanmaydi; ustunlar: To do / In progress / Blocked / Verify / Done."
+  },
+  {
+    "id": "M05",
+    "source": "002/018",
+    "question": "Vazifa qachon done holatiga o'tadi?",
+    "gold": "Kernel har bir qabul mezoni uchun dalilni qabul qilganda; holatlar todo → in_progress → blocked → verifying → done yoki failed; modelning 'done' deyishi isbot emas."
+  },
+  {
+    "id": "M06",
+    "source": "D21/005",
+    "question": "Parallel bajarish qoidasi nima?",
+    "gold": "Faqat DAG'dagi mustaqil tugunlar parallel; sukut serial; mustaqillik noaniq bo'lsa serial; har worker alohida workspace yoki worktree va alohida kontekst oladi."
+  },
+  {
+    "id": "M07",
+    "source": "D22/006",
+    "question": "Agent rollari qaysilar?",
+    "gold": "planner, worker, verifier, researcher; bilim paketlari on-demand yuklanadi; verifier mustaqil."
+  },
+  {
+    "id": "M08",
+    "source": "D24/008",
+    "question": "Bola jarayon yiqilganda supervisor nima qiladi?",
+    "gold": "Supervisor daraxti yiqilgan child'ni restart qiladi (sukut one_for_one), restartlar cheklangan, keyin dalil va variantlar bilan ota-onaga yoki foydalanuvchiga eskalatsiya qiladi."
+  },
+  {
+    "id": "M09",
+    "source": "D27/010",
+    "question": "Tavsiya qanday formatda beriladi va qaytarilmas qaror kimniki?",
+    "gold": "Tavsiya etilgan variant birinchi, keyin alternativalar; asos (sifat tekshiruvlari), asosiy xavf va fikrni o'zgartiruvchi dalil ko'rsatiladi; qaytarilmas yoki qimmat qarorni foydalanuvchi qabul qiladi."
+  },
+  {
+    "id": "M10",
+    "source": "D33/015",
+    "question": "Readiness ko'rsatkichi nima va nega foiz ishlatilmaydi?",
+    "gold": "Readiness — hisoblanadigan checklist: bajarilgan tekshiruvlar/jami va ochiq savollar; 'aniqlik %' yo'q, chunki soxta aniqlik; 100% faqat tekshiruvlar bo'yicha — barcha tekshiruvlar o'tgan va ochiq savol yo'q."
+  },
+  {
+    "id": "M11",
+    "source": "D34/D35/016",
+    "question": "Commit oldidan sir tekshiruvi qanday ishlaydi?",
+    "gold": "Commit paytida kernel aynan staged snapshotni tekshiradi: fayl nomi va kontent (kalitlar, tokenlar, maxfiy birikmalar); shubha bo'lsa commit bloklanadi (fail-closed), faqat yo'l va qoida nomi aytiladi, qiymat logga yozilmaydi; repo hook faqat qulaylik."
+  },
+  {
+    "id": "M12",
+    "source": "D36/017",
+    "question": "Til shartnomasi nimalarni belgilaydi?",
+    "gold": "Har workspace'da suhbat tili (foydalanuvchi tili) va artefakt tili (kod, hujjat, commit, log — inglizcha) hamda glossary; bir marta tasdiqlanadi, har xabarda qayta aniqlanmaydi; jimgina tarjima qilinmaydi."
+  },
+  {
+    "id": "M13",
+    "source": "D30/D37/018",
+    "question": "v1 uchun qaysi implementatsiya tili tanlandi?",
+    "gold": "TypeScript (strict) + Node LTS; bitta core til, tipli kontraktlar, SDK va MCP bilan bir tilda; Rust/Go faqat o'lchangan ehtiyojdan keyin."
+  },
+  {
+    "id": "M14",
+    "source": "D6",
+    "question": "Klonlash navbati qanday tartiblanadi?",
+    "gold": "Topic manbali repolar birinchi, keyin qolganlari; hech biri chiqarib tashlanmaydi — bu tartib, filtr emas."
+  },
+  {
+    "id": "M15",
+    "source": "external STATUS",
+    "question": "Haftalik sikl hozir qo'lda yoki avtomatik?",
+    "gold": "Hozir qo'lda (2a); avtomatlashtirish (cron/launchd) AGENT v1 tugagach."
+  },
+  {
+    "id": "M16",
+    "source": "external STATUS",
+    "question": "Discovery natijasida nechta repo topildi?",
+    "gold": "72 724 repo."
+  },
+  {
+    "id": "M17",
+    "source": "D23/007",
+    "question": "Workspace ierarxiyasi qanday?",
+    "gold": "workspace → project → task → attempt → artifact; holat .yebumula/ da."
+  },
+  {
+    "id": "M18",
+    "source": "D20/004",
+    "question": "Katta ishni bo'lish qoidasi nima?",
+    "gold": "Katta ish avval vazifalar daraxtiga bo'linadi; barg bir passda tekshiriladi; bo'linmaydigan katta barg — xato."
+  },
+  {
+    "id": "M19",
+    "source": "LESSONS",
+    "question": "Spike'da node-pty nega ishlamadi va qanday tuzatildi?",
+    "gold": "node-pty prebuilt spawn-helper fayli 0644 ruxsat bilan o'rnatilgan edi; posix_spawnp failed; chmod +x bilan tuzatildi."
+  },
+  {
+    "id": "M23",
+    "source": "LESSONS",
+    "question": "Spike'da nechta tekshiruvdan nechtasi o'tdi?",
+    "gold": "9/10 blok o'tdi; yagona xato node-pty edi."
+  },
+  {
+    "id": "M24",
+    "source": "QNA Q12",
+    "question": "Q12: Rust bo'yicha qanday xulosa qilindi?",
+    "gold": "Rust texnik jihatdan mos, lekin v1 uchun iteratsiya qimmat; TS/Node tavsiya qilindi, Rust keyinroq faqat o'lchangan ehtiyoj bilan."
+  },
+  {
+    "id": "M25",
+    "source": "QNA Q14",
+    "question": "Q14: tilni aniqlash uchun qo'shimcha xarajat bormi?",
+    "gold": "Yo'q — alohida til aniqlash bosqichi emas; tokenlar bir marta to'lanadi; foyda sifat va izchillikda."
+  },
+  {
+    "id": "M26",
+    "source": "QNA Q13",
+    "question": "Q13: nega foiz o'rniga readiness tanlandi?",
+    "gold": "Soxta aniqlik haqiqiy ma'lumotdan yomonroq; readiness hisoblanadi; 100% faqat checklist uchun mazmunli."
+  },
+  {
+    "id": "M27",
+    "source": "CLAUDE.md",
+    "question": "Protected Path nima?",
+    "gold": "Har bir yozish/o'zgartirish bitta umumiy qatlamdan o'tadi: authentication, permission, ownership, input validation, rate/usage limit; bitta SOT modul/middleware, featurelarda qayta yozilmaydi."
+  },
+  {
+    "id": "M28",
+    "source": "D32/014",
+    "question": "Logging va haftalik tahlil qoidasi nima?",
+    "gold": "Kernel append-only JSONL event log yozadi — yagona manba; SQLite qayta quriladigan indeks; haftalik jadval va yebumula weekly; log yozilmasa ta'sirli amal to'xtaydi (fail-closed); xom log 90 kun."
+  },
+  {
+    "id": "M29",
+    "source": "D33/015",
+    "question": "Reja tasdiqlash tartibi qanday?",
+    "gold": "Avval qisqa maqsad shartnomasi tasdiqlanadi (foydalanuvchi so'zi bilan maqsad, qabul mezonlari, kirmaydi, taxminlar); reja qaror kartasi; tasdiq reja versiyasiga bog'lanadi; verifier ko'rsatishdan oldin maqsad va mezonlarga solishtiradi."
+  },
+  {
+    "id": "M30",
+    "source": "git history",
+    "question": "013 muammosi qaysi commit bilan qo'shilgan?",
+    "gold": "9786d03"
+  }
+]

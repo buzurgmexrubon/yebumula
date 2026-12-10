@@ -1,0 +1,13 @@
+{
+  "name": "yebumula-memory-recall-experiment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "node run.mjs",
+    "analyze": "node analyze.mjs",
+    "sizes": "node context-sizes.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  }
+}
