@@ -1,0 +1,93 @@
+# Problem 001 — Evidence, diagnosis, and when to stop
+
+Status: accepted (core policy)
+Date: 2026-12-10
+
+## Problem
+
+A solution that worked elsewhere is not proof that it will work here. A medicine
+that cured one patient may fail another; cooking the same recipe 1:1 does not
+guarantee the same dish. The difference can be in the diagnosis, the direction,
+the environment, the place or the time. Two questions follow:
+
+1. **Where to stop?** Resources are finite (time, money, tokens). Stopping is
+   necessary, but stopping too early and stopping too late are both costly.
+2. **What proves that we are on the right path?**
+
+The answer must not be "it won't work because it did not work for someone else",
+and not "it will work because it worked". It must be: under which conditions did
+it work, have we verified those conditions, and what evidence would falsify our
+hypothesis.
+
+## Solution
+
+A core decision policy, enforced in code at decision boundaries — task start,
+attempt end, repeated failure, stop — not as prompt advice.
+
+### 1. Task contract
+
+Before work starts, record:
+
+- the goal;
+- success criteria — observable and independently checkable (a test passes, exit
+  code 0, the expected file or diff exists, a measurement reaches a threshold);
+- budgets: steps, wall-clock time, tokens, money;
+- stop conditions (section 5).
+
+### 2. Attempt ledger
+
+Every attempt records: hypothesis, predicted observation, observed result,
+verdict (supported / rejected / inconclusive). Entries go to the append-only
+session log, which is also the source for resume and replay.
+
+### 3. Diagnosis before retry
+
+If the same failure signature appears again, the next attempt must change the
+**layer**, not the parameters:
+
+1. the solution (the approach is wrong);
+2. the diagnosis or the decomposition of the problem is wrong;
+3. the assumptions or the environment are wrong (version, place, time);
+4. the order or timing is wrong.
+
+Repeating the same attempt is not retrying; it is repeating the same assumption.
+
+### 4. Progress and falsification
+
+Before each attempt: "what result would reject this hypothesis?" If there is no
+answer, it is a guess, not an experiment. Progress is measured by external
+signals (tests, exit codes, file diffs, measurements), never by the model's own
+assessment.
+
+### 5. Stop rules
+
+Stop when:
+
+1. the success criteria are met;
+2. the budget is exhausted;
+3. K consecutive attempts produce no new evidence;
+4. the same action repeats (loop detection);
+5. approval is denied or the risk threshold is exceeded.
+
+On stop, report: the partial result, what was tried, what remains unknown, and
+the available options. Stopping is a feature, not a failure.
+
+### 6. Budget defaults
+
+Defaults live in config (for example 50 steps and 30 minutes per task); the user
+can override them per task. The model does not choose its own budget.
+
+### Boundaries
+
+The policy applies at task and attempt granularity, not at every token. A
+one-step task only gets the success check; the full ledger is populated on
+retries and hard tasks. Otherwise the system becomes slow and expensive.
+
+## Rationale
+
+- It matches the project's research mode: hypothesis → cheapest experiment →
+  result → decision; no experiment, no conclusion.
+- Analogies and prior solutions are priors, not proof; the conditions under
+  which they worked must be verified.
+- A partial result with an honest report is better than an unbounded loop that
+  spends resources without producing evidence.
