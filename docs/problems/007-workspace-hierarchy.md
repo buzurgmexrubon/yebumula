@@ -39,10 +39,10 @@ use, and where does each thing live?
 
 ### 4. Storage
 
-- Project-local state: `.yebumula/` at the project root, ignored by git —
-  sessions, logs, board state, artifacts, evidence.
-- Global configuration: `~/.config/yebumula/` — defaults, model routing, budgets.
-- Secrets never go into the workspace or the project state.
+- Project state lives in `.yebumula/`, global configuration in
+  `~/.config/yebumula/`, secrets in the OS keychain.
+- The full model — precedence, permissions, redaction — is in
+  [009](009-local-storage.md).
 
 ### 5. What the user sees
 
