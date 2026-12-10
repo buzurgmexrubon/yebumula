@@ -1,0 +1,106 @@
+# Problem 014 — Systematic logging and weekly learning
+
+Status: accepted
+Date: 2026-12-10
+
+## Problem
+
+An agent improves only if its behaviour is recorded and reviewed. A failure that
+is not written down at the moment it happens is reconstructed later from memory
+— and memory is exactly what failed. Raw logs without a review cadence are
+noise: nobody reads them, the same mistakes repeat, and cost grows silently.
+Conversely, logging everything — every read, every token — drowns the signal,
+inflates storage and risks leaking content. The problem: what must be logged,
+who writes it, how it is queried, how a weekly review turns it into correct
+lessons, and what happens when logging itself fails.
+
+## Solution
+
+### 1. The kernel writes the log; the model cannot omit or edit it
+
+- The kernel appends one structured record per effectful action, decision,
+  approval or denial, and failure, at the tool boundary.
+- The model can read the log but not write to it; self-reported results are not
+  evidence ([001](001-evidence-and-stopping.md),
+  [011](011-learning-from-failures.md)).
+- Storage is append-only: no update or delete path; a correction is a new
+  record.
+
+### 2. Log what carries learning value
+
+- Full records for effectful actions (write, delete, network, publish, spend,
+  secrets), decisions, approvals, denials and grants
+  ([013](013-permissions-and-approvals.md)), and failures with their first
+  signal.
+- Read-only calls are aggregated per attempt — which files, how many, what
+  result — not logged one by one by default.
+- A record carries: time; workspace, project, task and attempt; actor (role and
+  model); action; effect class and target; result (ok or error); duration; tokens
+  and cost; error kind ([011](011-learning-from-failures.md));
+  artifact/evidence references; and the grant or approval it ran under.
+- File contents are not logged; artifact references or hashes are. Secrets are
+  redacted at write time ([009](009-local-storage.md)).
+
+### 3. One event log is the source of truth
+
+- The event log is the single append-only source. The board
+  ([002](002-proof-and-board.md), D18), the attempt ledger (D16), weekly reports
+  and lessons are projections rebuilt from it.
+- Format: append-only JSONL — one event per line — in daily files under
+  `.yebumula/logs/`. A SQLite index is derived from the log and rebuildable; it
+  is never authoritative.
+- Retention: raw events for a bounded window (default 90 days, configurable);
+  weekly reports are kept indefinitely. Rotation and a size cap are part of the
+  log module.
+
+### 4. Weekly review is a scheduled job with an owner
+
+- The kernel schedules a weekly run (ISO week, local time); the same job is
+  available manually as `yebumula weekly`. A missed week is folded into the next
+  run, not lost.
+- The report covers: outcomes; failures by the six kinds
+  ([011](011-learning-from-failures.md)); repeating patterns; cost and duration;
+  plan defects (effects outside the manifest, [013](013-permissions-and-approvals.md));
+  approval and denial events; and lesson candidates.
+- Every lesson candidate links to the events that justify it — no evidence, no
+  lesson.
+
+### 5. Lessons are hypotheses with a measured effect
+
+- A lesson states its kind, expectation, first signal, cause, scope and version,
+  and cost ([011](011-learning-from-failures.md)); it is applied to rules or
+  config, or recorded in REMOVED when it describes an abandoned approach.
+- Its effect is measured: recurrence of the same failure before and after. A
+  lesson that does not reduce recurrence is revised or removed. Lessons are not
+  accumulated as decoration.
+- The weekly review ends with one human decision point: approve, revise or
+  reject the proposed lessons.
+
+### 6. Failure behaviour
+
+- If an effectful action cannot be logged, the action is denied — fail closed.
+  The audit trail is part of the grant
+  ([013](013-permissions-and-approvals.md)).
+- If a read-only aggregation cannot be written, the task continues with a
+  visible warning and a gap record.
+- A log write error is itself recorded once the log is available again.
+
+### 7. Boundary
+
+v1: kernel-written JSONL event log, a derivable SQLite index, a scheduled and
+manual weekly report, evidence-linked lesson proposals, retention and rotation,
+and redaction. No external observability backend, no telemetry export by
+default, and no learned anomaly detector.
+
+## Rationale
+
+- Failures must be recorded when they happen; self-reporting and later
+  reconstruction are unreliable.
+- Aggregating reads keeps the log small enough to review while preserving every
+  effect and decision that carries learning value.
+- One source of truth prevents the board, reports and lessons from drifting
+  apart.
+- A scheduled review with a single weekly human decision point is what turns
+  logs into applied lessons instead of an archive nobody reads.
+- Measuring recurrence is the only way to know a lesson is correct; otherwise
+  the agent learns wrong rules with confidence.
