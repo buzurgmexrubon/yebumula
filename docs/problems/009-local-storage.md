@@ -42,8 +42,11 @@ and the override is recorded in the attempt ledger, not silently applied.
   Windows Credential Manager.
 - Config and state hold only a **handle** (a name such as `anthropic`), never the
   value.
-- Secrets are never written to logs, evidence, artifacts or error messages; the
-  redaction happens at write time.
+- Secrets are never written to logs, evidence, artifacts, error messages, chat
+  transcripts or tool output; the redaction happens at write time.
+- If a secret does reach a transcript, the key is rotated first: clearing the
+  session does not erase the stored transcript or what the provider already
+  received.
 - A machine without a keychain (headless CI) reads secrets from environment
   variables; the same rule applies — the value never reaches disk.
 
