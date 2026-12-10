@@ -1,0 +1,71 @@
+# Problem 006 — How to organize agents and choose models
+
+Status: accepted
+Date: 2026-12-10
+
+## Problem
+
+Should agents be a fixed profession tree — programming → backend → golang → gin —
+with a separate agent and instructions at every level? Should higher levels use
+expensive models and deeper levels cheaper ones? Should every agent have its own
+knowledge base?
+
+## Background: workflow, agent, subagent
+
+- **Workflow** — a predetermined deterministic orchestration (a sequence or DAG).
+  The model does not choose the route; debugging and cost are predictable.
+- **Agent** — an autonomous loop with tools and its own context; it chooses the
+  next step.
+- **Subagent** — an instance spawned by another agent for a narrow task with a
+  fresh context; it returns a short report. Claude Code combines a main agent,
+  subagents, workflows and skills this way.
+- Production systems mostly use workflows/DAGs and planner → executor patterns.
+  Deeply self-spawning agent trees are rare because debugging, cost and control
+  are hard.
+
+## Solution
+
+### 1. Functional roles, not a profession tree
+
+- Roles: **planner, worker, verifier, researcher**.
+- A fixed profession tree is not used: every level adds context, cost and delay,
+  duplicates knowledge, and grows with every new field.
+- Specialization comes from **knowledge packs** (skills such as Go, Gin, backend,
+  frontend) that a worker loads on demand, not from permanent agent nodes.
+
+### 2. Every agent instance has a contract
+
+- role contract: responsibilities, boundaries, output format;
+- task contract: goal, success criteria, budget ([001](001-evidence-and-stopping.md));
+- tool set scoped by the policy gate;
+- knowledge pack relevant to the task.
+
+### 3. Knowledge is shared, not copied
+
+- Instructions and knowledge live in one source of truth and are loaded by
+  relevance.
+- A per-agent copy of the same knowledge base is forbidden: it drifts and
+  multiplies cost.
+
+### 4. Model choice follows risk, not depth
+
+- The planner uses a strong model: broad context, irreversible decisions.
+- A well-specified, verifiable leaf may use a cheap model.
+- The verifier is independent; subtle work uses a stronger model.
+- A deep chain of cheap models is usually more expensive and worse than one
+  capable agent: each level adds its own error. A new level is added only when a
+  real need is shown.
+
+### 5. v1 boundary
+
+Two levels are enough: planner plus workers. Deeper hierarchy is added only with
+evidence that the task needs it.
+
+## Rationale
+
+- Roles describe what an agent does; knowledge packs describe what it knows.
+  Mixing them into one tree couples the org chart to the domain and does not
+  scale.
+- Risk-based model choice keeps cost proportional to the decision, not to the
+  drawing of the tree.
+- One knowledge source keeps behavior consistent across agents.
