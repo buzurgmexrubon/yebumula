@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Pre-commit guard: blocks keys, tokens and .env files from entering git.
+# Install once per clone: git config core.hooksPath .githooks
+# Emergency bypass: git commit --no-verify. If a real secret was staged, rotate it.
+
+set -u
+
+hits=()
+fail=0
+
+is_example_env() {
+  case "${1##*/}" in
+    .env.example|.env.sample|.env.template) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Filename rules (case-insensitive extended regex).
+name_rules=(
+  '\.env($|\.)'
+  '\.(pem|key|p12|pfx|jks|keystore|kdbx)$'
+  '(^|/)(credentials|secrets?)\.(json|ya?ml|toml|ini|properties|txt)$'
+  '(^|/)\.netrc$'
+)
+
+# Content rules: "<label>|<extended regex>", matched case-insensitively.
+# Placeholder-heavy rules are skipped for committed .env examples.
+content_rules=(
+  'private-key|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+  'aws-key-id|(AKIA|ASIA)[0-9A-Z]{16}'
+  "aws-secret-key|(aws_)?secret_?access_?key[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[A-Za-z0-9/+=]{40}"
+  'github-token|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{30,}'
+  'slack-token|xox[baprs]-[A-Za-z0-9-]{10,}'
+  'anthropic-key|sk-ant-[A-Za-z0-9_-]{20,}'
+  'openai-key|sk-[A-Za-z0-9]{32,}'
+  'google-api-key|AIza[0-9A-Za-z_-]{35}'
+  'connection-string|(postgres(ql)?|mysql|mongodb(\+srv)?|redis|amqp)://[^/[:space:]:@]+:[^/[:space:]@]+@'
+  'jwt|eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}'
+  "secret-assignment|(api[_-]?key|apikey|secret[_-]?key|access[_-]?token|auth[_-]?token|password|passwd|client[_-]?secret)[[:space:]]*[:=][[:space:]]*[\"']?[^[:space:][:cntrl:]]{20,}"
+)
+example_skip=" connection-string jwt secret-assignment "
+
+while IFS= read -r -d '' file; do
+  # An ignored file only reaches the index through `git add -f`; tracked files
+  # that match a pattern (fixtures, examples) stay editable.
+  if git check-ignore -q --no-index -- "$file" && ! git cat-file -e "HEAD:$file" 2>/dev/null; then
+    hits+=("$file — ignored-file (staged with git add -f?)")
+    fail=1
+    continue
+  fi
+
+  is_example=0
+  if is_example_env "$file"; then
+    is_example=1
+  else
+    for rule in "${name_rules[@]}"; do
+      if printf '%s' "$file" | grep -Eiq -- "$rule"; then
+        hits+=("$file — file-name rule")
+        fail=1
+        break
+      fi
+    done
+  fi
+
+  # Read the staged blob once; an unreadable path must not pass silently.
+  if ! content=$(git show ":$file" 2>/dev/null); then
+    hits+=("$file — unreadable staged content (refusing to commit)")
+    fail=1
+    continue
+  fi
+
+  for entry in "${content_rules[@]}"; do
+    label=${entry%%|*}
+    regex=${entry#*|}
+    if [ "$is_example" -eq 1 ] && [[ "$example_skip" == *" $label "* ]]; then
+      continue
+    fi
+    if printf '%s' "$content" | grep -Eiaq -- "$regex"; then
+      hits+=("$file — $label")
+      fail=1
+    fi
+  done
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "COMMIT BLOCKED: possible secrets staged for commit:"
+  for h in "${hits[@]}"; do
+    echo "  $h"
+  done
+  echo ""
+  echo "Remove it from the index (git restore --staged <file>), keep the value in an"
+  echo "environment variable or the OS keychain, and add the file to .gitignore."
+  echo "If the secret was real, rotate it before anything else."
+  echo "Bypass only in a true emergency: git commit --no-verify"
+  exit 1
+fi
