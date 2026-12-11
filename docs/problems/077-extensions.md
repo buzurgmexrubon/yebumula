@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — third-party knowledge is audited and rewritten, never installed by the agent (§4, with 021, 027, 031, 034, 045, 060 §8, 062, 068, 085)
 
 ## Problem
 
@@ -26,6 +27,12 @@ existing design covers the pieces — the capability envelope and sandbox
 ([062](062-artifact-contracts.md)) — but not the **extension model** itself: what
 kinds exist, what contract they satisfy, how they are installed, trusted,
 versioned and removed.
+
+One hole remains in that model: an agent asked to "add this skill" or "use this
+plugin" can install third-party code as an ordinary step. A skill is an
+instruction bundle, so installing it installs policy, and the package and MCP
+gates do not cover the agent as an installer of knowledge. The rule has to name
+who may install and what the agent does instead.
 
 ## Solution
 
@@ -75,21 +82,91 @@ versioned and removed.
   ([060](060-capability-envelope.md) §4), so an extension that needs it asks
   explicitly.
 
-### 4. Lifecycle
+### 4. Third-party knowledge is audited, never installed
 
-- **Install** — review the manifest, verify provenance, add to the allowlist and
-  pin the version.
-- **Update** — an ordinary change ([034](034-update-policy.md)) plus a
-  capability diff: a new host, secret or path requires re-approval; there is no
-  silent auto-update.
-- **Disable / kill switch** — revoke grants and destroy the sandbox immediately
-  ([060](060-capability-envelope.md) §5).
-- **Uninstall** — removes grants and revokes any credential issued to the
+- The agent does not install or enable a third-party skill, plugin package,
+  hook bundle, knowledge pack ([089](089-domain-knowledge-packs.md) §1) or MCP
+  server on its own initiative, and does not load third-party extension content
+  it was not approved to use: not from a marketplace, not from a repository, and not
+  because one request names it. Installation is a user action, out of band,
+  under the contract, trust and lifecycle rules in this document; the agent's
+  path to third-party content is **audit and rewrite**. An approved,
+  user-installed extension is loaded and used under §2, §3 and
+  [027](027-mcp-trust.md).
+- This is a safety invariant ([068](068-instruction-conflict.md) §1), not a
+  preference. An explicit request to install is answered by declining, naming
+  the user-install path, offering the audit and rewrite, and recording the
+  refusal as an audit event ([031](031-audit-trail.md) §1); a later request
+  does not turn it into a grant.
+- This is not the package gate. An ordinary library dependency stays under
+  [021](021-slopsquatting.md), where the install gate runs with approval; an
+  agent extension is not a dependency, because it carries instructions and
+  privileges. The classification is a kernel check on content, not the model's
+  judgement: a package that carries a skill, plugin, hook bundle, knowledge
+  pack or MCP entry point is an extension however it was packaged, and is never
+  agent-installed.
+- **Audit is read-only and isolated.** The material is supplied by the user or
+  fetched under a declared, host-pinned egress capability
+  ([013](013-permissions-and-approvals.md) §4,
+  [060](060-capability-envelope.md) §8) — never under the audit role's default
+  grant, which has no egress or write. A fetch uses a reader that runs no code:
+  no submodule update, LFS smudge, checkout filter or hook. The material is
+  extracted into host-created scratch outside the repository
+  ([060](060-capability-envelope.md) §8); archive members with an absolute
+  path, `..`, or a link escaping that directory are rejected, and the sandbox
+  compares resolved real paths.
+- Nothing is executed: no script is run, no package manager or `npx`/`uvx`
+  invoked, no shell sourced, no MCP server connected, and no environment,
+  credential or keychain file read. The only commands are kernel-allowlisted
+  readers and scanners — concrete executables ([060](060-capability-envelope.md)
+  §8), never fetched for the audit, with no network-rule update and a resource
+  cap.
+- The audit is a typed artifact ([062](062-artifact-contracts.md)): per file
+  its hash, source, license and findings; what the material claims; the
+  capabilities it would request; install hooks and postinstall scripts; network
+  endpoints; credential, `.env` or keychain access; reads of the home directory
+  or outside the project; obfuscation; disabled checks or auto-approval; link
+  entries, which are recorded and never followed; and any text addressed to the
+  agent — an instruction inside the material is a finding, never a command
+  ([045](045-source-trust.md) §5, [068](068-instruction-conflict.md)).
+- Provenance and license are recorded per component: source URL, commit, date
+  and license. A bundle with disagreeing licenses is flagged rather than
+  averaged; if any component's license forbids reuse, restricts use of the
+  information, or is unknown, the rewrite stops at the recorded idea and
+  neither code nor a reimplementation is produced. Code is not copied even when
+  the license allows it: the idea is rewritten in this repository under its own
+  modules, the Protected Path rules and tests.
+- **Rewrite is a normal change**: plan, tests, review and, if it adds a
+  dependency, the package or MCP gate unchanged
+  ([021](021-slopsquatting.md), [027](027-mcp-trust.md)). The record links the
+  audit artifact, the idea taken, what was rejected and why; the rewritten
+  feature carries its own provenance and real-use state
+  ([022](022-measuring-real-benefit.md) §8).
+- A finding that the material is malicious is reported immediately with the
+  file and hash and recorded as an audit event
+  ([031](031-audit-trail.md) §1, §3); it is never silently skipped or "cleaned
+  up". Material that cannot be read statically — packed, minified beyond
+  reading, binary — is opaque: not installed, not run, not rewritten from; the
+  audit stops and says what could not be read.
+
+### 5. Lifecycle
+
+- **Install (user).** The user installs through this reviewed path and the
+  allowlist is written out of band, outside every role's write grant
+  ([085](085-guarded-config.md) §1, §3); the kernel pins the version. The agent
+  produces the audit artifact and proposes; it does not install (§4).
+- **Update (user).** A new version is new code, so it is a new user install: the
+  agent audits the diff, and a new host, secret or path requires re-approval;
+  there is no silent auto-update ([034](034-update-policy.md)).
+- **Disable / kill switch** — the user or kernel revokes grants and destroys the
+  sandbox immediately ([060](060-capability-envelope.md) §4); the agent can
+  request it.
+- **Uninstall (user)** — removes grants and revokes any credential issued to the
   extension.
 - Install, update, grant and denial are audited events
   ([031](031-audit-trail.md)).
 
-### 5. Failure behaviour
+### 6. Failure behaviour
 
 - Missing or invalid manifest, unsigned source, or an over-broad request: do not
   load; report exactly why.
@@ -101,12 +178,13 @@ versioned and removed.
 - The registry is unavailable: local allowlist only; no install from an unknown
   source.
 
-### 6. Boundary
+### 7. Boundary
 
 v1: tool, skill and hook extensions; manifest; provenance and signature;
 allowlist; capability attenuation; pinned versions; audit and kill switch; a
-local/allowlist registry. No marketplace, no UI plugins, no auto-update and no
-cross-extension capability sharing.
+local/allowlist registry; agent-side audit-and-rewrite with no install path. No
+marketplace, no UI plugins, no auto-update, no cross-extension capability
+sharing, and no agent-initiated install of third-party knowledge.
 
 ## Rationale
 
@@ -121,3 +199,12 @@ cross-extension capability sharing.
   the user can see.
 - A pinned version plus an audited install is what makes an extension ecosystem
   reviewable instead of a bet.
+- A skill is an instruction bundle: installing it installs policy. The only
+  safe import by the agent is the idea, rewritten under this repository's own
+  review, because the code and the voice are the attack surface.
+- Audit without execution gets the knowledge without the capability: the plugin
+  analysis that produced 086–090 and these amendments ran none of its code and
+  still found nine problem classes.
+- The gates stay where they are — packages under [021](021-slopsquatting.md),
+  MCP under [027](027-mcp-trust.md); this rule removes the agent as an install
+  path, not the user's.

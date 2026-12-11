@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — never installing third-party knowledge is a level-1 safety invariant (§1, with [077](077-extensions.md) §4)
 
 ## Problem
 
@@ -25,9 +26,10 @@ happens when two of them conflict.
 
 From highest to lowest:
 
-1. **Safety invariants** — the Protected Path, permissions and guard rules.
-   No instruction file and no user request may waive them
-   ([013](013-permissions-and-approvals.md),
+1. **Safety invariants** — the Protected Path, permissions and guard rules,
+   and the rule that the agent never installs third-party knowledge
+   ([077](077-extensions.md) §4). No instruction file and no user request may
+   waive them ([013](013-permissions-and-approvals.md),
    [060](060-capability-envelope.md)).
 2. **The current explicit user instruction** — the most recent, specific
    message from the user.

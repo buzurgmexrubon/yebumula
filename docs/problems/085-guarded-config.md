@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
-Amended: 2026-12-11 — role grants and runner allowlists added to the guard list and hard-blocked for the agent (§1, §3, with [060](060-capability-envelope.md) §8)
+Amended: 2026-12-11 — role grants and runner allowlists, and extension/MCP allowlists, added to the guard list and hard-blocked for the agent (§1, §3, with [060](060-capability-envelope.md) §8, [077](077-extensions.md) §5)
 
 ## Problem
 
@@ -53,7 +53,10 @@ The guard files are a single source-of-truth list
 - VCS hooks, and every redirection of them (`core.hooksPath`);
 - role grants, per-role runner allowlists and role tool catalogs
   ([060](060-capability-envelope.md) §8): the kernel owns them and no role may
-  write them.
+  write them;
+- the extension and MCP allowlists and their pinned versions
+  ([077](077-extensions.md) §5, [027](027-mcp-trust.md)): written out of band
+  by the user, never by the agent.
 
 A directory that contains these files is protected for move, copy and delete:
 `mv .claude .claude.bak` disables exactly as effectively as editing one file.
