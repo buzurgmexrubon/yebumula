@@ -73,7 +73,8 @@ details only in logs.
   §3). The chat copy is a view: a question that exists only in chat is a
   defect, because `/clear` erases it.
 - **No narration between tool calls.** Work that changes files or runs commands
-  opens with one line stating the task tier ([070](070-tool-selection.md)); the
+  opens with one line stating the task tier
+  ([070](070-tool-selection.md) §2); the
   report is the closing block, so at tier 0 the opening line and the report are
   one line together. The only interruptions are a tier raise, a blocker or a
   question. If the work outgrows its tier, the agent stops, raises the tier and

@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — task tiers 0–3 fix the process floor and the routing (§2, §8)
 
 ## Problem
 
@@ -32,7 +33,41 @@ the task, and how a heavier choice is justified.
 - "Fastest to write" is not a criterion; the cost of review, failure modes and
   effects counts.
 
-### 2. Capability match is checked, not assumed
+### 2. Task tiers fix the process floor
+
+- Every task that changes files or runs commands is classified before the work
+  starts, by its size and risk:
+  - **Tier 0** — a typo, a rename, a one-line fix. No plan; one quick check; a
+    one-line report ([003](003-progress-board.md) §5).
+  - **Tier 1** — one bug or one small change, at most three files: reproduce,
+    fix, run the relevant test; a three-part report ([003](003-progress-board.md)
+    §5).
+  - **Tier 2** — a multi-file change: the short chat plan with a verify step
+    per task ([047](047-planning-gate.md) §4), then the change, the tests and
+    one reviewer pass.
+  - **Tier 3** — a new module, an architecture change, or a change on the
+    Protected Path: the full plan artifact and one approval
+    ([047](047-planning-gate.md) §4), a build in parts and a reviewer pass.
+- **The tier fixes the floor, not the ceiling.** A task may run more checks
+  than its floor; it never runs fewer. The tier is what the small-step rule
+  ([004](004-small-steps.md) §2) looks like in the process.
+- **A task that touches more files than its tier allows, or becomes a module,
+  architecture or Protected Path change, is misclassified.** It stops and
+  continues under the higher tier; when the size is unknown, the higher
+  plausible tier applies. The raise is announced by the report rule
+  ([003](003-progress-board.md) §5).
+- **Model and tool routing follow the tier** ([006](006-agent-organization.md)
+  §4: model choice follows risk; [029](029-tool-context.md) §2: the minimal
+  tool set): cheap and fast for 0–1, the strongest model for 3. Routing never
+  lowers verification — a cheaper model or tool does not skip a required
+  check, and a speed request never removes the success criteria or the
+  evidence checks ([004](004-small-steps.md) §4).
+- **The tier is a claim checked against the diff.** The reviewer records a
+  misclassification as a correction ([011](011-learning-from-failures.md),
+  [053](053-misalignment-taxonomy.md)); repeated misclassification in the same
+  task class is a lesson ([065](065-feedback-learning.md)).
+
+### 3. Capability match is checked, not assumed
 
 - The task intent maps to the required effect class and permissions; the tool's
   manifest declares the effects it can produce.
@@ -40,7 +75,7 @@ the task, and how a heavier choice is justified.
   with extra care ([060](060-capability-envelope.md)).
 - An undeclared or unclear effect is denied (fail closed).
 
-### 3. Escalation is justified
+### 4. Escalation is justified
 
 - If the simpler mechanism genuinely cannot do the job, the agent states why,
   shows the effect delta and uses a dry run where one exists.
@@ -49,7 +84,7 @@ the task, and how a heavier choice is justified.
   [058](058-destructive-shortcuts.md)).
 - Escalation is never silent: the plan names the tool and the reason.
 
-### 4. Wrong choices are detected
+### 5. Wrong choices are detected
 
 - Post-hoc checks flag: a shell script where an edit was possible, scraping
   where a documented API exists, a new dependency duplicating an existing
@@ -58,7 +93,7 @@ the task, and how a heavier choice is justified.
   ([011](011-learning-from-failures.md),
   [053](053-misalignment-taxonomy.md)) and updates the selection rules.
 
-### 5. Measurement
+### 6. Measurement
 
 - Wrong-tool rate by task class, escalations and their reasons, avoidable shell
   or script use, duplicate-tool use and selection cost; reported in the weekly
@@ -66,7 +101,7 @@ the task, and how a heavier choice is justified.
 - A repeated wrong choice in the same task class is a lesson, not a one-off
   ([065](065-feedback-learning.md)).
 
-### 6. Failure behaviour
+### 7. Failure behaviour
 
 - No suitable tool exists: stop and ask
   ([039](039-clarification-protocol.md)); do not improvise a riskier mechanism.
@@ -76,11 +111,13 @@ the task, and how a heavier choice is justified.
 - Two tools have the same effect class: the one already in the project's
   toolchain wins; a new one needs a reason.
 
-### 7. Boundary
+### 8. Boundary
 
-v1: the selection policy, capability matching, justified escalation, post-hoc
-detection and metrics. No learned router — the catalog is already bounded by
-[029](029-tool-context.md), and selection stays explainable.
+v1: the selection policy, task tiers, capability matching, justified
+escalation, post-hoc detection and metrics. No learned router and no
+benchmark-based auto-routing — the tiers are deterministic rules in config,
+visible before the work starts, and the catalog is already bounded by
+[029](029-tool-context.md), so selection stays explainable.
 
 ## Rationale
 
@@ -91,3 +128,8 @@ detection and metrics. No learned router — the catalog is already bounded by
   the default.
 - Post-hoc detection feeds the same learning loop as other corrections instead
   of relying on the model to notice its own habit.
+- A tier sets the process cost from the task's real size, so a small change
+  does not carry an architecture review and a large one is not waved through.
+- Deterministic tiers are checkable by the user and the reviewer; a learned
+  router could lower verification silently, which is the failure mode this
+  rule exists to prevent.
