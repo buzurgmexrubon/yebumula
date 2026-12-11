@@ -42,6 +42,8 @@ The guard files are a single source-of-truth list
   `settings.local.json`), `hooks.json`, every hook script and shared library,
   standards, agent definitions and output styles — both the project copies and
   the installed plugin cache;
+- the install manifest and ownership markers that decide what is drift and what
+  may be replaced ([086](086-distribution-drift.md) §2);
 - quality gates: lint, format and test config (`eslint`, `prettier`, `biome`,
   `jest`, `vitest`, `ruff`, `flake8`, `mypy`, `pytest`, `golangci`, `rustfmt`,
   `clippy`, `pre-commit`, `lefthook`, `husky`);
