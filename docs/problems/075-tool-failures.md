@@ -1,0 +1,133 @@
+# Problem 075 — A tool that fails silently: timeouts, retries and effects that may have happened
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+An agent calls a tool and the call fails. Two very different situations look
+identical in the response: the action did not happen, or the action happened and
+only the answer was lost. A timeout, a dropped connection, a gateway 5xx after
+the request was delivered, or an empty reply does not prove the effect was
+absent. An agent that treats every error as "nothing happened" retries a payment,
+opens a second pull request, sends the email twice, or redeploys; one that treats
+"no response" as success builds the next step on an effect that never landed.
+
+The same confusion exists inside a successful response: an error printed in the
+text while the exit code is 0, an empty list that means "nothing" or "the query
+failed", truncated output treated as complete, a partial result reported as done.
+A blocked host ([060](060-capability-envelope.md) egress deny), a quota wall
+([026](026-quota-windows.md)) and a network outage all present as "the tool did
+not answer", and each calls for a different response.
+
+Existing rules cover parts: [001](001-evidence-and-stopping.md) §3 diagnoses
+before a retry, [020](020-cost-control.md) §4 normalizes failure signatures,
+[026](026-quota-windows.md) handles quota and bounded 429 backoff,
+[050](050-stop-conditions.md) requires fresh evidence,
+[071](071-test-environment-mismatch.md) covers environment fidelity, and
+[024](024-epistemic-status.md) gives every claim a status. What is missing is the
+**outcome taxonomy and retry safety of a single tool call**: which failures are
+safe to retry, what "no answer" means, and how an effect is verified before it is
+repeated.
+
+## Solution
+
+### 1. Every tool call has an outcome state
+
+Assigned by the kernel from the raw result; the model's interpretation is only a
+proposal ([002](002-proof-of-work.md) §1).
+
+- **success** — the effect or read is confirmed, with evidence.
+- **failed** — a definite error and no effect: connection refused before the
+  request was sent, 4xx validation, authentication, not-found.
+- **ambiguous** — the request may or may not have been applied: timeout,
+  connection reset after send, gateway 5xx, partial response, no response.
+  Unknown is not failed.
+- **unavailable** — the tool cannot be reached or is not configured: egress deny
+  ([060](060-capability-envelope.md)), missing credential, quota wall
+  ([026](026-quota-windows.md)).
+
+### 2. Retry rules follow the outcome class
+
+- **failed + transient** (`429`, `5xx`, DNS/connection errors before send):
+  bounded retry, default K = 3, exponential backoff with jitter; the wait is
+  bounded by the reset time ([026](026-quota-windows.md)).
+- **failed + permanent** (4xx validation, auth, not-found, contract violation):
+  no retry; fix the input or escalate
+  ([039](039-clarification-protocol.md)).
+- **ambiguous**: no retry until the effect is verified — read the resource back,
+  query the provider by the idempotency key, or check the effect ledger. Verified
+  absent: safe to retry. Verified present: treat as success. Unverifiable: stop
+  and ask ([057](057-decision-authority.md)).
+- **unavailable**: pause or degrade; the task is `blocked`, never green
+  ([050](050-stop-conditions.md) §4).
+- A repeated identical failure signature after K attempts escalates on the
+  [001](001-evidence-and-stopping.md) §3 ladder; the retry cap is also a cost cap
+  ([020](020-cost-control.md), [059](059-cost-runaway.md)).
+
+### 3. External effects carry an idempotency key
+
+- Payments, messages, publishes, deploys, pull requests and other
+  non-idempotent effects send a unique operation id or idempotency key; the
+  provider's dedupe is used where it exists.
+- The kernel records the key and the verified outcome in the effect ledger
+  ([014](014-logging-and-weekly-review.md) §3,
+  [031](031-audit-trail.md)); a second execution with the same key is a
+  duplicate effect and a blocking defect.
+- Without an idempotency mechanism the effect is treated as irreversible:
+  verify-first and require approval before any retry
+  ([057](057-decision-authority.md) §4, [058](058-destructive-shortcuts.md) §1).
+
+### 4. The tool result is typed
+
+- Envelope: status (`ok`/`error`/`partial`), error class
+  (transient/permanent/ambiguous), exit code, stdout/stderr references, truncated
+  flag, duration, request id.
+- An error in the text with exit code 0 is an error, not success; an empty result
+  is `empty`, not `success`, unless the contract says empty is valid.
+- Truncated or partial output is labeled and cannot satisfy a check that needs
+  the full result ([050](050-stop-conditions.md) §1,
+  [061](061-grounding-generated-code.md) §3).
+- A tool that returns free text is wrapped by an adapter; behavior that cannot
+  be typed is `unverified` ([024](024-epistemic-status.md) §1).
+- No response at all is ambiguous, never success.
+
+### 5. Misreading is measured
+
+- Metrics: retries by cause, ambiguous outcomes, verified-before-retry rate,
+  duplicate effects, misread errors (error text counted as success) and time
+  spent in backoff ([014](014-logging-and-weekly-review.md) §4,
+  [022](022-measuring-real-benefit.md)).
+- An escaped duplicate effect or a check passed on a misread result is a process
+  failure: the missing check is added ([011](011-learning-from-failures.md)).
+
+### 6. Failure behaviour
+
+- The tool ignores the envelope: wrap it in an adapter or mark the result
+  `unverified`; never assume success.
+- Read-back is unavailable: the outcome stays ambiguous; an external or
+  irreversible effect stops and asks, never retries blindly.
+- The kernel cannot record the effect ledger: the effect is denied
+  ([014](014-logging-and-weekly-review.md) §6).
+- Conflicting observations (read-back says present, response says error):
+  present wins for duplicate protection; the discrepancy is reported.
+- A timeout on an idempotent read is safe to retry; a timeout on a write is
+  ambiguous until verified.
+
+### 7. Boundary
+
+v1: outcome states, retry classes, idempotency keys and read-back verification,
+the typed tool result and the metrics. No circuit-breaker platform, no automatic
+provider failover (provider diversity is
+[044](044-provider-diversity.md)) and no learned retry policy.
+
+## Rationale
+
+- "No answer" and "no effect" are different facts; conflating them is how agents
+  double-charge, double-send and double-deploy.
+- The retry decision must follow the outcome class, not the model's optimism; a
+  timeout on a write is the one place where a confident guess is most expensive.
+- An idempotency key makes a retry safe where the provider supports it and forces
+  verification where it does not.
+- A typed result stops the cheapest misread: an error message that looks like
+  output, counted as success and cited as evidence.
