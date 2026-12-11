@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — use events for real-use proof (§2, with [022](022-measuring-real-benefit.md) §8)
 
 ## Problem
 
@@ -19,7 +20,8 @@ lessons, and what happens when logging itself fails.
 ### 1. The kernel writes the log; the model cannot omit or edit it
 
 - The kernel appends one structured record per effectful action, decision,
-  approval or denial, and failure, at the tool boundary.
+  approval or denial, and failure, at the tool boundary, and the use event at
+  task close ([022](022-measuring-real-benefit.md) §8).
 - The model can read the log but not write to it; self-reported results are not
   evidence ([001](001-evidence-and-stopping.md),
   [011](011-learning-from-failures.md)).
@@ -40,6 +42,11 @@ lessons, and what happens when logging itself fails.
   artifact/evidence references; and the grant or approval it ran under.
 - File contents are not logged; artifact references or hashes are. Secrets are
   redacted at write time ([009](009-local-storage.md)).
+- Use events for real-use proof ([022](022-measuring-real-benefit.md) §8): one
+  per attempt and feature, with feature id and version, project identity,
+  outcome (`success`/`failed`/`defect`), the element ids the accepted change
+  relied on, defect link and evidence reference. A post-close defect is a new
+  supersede event referencing the original; no event is edited.
 
 ### 3. One event log is the source of truth
 

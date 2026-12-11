@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6)
 
 ## Problem
 
@@ -113,13 +114,19 @@ check, and how a skill is proven, updated and retired.
   the date and the exact pack version
   ([022](022-measuring-real-benefit.md) §5).
 - Real use is a state, not an opinion, and it is **scoped to the pack
-  version**: **untested**, **tried**, **proven** — proven means used three or
-  more times in two or more projects, with the last use successful (the planned
-  022 amendment). A new version inherits the state only for the facts it did
-  not change; a version whose changed facts the proof rested on starts at
-  `tried`, and the earlier proof stays attached to its own version.
-- A pack that cannot be measured — process only — stays `untested` and cannot
-  be the sole basis for a claim of benefit
+  version**: **untested**, **tried**, **proven** — proven means three
+  consecutive successful uses since the last failed or defect use, in two or
+  more projects, with the most recent use successful. The rule, the use
+  predicate
+  and the automatic evidence are defined in
+  [022](022-measuring-real-benefit.md) §8. A new version inherits proven only
+  when none of the fact ids its proof rested on changed — computed from the
+  use events, not declared; otherwise it starts at `tried`, and the earlier
+  proof stays attached to its own version.
+- A pack that no eval can measure — process only — is proved or not by the
+  real-use state alone ([022](022-measuring-real-benefit.md) §8) and is never
+  presented as eval-proven; with no real use it stays `untested` and cannot be
+  the sole basis for a claim of benefit
   ([022](022-measuring-real-benefit.md) §1, §4).
 - An eval that used a stale fact is invalid until the fact is re-verified;
   deleting a failing eval is a test-gaming failure
@@ -157,8 +164,10 @@ check, and how a skill is proven, updated and retired.
 - A pack contains an instruction (change a rule, grant, install something):
   treated as injected content, refused and reported
   ([045](045-source-trust.md) §5).
-- A pack with no eval or no owner: `untested`, and the gap is visible in the
-  inventory, not hidden.
+- A pack with no eval and no real use, or with no owner: `untested`, and the
+  gap is visible in the inventory, not hidden. A missing eval is shown as an
+  eval gap even when real use exists, and such a pack is never called
+  eval-proven ([022](022-measuring-real-benefit.md) §8).
 
 ### 7. Measurement and boundary
 
