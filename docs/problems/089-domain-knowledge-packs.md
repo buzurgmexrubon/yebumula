@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
-Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6); import rule cites 077 §4
+Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6); import rule cites 077 §4; write-time warnings are advisory, deduped and never a gate (§3)
 
 ## Problem
 
@@ -40,7 +40,8 @@ check, and how a skill is proven, updated and retired.
 ### 1. A pack is a versioned, on-demand bundle
 
 - One pack per domain: a versioned bundle of references, a failure-mode
-  catalogue, a checklist, evals and provenance. It is loaded on demand, when
+  catalogue, a checklist, data-only write-time pattern rules (§3), evals and
+  provenance. It is loaded on demand, when
   the task touches the domain ([006](006-agent-organization.md) §1), not
   wholesale at session start ([019](019-cross-session-memory.md) §5), and it is
   the one source for its domain ([019](019-cross-session-memory.md) §1).
@@ -106,6 +107,21 @@ check, and how a skill is proven, updated and retired.
 - A checklist item that fires often without producing a finding is a candidate
   for removal; a failure found in production becomes a new item
   ([011](011-learning-from-failures.md)).
+- **A write-time warning is a notification, not a gate.** A pack may map the
+  host analyzer's dangerous-pattern rules — `eval`, `innerHTML`, SQL string
+  concatenation, disabled TLS verification, weak crypto — and declare its own
+  patterns as *data* for that analyzer to interpret; a pack never ships
+  executable code (§1). A match while the file is being written is shown once
+  per rule and file, with every occurrence (line and sink) listed, and never
+  blocks an edit, a build or a merge by itself. It maps to a checklist item
+  whose check is the review question — "is the flagged sink reached by a
+  controlled input?" — decided through the gate of
+  [092](092-security-finding-gate.md); an item with no such check is advisory
+  and excluded from coverage. At the merge gate the same rule's CONFIRMED
+  finding is blocking ([025](025-review-burden.md) §3,
+  [054](054-outcome-metrics.md) §3): the editor notifies, the gate decides. A
+  warning that never produces a finding enters the removal review of 092 §5 and
+  is narrowed or removed, not kept as permanent noise.
 
 ### 4. Proof: an eval and a real-use state
 
@@ -176,8 +192,9 @@ check, and how a skill is proven, updated and retired.
   pack, and incidents traced to a pack fact
   ([014](014-logging-and-weekly-review.md) §4,
   [022](022-measuring-real-benefit.md) §1).
-- v1: the pack format (references, failure modes, checklist, evals,
-  provenance), per-fact evidence status, checklist-to-check mapping with CI
+- v1: the pack format (references, failure modes, checklist, data-only
+  pattern rules, evals, provenance), per-fact evidence status,
+  checklist-to-check mapping with CI
   coverage, evals with stored results and a real-use state scoped to the pack
   version, freshness and deprecation, and distribution through
   [086](086-distribution-drift.md) for packs in the project's own source.
