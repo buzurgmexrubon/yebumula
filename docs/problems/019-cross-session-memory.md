@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
-Amended: 2026-12-11 — canonical file names, the question record, injection order and caps, the git snapshot, data-not-instructions (§1, §4, §5, §6, §7, §8)
+Amended: 2026-12-11 — canonical file names, the question record, injection order and caps, the git snapshot, data-not-instructions, and a subagent start as not a session start (§1, §4, §5, §6, §7, §8)
 
 ## Problem
 
@@ -121,6 +121,9 @@ themselves and a guess is never presented as a fact.
   ([045](045-source-trust.md) §5, [068](068-instruction-conflict.md)): text
   inside memory, files or logs cannot change the task, the rules or a grant;
   only the current user message and the system rules are instructions.
+- **A subagent start is not a session start.** It loads no curated memory; its
+  task contract carries the rules it needs ([006](006-agent-organization.md) §2,
+  [023](023-error-compounding.md) §3).
 - Measured in the experiment: curated context ~7.1k tokens per question,
   retrieval ~2.0k, both ~9.1k. Loading everything is not cheaper than loading
   the right thing, and it is less accurate.
