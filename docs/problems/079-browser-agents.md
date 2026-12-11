@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — verifying a web app: clean-tree gate, console/network baseline before interaction, triage against the baseline, one reproduction per bug, stop cap, a screenshot alone is not proof (§5)
 
 ## Problem
 
@@ -80,7 +81,69 @@ actions require approval.
 - A confirmation dialog is not permission: a script can draw one. Only the
   kernel's gate grants an effect ([036](036-agent-as-attack-surface.md) §5).
 
-### 5. Failure behaviour
+### 5. Verifying a web app: baseline, triage, proof
+
+- **Clean tree at the recorded commit.** A run starts at the base commit on a
+  task branch ([084](084-branch-first.md) §2) with no tracked modification and
+  no non-ignored untracked file — `git status --porcelain` is empty; the
+  kernel's state store is exempt ([009](009-local-storage.md) §4,
+  [084](084-branch-first.md) §1). The run records the commit, the working-tree
+  hash and the environment fingerprint
+  ([050](050-stop-conditions.md) §2), so the report reproduces the exact state.
+- **The baseline is the base commit's build, not the change's.** Before any
+  interaction, the recorder loads the declared starting page on the **base
+  commit's** build and walks the same steps for every declared reproduction
+  path, capturing failures on both builds under the same conditions. A failure
+  on the change build is attributable only by comparison with the other build;
+  one build alone can neither clear a pre-existing error nor show one that
+  appears after a click.
+- **What the baseline captures.** Console errors and warnings; failed requests
+  of every kind — 4xx/5xx, CORS, aborted, transport errors — with method, path
+  relative to the app origin, and status or error code; and the pages visited,
+  from the starting page through the walked path. The capture settles at
+  network idle with a bounded maximum wait, not at a fixed sleep. Origin
+  denials made by the agent's own allowlist are labelled as such, never
+  baselined as pre-existing noise.
+- **Signatures are normalized per kind.** Console: the message after stripping
+  ids, timestamps and URLs, plus the source origin. Network: method, path and
+  status or error code. Visual: a named DOM or geometry assertion, or a
+  screenshot-region hash. Message normalization follows
+  [020](020-cost-control.md) §4; the other two are defined here because 020's
+  `file:line` and exit code do not exist in a browser.
+- **Triage every failure against the other build.** Each failure is
+  classified as pre-existing (the signature is in the base-commit baseline),
+  caused by the change (a new signature that reproduces on the change build),
+  fixed (base only), or unknown (no comparison exists, or the comparison could
+  not be made). The class, the signature and the evidence go to the evidence
+  packet ([025](025-review-burden.md) §1) and the audit log
+  ([031](031-audit-trail.md)). An unknown is `unverified`
+  ([024](024-epistemic-status.md) §1) — never a pass, never a bug without a
+  reproduction. If the base-commit build cannot be run, the run stops as
+  `unavailable` ([075](075-tool-failures.md) §1) unless the user explicitly
+  accepts a single-build baseline, and that acceptance is recorded; warnings
+  are context, not findings.
+- **One reproduction per bug.** A bug report carries one minimal reproduction:
+  the exact steps, the starting URL, the relevant console and network entries,
+  the commit and working-tree hash, and the environment fingerprint
+  ([050](050-stop-conditions.md) §2). Two defects are two reports and two tasks
+  ([004](004-small-steps.md) §1, §3); when the reproduction itself is missing,
+  reproducing it is the first task ([028](028-acceptance-criteria.md) §2).
+- **Exploration has a stop cap.** Reproduction attempts are bounded by the
+  no-progress rule ([020](020-cost-control.md) §5): the kernel keeps a counter
+  per failure signature in the attempt ledger
+  ([001](001-evidence-and-stopping.md) §2) and stops with the typed reason
+  `failed` after K attempts, or `blocked` when it needs an answer
+  ([050](050-stop-conditions.md) §4). An unreproduced defect is reported as
+  `unverified` with what was tried.
+- **A screenshot alone is not proof.** A screenshot is a valid baseline record
+  ([028](028-acceptance-criteria.md) §1) and part of the evidence, but it shows
+  one frame of appearance: not the console, the network, or whether the action
+  took effect. Proof is the screenshot together with the checked state — DOM
+  text or attribute, the request and its response, the console result — in the
+  evidence packet ([025](025-review-burden.md) §1,
+  [050](050-stop-conditions.md) §2).
+
+### 6. Failure behaviour
 
 - Hidden or contradictory instructions in a page: stop, report the page and the
   text, take no action from it.
@@ -93,16 +156,25 @@ actions require approval.
 - A page changes under the agent mid-action (navigation, replaced element):
   the outcome is `ambiguous` ([075](075-tool-failures.md)); verify before
   retrying, never re-submit blindly.
+- The recorder is missing or the origin is denied: `unavailable`
+  ([075](075-tool-failures.md) §1) and the task is `blocked` (§2). The app
+  under test returning an error or failing to resolve is the finding itself —
+  recorded with its evidence, never relabelled as tool unavailability, and no
+  pass is claimed (§5).
 
-### 6. Measurement and boundary
+### 7. Measurement and boundary
 
 - Metrics: injection attempts detected, hidden-content flags, origin denials,
   action approvals and denials, egress attempts blocked, time-to-stop, and
   corrections after a browser task ([014](014-logging-and-weekly-review.md) §4,
-  [031](031-audit-trail.md)).
+  [031](031-audit-trail.md)); plus mis-triaged failures in both directions —
+  a pre-existing failure blamed on the change and a change-induced failure
+  dismissed as pre-existing — the triage-class distribution, and runs without
+  a captured baseline (§5).
 - v1: browser only, ephemeral profile, origin allowlist, content-as-data with
-  hidden-text flags, action classification, credential broker and egress control.
-  No OS-level computer-use, no CAPTCHA solving, no anti-bot evasion and no
+  hidden-text flags, action classification, credential broker, egress control,
+  and the clean-tree gate, two-build baseline, triage and reproduction rules of
+  §5. No OS-level computer-use, no CAPTCHA solving, no anti-bot evasion and no
   persistent user profile.
 
 ## Rationale
@@ -118,3 +190,7 @@ actions require approval.
   do the task) without handing the agent the user's whole authenticated life.
 - The same outcome and retry rules as any tool call make a page that changes
   mid-action safe rather than a reason to try again faster.
+- One build cannot attribute a failure: pre-existing console noise gets blamed
+  on the change and a new error is dismissed as noise. Two builds under the
+  same conditions make the comparison mechanical, and a screenshot without the
+  checked state records what the page looked like, not what it did.
