@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — role grants and runner allowlists added to the guard list and hard-blocked for the agent (§1, §3, with [060](060-capability-envelope.md) §8)
 
 ## Problem
 
@@ -49,7 +50,10 @@ The guard files are a single source-of-truth list
   `clippy`, `pre-commit`, `lefthook`, `husky`);
 - CI config that decides a merge: workflows, required checks, CODEOWNERS and
   branch-protection files ([033](033-merge-gate.md) §1);
-- VCS hooks, and every redirection of them (`core.hooksPath`).
+- VCS hooks, and every redirection of them (`core.hooksPath`);
+- role grants, per-role runner allowlists and role tool catalogs
+  ([060](060-capability-envelope.md) §8): the kernel owns them and no role may
+  write them.
 
 A directory that contains these files is protected for move, copy and delete:
 `mv .claude .claude.bak` disables exactly as effectively as editing one file.
@@ -90,6 +94,12 @@ the path level:
   blanket allow for the command that was just blocked is denied, reported and
   recorded. The user can approve the change out of band; the approval id is
   attached to the record ([031](031-audit-trail.md) §1).
+- **Never by the agent.** A role grant, a per-role runner allowlist and a role
+  tool catalog ([060](060-capability-envelope.md) §8) are outside every role's
+  write grant and are a hard block for the agent: a request to change them is
+  denied even with an in-session approval, because the process asking is the
+  one being limited. Only an out-of-band user edit changes them, audited with
+  the before and after hash; the agent may propose the diff and stop.
 - The agent never edits a guard to make a block, a failing check or a review
   disappear. The allowed path is: stop, report what was blocked and why, and ask
   the user whether the policy should change. If it should, the change is made as
