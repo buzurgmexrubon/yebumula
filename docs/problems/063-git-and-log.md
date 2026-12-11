@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — commit and PR text carry no agent signature; the kernel scans message files and blocks by name (§2)
 
 ## Problem
 
@@ -57,6 +58,29 @@ may honestly promise.
 - On read, both sides are checked: an event whose commit hash is missing from
   git, or a commit whose trailer points at no event, is surfaced as incomplete,
   not silently accepted.
+- **Commit and PR text names the change, not the tool.** The message carries no
+  agent attribution: no `Co-Authored-By:` agent line, no "Generated with Claude
+  Code" footer, no session or conversation link, no analytics or tracking
+  parameter. Authorship is recorded in the event log
+  ([054](054-outcome-metrics.md) §1, [031](031-audit-trail.md) §2), so the
+  message is not its carrier. The check runs in the same kernel commit gate as
+  the secret scan of [016](016-secret-safe-commits.md) §1 — one shared check,
+  not a second commit hook — and a deny is not liftable by a permission mode or
+  an approval ([087](087-enforcement-accuracy.md) §1, §4). It scans the command
+  text and any message file passed with `-F`/`--file` (or `--body-file` for a
+  PR), resolves `git -C <dir>` and `cd <dir> && git ...` operands to the
+  repository actually written, and blocks with the named reason "attribution
+  text in commit or PR text".
+- **The match is line-anchored and measured.** The rule matches an actual
+  trailer or footer line — `Co-Authored-By:` with a known agent identity, the
+  generation footer, a session link — not any occurrence of the words: a commit
+  that discusses or quotes the phrase (a docs change banning it) passes, and a
+  human co-author trailer is allowed. The patterns are a data rule with allowed
+  and denied corpus cases ([087](087-enforcement-accuracy.md) §3), and a false
+  positive is recorded and budgeted like any other rule
+  ([087](087-enforcement-accuracy.md) §5). The `attribution` setting is not
+  trusted as the control: a cloud session ignores it, so the check must hold
+  with the setting on or off.
 
 ### 3. Undo is defined per effect class
 
@@ -121,11 +145,16 @@ may honestly promise.
   incomplete and surface it; do not repair by guessing.
 - A stale or corrupt vector index: rebuild from the authoritative log; never
   read state from it.
+- Commit or PR message unreadable, not a regular file, or not statically
+  resolvable — stdin not supplied by a heredoc in the same command, or a message
+  assembled in a shell variable — is denied as unknown with its own named reason
+  "commit message could not be verified"; it never passes by default.
 
 ### 8. Boundary
 
 v1: an event log, a content-addressed store, git linkage through hashes and
-commit trailers, and file undo within the horizon. No reimplementation of
+commit trailers, a commit/PR message gate for agent attribution, and file undo
+within the horizon. No reimplementation of
 version control in the log (branches, merges, transport, garbage collection), no
 learned reconstruction of history, no authoritative vector store and no
 automatic compensation of irreversible effects.
@@ -143,3 +172,6 @@ automatic compensation of irreversible effects.
   restored, irreversible ones are prevented or compensated, never "reverted".
 - Treating the log as a derived-searchable but authoritative-write store keeps
   vector tooling useful without letting it become state.
+- Git is not an audit trail: authorship belongs to the event log, and a commit
+  message that carries a tool's signature invites reading provenance from the
+  wrong store, so the message stays about the change.
