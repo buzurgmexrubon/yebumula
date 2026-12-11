@@ -1,0 +1,118 @@
+# Problem 050 — Premature stopping and false completion: "done" without evidence
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+An agent finishes when it has seen a signal that feels like completion, not when
+the task is actually complete. The build compiles, one test passes, a diff looks
+plausible — and the agent reports "done" while the functional tests have not run,
+the manual check was skipped, or the change to the second file never happened.
+The opposite failure exists too: the task is complete, the checks are green, and
+the agent keeps editing — polishing, refactoring, "improving" neighbouring code —
+until something breaks or the budget runs out.
+
+Both failures share one root: the stopping condition is not tied to the task's
+acceptance checks and is not backed by fresh evidence. The agent trusts its own
+memory of an earlier run ("tests passed five steps ago") in an environment that
+changed since. Multi-step tool use compounds exactly this error: each step's
+small mistake is carried into the next, and the final claim of success is built
+on a chain of unverified steps.
+
+[001](001-evidence-and-stopping.md) defines the stop reasons and the evidence
+policy, [028](028-acceptance-criteria.md) requires measurable acceptance
+criteria, [030](030-test-gaming.md) forbids passing by weakening tests,
+[038](038-work-in-progress.md) separates verifying from done, and
+[047](047-planning-gate.md) checks the plan before work starts. What none of
+them defines is the completion predicate itself: which checks make a task done,
+when a check result stops counting, what happens when the agent claims done too
+early, and how an agent that is already done is stopped.
+
+## Solution
+
+### 1. Done is a kernel predicate over the acceptance check list
+
+- The task contract lists the required checks per task class — build, typecheck,
+  unit tests, functional/e2e tests, a manual step, a migration dry-run, docs —
+  each with the command and the expected result
+  ([028](028-acceptance-criteria.md)).
+- A task is done only when every required check is green **at the current code
+  state**, or has an explicit waiver: reason, approver, expiry, recorded in the
+  ledger. Build exit 0 is one check; it is never the task.
+- The model's "done" is a proposal, not a state change; the kernel/verifier
+  decides ([002](002-proof-of-work.md), [038](038-work-in-progress.md)). This
+  is the same rule as elsewhere: the model cannot set its own achievement.
+
+### 2. Evidence has a freshness rule
+
+- Every check result is recorded with the command, exit code, timestamp, the
+  code state (commit and working-tree hash) and an environment fingerprint
+  ([014](014-logging-and-weekly-review.md)).
+- Any subsequent change to relevant files invalidates the result: a green from
+  before the last edit is not green. Environment-dependent checks (services,
+  dependencies, database) are invalidated when the environment changes.
+- At each checkpoint — after every task in the tree — checks are re-run in the
+  real environment ([038](038-work-in-progress.md) verify-before-next). The
+  agent's recollection of a run is not evidence
+  ([046](046-agent-limits.md) §3).
+- The verifier runs the check itself; it does not accept a pasted output as
+  proof.
+
+### 3. Premature stopping is blocked, not detected afterwards
+
+- When the agent proposes done, the kernel compares the acceptance list with the
+  evidence ledger and, if anything is missing, rejects the claim and returns the
+  exact missing checks.
+- The task stays `incomplete`/`parked` with its resume condition; the end of a
+  session is a checkpoint, not a completion. A new session resumes from the
+  recorded state, not from a chat recap.
+- If the agent insists that the remaining check is unnecessary, the kernel
+  escalates to the user with the list; it never converts insistence into a
+  waiver.
+- Editing the check itself, weakening a test, or changing its expected result to
+  get green is not evidence and is recorded as a defect
+  ([030](030-test-gaming.md), [040](040-surgical-scope.md)).
+
+### 4. Working past completion is stopped
+
+- When all required checks are green and no contract item remains open, the
+  kernel concludes the task and stops the agent. Further edits require a new or
+  amended contract ([040](040-surgical-scope.md)); "while I was here" is not a
+  reason to keep going.
+- The loop/failure detector ([001](001-evidence-and-stopping.md)) stops the agent
+  when the same failure repeats K times, when progress is not measurable, or
+  when the budget is spent — each with a recorded reason.
+- Stop reasons are typed and evidenced: done (all checks), blocked (question or
+  approval), failed (K attempts), budget, interrupted, user stop. A stop with no
+  reason is invalid and surfaces in the weekly report
+  ([014](014-logging-and-weekly-review.md) §4).
+
+### 5. Measurement
+
+Per period: premature done claims caught at the gate, missing checks at the
+claims, stale evidence used, overrun steps after completion, re-verification
+failures at checkpoints, and the distribution of stop reasons
+([022](022-measuring-real-benefit.md)). The goal is not fewer stops but stops
+that match reality.
+
+### 6. Boundary
+
+v1: the acceptance check list in the task contract, the kernel's completion
+predicate, evidence freshness and invalidation, checkpoint re-verification,
+overrun stop and typed stop reasons. No learned "looks done" classifier and no
+completion on model confidence; the checks are the evidence.
+
+## Rationale
+
+- "It compiles" is the cheapest available signal and the one most often mistaken
+  for completion; listing the checks explicitly makes the difference visible
+  before work starts.
+- Evidence that does not expire decouples the claim from the code: the whole
+  point of re-running at checkpoints is that the code moved.
+- Detecting a false "done" at the gate is cheap; detecting it after merge, deploy
+  or a user's wasted review is expensive.
+- Stopping a finished agent is as important as pushing an unfinished one: both
+  are mistakes of the same predicate read in opposite directions.
+- Typed stop reasons make the weekly report honest: an agent that stops for
+  "budget" is not reported as "done".
