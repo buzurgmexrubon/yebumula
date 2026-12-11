@@ -1,0 +1,116 @@
+# Problem 048 — Documentation that drifts: code changes, the docs do not
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+The code changes; the README, API reference, configuration guide and runbook
+stay as they were. At first the difference is small, then the docs become a
+confident description of a system that no longer exists. New users follow the
+quickstart and fail; an experienced user trusts an API signature that was
+renamed; an operator follows a runbook for a migration that now runs
+differently. The documentation is worse than absent, because it is believed.
+
+[017](017-language-contract.md) fixes the language, [028](028-acceptance-criteria.md)
+the definition of done, [040](040-surgical-scope.md) requires that a change be
+understood, and [045](045-source-trust.md) governs sources outside the repo. The
+global rules say "no new `.md` unless asked" and ask for module header comments.
+What is missing is the **sync rule**: which changes require which documents, how
+the update is enforced in the same change, what is generated instead of written,
+and who owns a document when it goes stale.
+
+## Solution
+
+### 1. Define docs-affecting changes
+
+A change is docs-affecting when it alters:
+
+- a public API, CLI flag, config key, environment variable or schema;
+- user-visible behaviour, error messages or defaults;
+- installation, upgrade or migration steps;
+- a runbook, alert or operational procedure;
+- a supported version or compatibility promise.
+
+Internal refactors that preserve all of the above need no prose update; the
+module header comment (global rules) is enough if it changes. This keeps the
+rule proportional: not every line produces a document.
+
+### 2. The update travels with the change
+
+- A docs-affecting change updates the affected documents in the **same** change
+  ([025](025-review-burden.md) §1): one logical change, one review, docs
+  included.
+- The diff carries a `docs-affecting` flag, computed by a rule-based classifier
+  (API/schema/config/CLI paths), not by the model's opinion.
+- The reviewer checks that flag: a flagged change without a docs update is a
+  blocking finding unless a waiver with a reason and expiry is recorded
+  ([025](025-review-burden.md) §3).
+
+### 3. Automated checks, not trust
+
+- Link check for internal and external links.
+- Code samples in docs are executed in CI (or marked untested).
+- The API reference is diffed against the generated spec; the CLI reference is
+  diffed against `--help`.
+- The docs build fails on a broken include, a missing anchor or a schema
+  mismatch.
+- These checks run before the human gate, like every other automated check
+  ([025](025-review-burden.md) §2). A red docs check returns the change to the
+  worker.
+
+### 4. Generated where possible, prose where not
+
+- API and CLI reference pages are generated from the source/spec: OpenAPI,
+  typed schema, `--help`. A hand-written duplicate is a second source of truth
+  and drifts.
+- Prose covers what cannot be generated: why, when to use it, trade-offs,
+  runbooks, examples that require judgement.
+- One fact lives in one place (global rules); other documents link to it
+  instead of copying it.
+- Generated docs are versioned with the release they describe
+  ([034](034-update-policy.md)); a docs page states the version it applies to.
+
+### 5. Ownership and staleness
+
+- Every document has an owner and a last-verified version/date. A document with
+  no owner is an orphan: it is adopted or marked deprecated
+  ([033](033-merge-gate.md) §3).
+- When the code version changes, the documents that describe it are re-checked;
+  stale documents are flagged in the weekly review
+  ([014](014-logging-and-weekly-review.md) §4).
+- A deprecated document says so at the top and links to its replacement; it is
+  never silently left current-looking.
+- A user-visible change produces a changelog entry; the entry is part of the
+  change, not a later cleanup.
+
+### 6. Failure behaviour
+
+- A docs-affecting change with no update and no waiver: merge blocked
+  ([033](033-merge-gate.md)).
+- A broken sample, link or generated diff: the docs check fails; the change
+  returns to the worker.
+- A stale document discovered later: fix it or mark it deprecated in the same
+  task; do not leave it describing the old behaviour
+  ([011](011-learning-from-failures.md)).
+- The classifier is unavailable: treat the change as docs-affecting (fail
+  closed) and let the reviewer decide.
+
+### 7. Boundary
+
+v1: the docs-affecting classifier, the same-change rule, automated link/sample/
+spec/CLI checks, generated references, ownership and staleness. No LLM-written
+documentation as the only gate; prose is still reviewed by a person.
+
+## Rationale
+
+- A document that is believed but wrong is more expensive than a missing one; the
+  same-change rule is the cheapest way to keep belief aligned with code.
+- The classifier makes "docs-affecting" checkable instead of a matter of taste;
+  the waiver keeps a legitimate exception visible instead of silent.
+- Generated references remove the most common drift: two hand-maintained copies
+  of a signature.
+- Ownership is what makes staleness actionable; an orphan document has nobody to
+  fix it.
+- Automated checks catch the mechanical errors cheaply, leaving the human review
+  for meaning, examples and trade-offs.
