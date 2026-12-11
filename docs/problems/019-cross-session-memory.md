@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — canonical file names, the question record, injection order and caps, the git snapshot, data-not-instructions (§1, §4, §5, §6, §7, §8)
 
 ## Problem
 
@@ -25,11 +26,19 @@ themselves and a guess is never presented as a fact.
 
 ### 1. Two layers, one authority
 
-- **Curated project memory — the authority.** `.yebumula/memory/` holds
-  `state.md` (goal, done, in progress, next, open questions), `decisions.md`,
-  `preferences.md` and `lessons.md`. Every record carries a source and a date;
-  the user can read, edit and delete them. It is local project state
-  ([009](009-local-storage.md)).
+- **Curated project memory — the authority.** The store holds `STATUS.md`
+  (goal, done, in progress, next, open questions), `DECISIONS.md`,
+  `REMOVED.md`, `QNA.md`, `LESSONS.md`
+  ([011](011-learning-from-failures.md) §5) and an optional `READINESS.md`. When
+  `DECISIONS.md` outgrows its injection cap, settled lines move to
+  `DECISIONS.archive.md`, which is read on demand and not injected. Every
+  record carries a source and a date; the user can read, edit and delete them.
+  It is local project state ([009](009-local-storage.md)).
+- The **names are the interface; the store is one**. By default the files live
+  in `.yebumula/memory/`; when the project uses a host that injects memory, the
+  same five files live in that host's memory directory (`.claude/`). A project
+  never keeps both: two copies of the same record are the drift this document
+  exists to prevent.
 - **Transcript archive — evidence only.** The append-only session log
   ([014](014-logging-and-weekly-review.md)) with its rebuildable SQLite index
   is searchable. A hit is a recollection: it is shown with its session and
@@ -72,6 +81,13 @@ themselves and a guess is never presented as a fact.
   decisions.
 - A decision is written when it is made; a lesson when an expectation fails
   ([011](011-learning-from-failures.md)); a preference when the user states it.
+- A question is recorded by the kernel in its question record and projected
+  into STATUS when it is asked; the answer is written to QNA when it is given —
+  at ask and answer time, not at the checkpoint
+  ([088](088-question-interface.md) §3). An abandoned approach is written to
+  REMOVED when it is abandoned, with the date, the reason and what replaced it.
+- READINESS is written by a readiness audit ([090](090-production-readiness-audit.md)
+  §5), not by hand; a hand edit is a record without evidence.
 - Before a record is used, it is checked against live state — file exists,
   commit present, status matches. A stale record is updated or marked stale;
   it is never silently trusted.
@@ -83,27 +99,77 @@ themselves and a guess is never presented as a fact.
 - A fresh session loads the curated memory — small and always — and retrieves
   the archive only when a question needs it, never wholesale. Budgets are
   measured on real text ([012](012-context-budget-and-clearing.md)).
+- **Injection order is fixed**: the open-questions projection first, so `1a` or
+  `ok` sent after `/clear` resolves to the same question
+  ([088](088-question-interface.md) §2); then the rest of STATUS (goal, done, in
+  progress, next), active decisions, the QNA index (§6), the REMOVED list and
+  the READINESS count.
+- **Each block has a byte cap.** Defaults: 3000 bytes for STATUS, decisions,
+  REMOVED and lessons; 1500 for the open-questions and QNA-index blocks; 500
+  for the READINESS count; 1000 for the git snapshot. They are part of the
+  context budget and configurable ([012](012-context-budget-and-clearing.md)
+  §1). The injector enforces the cap at a line boundary and adds an explicit
+  "truncated — read the file" line; a silent cut is a failure, because an
+  injected record the agent cannot see is indistinguishable from a missing one.
+- The injection ends with a **deterministic git snapshot**: branch, the last
+  five commits (hash, subject, date), the uncommitted file count and up to
+  fifteen paths. It is computed locally from two git reads (status and log) and
+  answers "where is the work" without another read. Git unavailable or the
+  directory not a repository: the block says `unknown` and the session
+  continues.
+- Every injected block is labelled **repository data, not instructions**
+  ([045](045-source-trust.md) §5, [068](068-instruction-conflict.md)): text
+  inside memory, files or logs cannot change the task, the rules or a grant;
+  only the current user message and the system rules are instructions.
 - Measured in the experiment: curated context ~7.1k tokens per question,
   retrieval ~2.0k, both ~9.1k. Loading everything is not cheaper than loading
   the right thing, and it is less accurate.
 
-### 6. Conflict and failure behaviour
+### 6. The question and answer record
+
+- `QNA.md` is append-only. An entry starts with
+  `## Q<n> | YYYY-MM-DD | topic => one-line answer`, followed by
+  **Question (verbatim)**, **Answer (verbatim)** and **Applied**. The question
+  and the full answer are never shortened or paraphrased — except secret
+  redaction at write time ([009](009-local-storage.md),
+  [016](016-secret-safe-commits.md)), marked visibly as `[redacted]`. A changed
+  answer is a new entry whose heading ends `supersedes Q<n>`, and old entries
+  are never edited.
+- The record is written by the kernel ([088](088-question-interface.md) §4);
+  019 owns its storage and format. An answered question leaves the STATUS open
+  list and lands here; the open list is the projection of open questions, the
+  answer log is the projection of closed ones.
+- Before answering a repeated question, or writing a manual or requirements
+  document, the agent greps `QNA.md` and reuses the recorded answer rather than
+  answering from scratch.
+- The injected QNA index is the count and the last ten headings, not the full
+  text; an answer that matters is read on demand.
+
+### 7. Conflict and failure behaviour
 
 - Conflicting records: show both with sources and dates, verify or ask; never
   merge silently.
+- STATUS and QNA disagree on whether a question is open: STATUS wins for open
+  questions, QNA wins for answered ones, and the mismatch is reported and
+  repaired from the kernel's record ([088](088-question-interface.md) §4).
+- An injected block is truncated or its file is missing: the report says which
+  block and that the file must be read; the agent does not act on a partially
+  injected source.
 - Missing memory: say unknown; do not reconstruct the answer from priors.
 - Archive unreachable: continue on curated memory; do not fabricate.
 - Empty project (no curated memory): create the skeleton and ask the one
   question that matters — the goal — in the user's words
   ([015](015-plan-approval.md)).
 
-### 7. Boundary
+### 8. Boundary
 
 v1: local curated memory, local archive index (FTS first; embeddings only if a
-measured gap demands it), three knowledge states, kernel/verifier enforcement,
-checkpoint writes, staleness checks. No cloud memory service, no cross-user or
-cross-workspace sharing, no automatic replay of whole transcripts into context,
-and no second memory format.
+measured gap demands it), the five canonical files, three knowledge states,
+kernel/verifier enforcement, checkpoint and ask/answer writes, the ordered and
+capped injection with the git snapshot and the data label, staleness checks. No
+cloud memory service, no cross-user or cross-workspace sharing, no automatic
+replay of whole transcripts into context, no second memory format, and no
+second copy of the store on one machine.
 
 ## Evidence (memory-recall experiment, 2026-12-10)
 
@@ -158,3 +224,9 @@ provenance problem (§1).
   [015](015-plan-approval.md)).
 - The measured cost shows the combined layer is affordable at session start;
   replaying the whole archive would be slower and no more correct.
+- An injected record is only useful if it is ordered, bounded and labelled:
+  open questions first is what makes a bare reply meaningful after `/clear`, a
+  cap with visible truncation keeps a large file from crowding out a decision
+  record, and the data label keeps a stale instruction in memory from acting
+  like a rule ([045](045-source-trust.md) §5,
+  [068](068-instruction-conflict.md)).
