@@ -1,0 +1,145 @@
+# Problem 063 — Git and the event log: two jobs, not one
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+An agent that changes a repository is also asked to undo its change, audit who
+approved it, prove what it touched and restore what it broke. Two systems offer
+to do this: git keeps content history, and the event log keeps provenance. The
+recurring failure is conflating them — building a version-control system out of
+the log, or demanding provenance from git. Git records content states; it does
+not record intent, approval, effect class, failed attempts, non-file effects or
+why a change exists. A log that stores full file content duplicates git's object
+store — content-addressed deduplication, compression, Merkle integrity,
+branch/merge, clone/fetch/push — poorly and at a second source of truth that can
+disagree with the first. Each system does one job well; the boundary between
+them has to be explicit.
+
+[007](007-workspace-hierarchy.md) and [009](009-local-storage.md) place state
+and logs on disk; [031](031-audit-trail.md) defines the audit record and its
+tamper evidence; [041](041-backup-restore.md) covers recovery beyond the undo
+window; [058](058-destructive-shortcuts.md) prevents irreversible actions;
+[036](036-agent-as-attack-surface.md) treats every new store as an attack
+surface; [019](019-cross-session-memory.md) already separates authoritative
+memory from a rebuildable search archive; [062](062-artifact-contracts.md)
+governs what crosses agent boundaries. What is missing is the split between git
+and the log: which one owns what, how they reference each other, and what each
+may honestly promise.
+
+## Solution
+
+### 1. One owner per job
+
+- **git owns content and collaboration**: the object store (blob, tree, commit),
+  content-addressed deduplication and compression, Merkle integrity, branches,
+  merges, clone/fetch/push, history browsing and the surrounding ecosystem.
+- **the event log owns provenance and control**: task intent, plan and approval,
+  evidence, effect class, before/after content hashes, non-file effects, stop
+  reasons, and the analytics built on them
+  ([014](014-logging-and-weekly-review.md)).
+- Neither side takes the other's job: the log is not a VCS, and git is not an
+  audit trail.
+- The user sees one story — a task, its events and its commits — but the story
+  is assembled from two stores, not duplicated in one.
+
+### 2. The link is a hash, in both directions
+
+- Every event records the repository state it produced: the commit hash after
+  the effect, or the base commit plus the patch hash, and the blob/tree hashes
+  it touched.
+- Every commit produced by the agent carries the log event id in a commit
+  trailer, so the commit finds its event and the event finds its commit.
+- Content flows one way: git is the content authority and the log references it
+  by hash. The log never copies file content; if it did, the two copies could
+  disagree.
+- On read, both sides are checked: an event whose commit hash is missing from
+  git, or a commit whose trailer points at no event, is surfaced as incomplete,
+  not silently accepted.
+
+### 3. Undo is defined per effect class
+
+- **Reversible file effect**: restore the before-image (its blob hash) in a new
+  commit. History is never rewritten and force-push is never used; conflicting
+  later commits are merged or the user is asked
+  ([039](039-clarification-protocol.md)), never overwritten.
+- **Irreversible effect** — email, publish, payment, external API call, deletion
+  outside the workspace: prevention first ([058](058-destructive-shortcuts.md));
+  when prevention fails, a compensation action, and no claim that the effect was
+  reverted.
+- No before-image means no undo offer.
+- Undo horizon: at least the task lifetime, defaulting to 30 days and
+  configurable per workspace. Beyond the horizon, recovery is a backup restore
+  ([041](041-backup-restore.md)), not an undo.
+- Undo is itself an effect: it passes the same Protected Path, approval and
+  effect-class gate as the original action.
+
+### 4. Non-file effects are recorded, not undone
+
+- Database, cloud and external effects are logged with target, the observable
+  before/after state and, where one exists, a compensation action.
+- The log records these effects; it cannot reverse them. Any interface that
+  claims otherwise is wrong.
+- The compensation action is drafted when the effect is executed, not invented
+  during the incident.
+
+### 5. The log and content store are a security boundary
+
+- The log and content store are new attack surfaces
+  ([036](036-agent-as-attack-surface.md)): access is authenticated and scoped
+  through the same Protected Path, with no ambient access for subagents.
+- Secrets and PII are removed before writing; sensitive blobs are referenced by
+  hash only, under an explicit retention policy
+  ([031](031-audit-trail.md) §4).
+- Tamper evidence: the log is hash-chained ([031](031-audit-trail.md) §3) and
+  content integrity comes from git's Merkle structure.
+- The log is data, never instructions ([052](052-memory-poisoning.md)). An
+  actor who can write the log can forge provenance, so the write path is a
+  security boundary, not a convenience.
+
+### 6. Vector search is derived, never authoritative
+
+- The vector store is a derived, rebuildable index over the log and memory,
+  like the searchable archive in [019](019-cross-session-memory.md): deleting
+  and rebuilding it loses nothing.
+- The authoritative log is structured records (SQLite/Postgres) plus
+  content-addressed blobs.
+- Vectors serve search, recall and memory only — never state, undo or proof.
+- The derived index inherits the quarantine and promotion rules of
+  [052](052-memory-poisoning.md); it cannot promote unverified content into
+  authority by embedding it.
+
+### 7. Failure behaviour
+
+- Log or content store unavailable: the effect does not happen — fail closed,
+  because provenance cannot be recorded.
+- Hash mismatch between the log and git: deny the undo or the claim and report;
+  never pick one side silently.
+- No before-image: no undo offered, only compensation or backup restore.
+- A commit with no event, or an event with no commit: mark the record
+  incomplete and surface it; do not repair by guessing.
+- A stale or corrupt vector index: rebuild from the authoritative log; never
+  read state from it.
+
+### 8. Boundary
+
+v1: an event log, a content-addressed store, git linkage through hashes and
+commit trailers, and file undo within the horizon. No reimplementation of
+version control in the log (branches, merges, transport, garbage collection), no
+learned reconstruction of history, no authoritative vector store and no
+automatic compensation of irreversible effects.
+
+## Rationale
+
+- Git already solves content storage, integrity and collaboration at a quality a
+  custom log will not match; duplicating it creates a second source of truth.
+- Provenance questions ("why, approved by whom, what effect class, what
+  failed") are not content questions; git cannot answer them and should not be
+  asked to.
+- A hash link is cheap, verifiable and one-directional, so the two stores cannot
+  drift into disagreement.
+- Undo defined per effect class keeps the honest promise: reversible effects are
+  restored, irreversible ones are prevented or compensated, never "reverted".
+- Treating the log as a derived-searchable but authoritative-write store keeps
+  vector tooling useful without letting it become state.
