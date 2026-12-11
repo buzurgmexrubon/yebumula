@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
-Amended: 2026-12-11 — the task contract also carries the rules a fresh context runs under (§2)
+Amended: 2026-12-11 — the task contract also carries the rules a fresh context runs under, and the explorer has a bounded output contract (§2)
 
 ## Problem
 
@@ -36,7 +36,11 @@ knowledge base?
 
 ### 2. Every agent instance has a contract
 
-- role contract: responsibilities, boundaries, output format;
+- role contract: responsibilities, boundaries, output format; the **explorer**
+  is an instance of the researcher role under a read-only, no-egress grant
+  ([060](060-capability-envelope.md) §8), with a bounded output: at most 300
+  words with `path:line` references and, when nothing is found, what was
+  searched (patterns, paths, exclusions) — the conclusion, never file dumps;
 - task contract: goal, success criteria, budget ([001](001-evidence-and-stopping.md)),
   and the rules the instance runs under — the quality rubric
   ([010](010-recommendation-and-decision.md) §3), the report shape

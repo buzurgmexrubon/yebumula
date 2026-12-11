@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — review in two passes (spec first, code quality second) plus an architecture/readiness pass for structural changes (§4)
 
 ## Problem
 
@@ -85,6 +86,26 @@ But none of that bounds the **review** itself. Three holes remain:
 - A reviewer's approval must map each success criterion to evidence
   ([015](015-plan-approval.md), [023](023-error-compounding.md) §5); a missing
   mapping is a rejection, not a courtesy pass.
+- **Review runs in two passes, and pass one can end it.** Pass one checks the
+  change against the spec and contract — does it do what was agreed, within the
+  scope the plan named, with the criterion mapping above as the check. Pass two
+  checks code quality: correctness, edge cases, security, duplication, dead
+  code, the rubric of [010](010-recommendation-and-decision.md) §3. A pass-one
+  finding returns the change before pass two spends effort on code the contract
+  may change. Pass-two findings obey the severity rule of §3 — blocking returns
+  the change, nits are batched or deferred — and neither pass reopens the
+  approved plan. Both passes sit inside the round cap of §3.
+- **A re-review after a fix runs both passes on the changed parts.** A
+  spec-only repair does not skip a quality pass that never ran; the incremental
+  re-review above bounds the scope, not the set of passes.
+- **A structural change adds an architecture and readiness pass.** A new module,
+  service, endpoint, table or cross-cutting rule gets a third pass that applies
+  the same rubric at structural depth — where the code lives and its boundaries
+  ([056](056-architecture-integrity.md)), failure behaviour at the component
+  boundary, observability, load and maintenance — plus the readiness questions
+  of [090](090-production-readiness-audit.md) §1. The 090 feature mode still
+  applies to any change touching an audited area; this pass is the extra check
+  for structure.
 
 ### 5. Measure review, feed the estimate
 
