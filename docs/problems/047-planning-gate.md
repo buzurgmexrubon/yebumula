@@ -1,0 +1,114 @@
+# Problem 047 — Planning skipped on complex tasks: is automatic plan mode the answer?
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+Complex work is executed without upfront analysis: the agent reads a little,
+then edits. The plan, if it exists, is reconstructed after the fact from the
+diff. [015](015-plan-approval.md) already requires a goal contract and an
+approved plan for tier 3, and [004](004-small-steps.md) requires a task tree —
+but the policy is not enforced. The agent can skip it, and the user often does
+not notice until the change is large.
+
+The intuitive fix is "switch to plan mode automatically". It is directionally
+right and not sufficient as stated: plan mode in the CLI is a user-controlled
+mode, and the model cannot reliably switch it, nor should the guarantee depend
+on the model choosing correctly. The enforceable version is a **planning gate**:
+the kernel blocks writes until a plan artifact exists and is approved. The UI
+plan mode can display that state, but it is not the mechanism.
+
+## Solution
+
+### 1. A deterministic trigger
+
+Planning is mandatory when any of these is true:
+
+- tier 3 (module, architecture, multi-part work — the project's tier
+  definitions);
+- a structural change across several files or modules
+  ([004](004-small-steps.md));
+- an irreversible or high-risk effect: data, migration, auth, payments,
+  security, publish, spend, production
+  ([013](013-permissions-and-approvals.md));
+- an unfamiliar codebase or a legacy/custom framework with no project map
+  ([046](046-agent-limits.md) §4);
+- the acceptance check cannot be written yet
+  ([028](028-acceptance-criteria.md)).
+
+Tier 2 gets a short plan in chat; tier 0-1 skips it. The classifier is rule-based
+(paths, files, effect class, risk flags), not a model opinion. The user can raise
+the level; lowering below the kernel minimum requires an explicit, logged
+override.
+
+### 2. The gate enforces, the UI only shows
+
+- Before the first write, the kernel requires a plan artifact with the
+  [015](015-plan-approval.md) fields: goal and success criteria, alternatives
+  considered ([042](042-alternatives.md)), a task tree with a verify step per
+  task, risks and rollback, budgets and time range
+  ([001](001-evidence-and-stopping.md), [043](043-time-estimates.md)), and open
+  questions with recommendations ([039](039-clarification-protocol.md)).
+- Until the plan is approved, write tools are disabled and only read-only tools
+  are available. The user sees exploration, not a half-finished edit.
+- This is enforced by the tool boundary (hook/permission), so it works whether
+  or not a UI "plan mode" exists and whether or not the model would have chosen
+  it.
+- The approval binds to the plan version/hash; a change to the plan after
+  approval re-opens the gate ([033](033-merge-gate.md) §2).
+
+### 3. Plan quality is checked before the user sees it
+
+- The verifier checks the plan against the goal and acceptance criteria: every
+  task has a verification step, the risk list is complete, and no requirement is
+  unaddressed ([015](015-plan-approval.md),
+  [023](023-error-compounding.md) §5).
+- A vague plan — "refactor the module", "various files" — is rejected, not
+  approved ([013](013-permissions-and-approvals.md) §3).
+- Readiness is reported as counts of checks and open questions, never as a
+  confidence percentage ([015](015-plan-approval.md)).
+
+### 4. Proportionality and the emergency path
+
+- Tier 0-1: no plan artifact; the expected result and the check in one line.
+- Tier 2: a short chat plan with verification per step, no approval ceremony.
+- Tier 3: the full artifact and one approval.
+- An emergency fix may proceed only with an explicit user override; the override
+  is logged, and a post-hoc plan and review are required within a fixed window
+  ([033](033-merge-gate.md) §5 applies the same pattern to merge bypass).
+
+### 5. Failure behaviour
+
+- No plan, no approval, or a stale plan: writes are blocked (fail closed).
+- The gate itself is unavailable: writes are blocked; reads still work.
+- A plan that no longer matches the code (scope changed, files moved):
+  re-plan and re-approve; never edit against a stale plan.
+- The user overrides: recorded with actor, reason and expiry; the next task in
+  the same class is not silently exempt.
+
+### 6. Measurement
+
+Per period: complex tasks started without a plan (target zero), plans rejected
+by the verifier, plan-to-actual scope drift, rework after a skipped plan, and
+plan approval time ([014](014-logging-and-weekly-review.md) §4,
+[022](022-measuring-real-benefit.md)). These numbers show whether the gate is
+working without measuring the model's intentions.
+
+### 7. Boundary
+
+v1: the rule-based trigger, the plan artifact, write-blocking until approval and
+the verifier's plan check. No learned complexity classifier and no dependence on
+a particular UI mode; the gate is a kernel capability.
+
+## Rationale
+
+- "The agent should plan" as advice fails exactly on the tasks where planning
+  matters most; a write gate makes it a precondition, not a preference.
+- The model cannot be trusted to switch its own mode, and the UI mode may not
+  exist in every surface; enforcing read-only until approval works everywhere.
+- A plan checked before the user sees it protects the approval from becoming a
+  rubber stamp on a vague document.
+- Proportionality keeps the gate from becoming ceremony on a one-line fix.
+- An audited emergency path is what allows the gate to be strict the rest of the
+  time.
