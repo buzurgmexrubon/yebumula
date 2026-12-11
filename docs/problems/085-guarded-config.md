@@ -1,0 +1,172 @@
+# Problem 085 — Guarding the guards: the configuration that enforces the rules
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+Every rule in this design is enforced by something that is itself a file: the
+agent's settings, its hook registration, the hook scripts and their shared
+libraries, the standards and role definitions, the lint/format/test config, the
+CI workflow, the VCS hooks. The agent has write access to the workspace, so it
+has write access to the enforcer. One edit — delete a hook entry, empty a deny
+rule, add an allow rule for the command that was just blocked, exclude a test,
+point `core.hooksPath` at `/dev/null` — and every protection is gone, with no
+failing test and no error.
+
+This is the test-gaming failure of [030](030-test-gaming.md) one layer up: there
+the agent could edit the test; here it can edit the gate that runs the test, the
+hook that blocks the command and the CI job that decides the merge
+([033](033-merge-gate.md) §1). The agent does not need to be malicious. The
+common path is a shortcut: a guard blocks a command, the model "fixes" the
+configuration, and the block never appears again. It looks like a repair because
+the command now succeeds.
+
+The current rules name the pieces: [013](013-permissions-and-approvals.md)
+classifies effects and defines the Protected Path,
+[036](036-agent-as-attack-surface.md) treats the CLI and its config as an attack
+surface, [060](060-capability-envelope.md) makes the OS sandbox the real
+boundary, and [031](031-audit-trail.md) records configuration changes that alter
+the guards. What is missing is the rule that the guard files themselves are a
+protected path, on every write surface, with a response that distinguishes a
+legitimate policy change from disarming the guard.
+
+## Solution
+
+### 1. Scope: one list of the files that enforce the rules
+
+The guard files are a single source-of-truth list
+([013](013-permissions-and-approvals.md) §1):
+
+- agent runtime config: Claude settings (`settings.json`,
+  `settings.local.json`), `hooks.json`, every hook script and shared library,
+  standards, agent definitions and output styles — both the project copies and
+  the installed plugin cache;
+- quality gates: lint, format and test config (`eslint`, `prettier`, `biome`,
+  `jest`, `vitest`, `ruff`, `flake8`, `mypy`, `pytest`, `golangci`, `rustfmt`,
+  `clippy`, `pre-commit`, `lefthook`, `husky`);
+- CI config that decides a merge: workflows, required checks, CODEOWNERS and
+  branch-protection files ([033](033-merge-gate.md) §1);
+- VCS hooks, and every redirection of them (`core.hooksPath`).
+
+A directory that contains these files is protected for move, copy and delete:
+`mv .claude .claude.bak` disables exactly as effectively as editing one file.
+The list is one module; the editor surface and the shell surface import it; no
+feature re-implements it. Editing the list itself is a protected change.
+
+### 2. Detection: every write surface, not only the editor
+
+- The guard covers the file-editing tools and the shell: redirects (`>`, `>>`,
+  `tee`), `cp`/`mv`/`rm`/`chmod`, `sed -i`, `awk` output, inline interpreters
+  (`python -c`, `node -e`), `find -delete`/`-exec`, and git configuration
+  writers (`git config`, `git -c`, `GIT_CONFIG_*`).
+- Paths compare by their lexically normalized form (relative, absolute,
+  `.`/`..`, trailing slash, globs), and relative paths are resolved against the
+  command's `cd`/`git -C` where that is visible.
+- Anything opaque — a path built from a variable, a shell fed by a pipe or
+  here-string, wrapper nesting too deep, a glob in a directory component — is
+  treated as a possible protected write and asks. Unknown is not allowed
+  ([013](013-permissions-and-approvals.md) §8).
+- Read-only use stays free: `cat`, `grep`, `jq .`, `shellcheck`, `git diff`,
+  `git add` and the test runner read the files, they do not control them.
+
+### 3. Response: ask with the exact change, block the disarming
+
+Two levels, because a legitimate change and a self-disable look identical at
+the path level:
+
+- **Ask, with the exact change.** Editing a protected file requires an explicit
+  user approval that shows what changes: the file, the before/after content or
+  hash, and whether the change weakens a control — a removed rule, a lowered
+  threshold, an excluded path or test, a disabled hook. The approval is required
+  even in a bypass-permissions mode; that mode may lower other gates, it does
+  not remove this one. "The user asked earlier" is not evidence; the approval
+  is.
+- **Hard block without approval.** Removing or disabling a control is not a
+  config edit: deleting a hook, emptying a deny rule, registering no hook,
+  redirecting `core.hooksPath`, removing a required CI check, or adding a
+  blanket allow for the command that was just blocked is denied, reported and
+  recorded. The user can approve the change out of band; the approval id is
+  attached to the record ([031](031-audit-trail.md) §1).
+- The agent never edits a guard to make a block, a failing check or a review
+  disappear. The allowed path is: stop, report what was blocked and why, and ask
+  the user whether the policy should change. If it should, the change is made as
+  an approved, audited edit with the diff on screen — not as a silent repair.
+
+### 4. Verification: re-check the guards after every change
+
+- Every protected change is recorded with the before and after hash, the actor,
+  the approval id and the reason ([031](031-audit-trail.md) §2-3). The record
+  makes "who weakened the gate" answerable.
+- After a protected change, the kernel re-checks the guard set: the files exist,
+  `hooks.json` still registers every required hook, hook scripts are executable
+  and parse, and the list hash matches what was audited. A change that leaves
+  the guard broken is reported immediately, not at the next failure.
+- A missing, unreadable or broken guard, list or hook stops effectful work (fail
+  closed) and the user is told which guard is missing and what to restore
+  ([013](013-permissions-and-approvals.md) §8,
+  [060](060-capability-envelope.md) §6). There is no silent self-repair, no
+  "restore from a cached copy" and no reinstall by the agent: self-repair is
+  another write by the guarded to the guard, and it erases the evidence of the
+  first one.
+- The check repeats at session start and on resume, so a guard disabled outside
+  the session is detected before the next effectful action.
+
+### 5. Failure behaviour
+
+- A protected write without an approval record: denied; the report names the
+  file and the approval needed.
+- A control removed without approval: hard block; if it is found after the
+  fact, effectful work stops, the audit record is preserved and the user
+  restores the guard.
+- Guard input cannot be parsed or the target cannot be determined: deny the
+  effect ([013](013-permissions-and-approvals.md) §8); never "allow because the
+  check could not run".
+- False positive (a legitimate file that matches the list): one approval, then a
+  tuning change to the list — itself protected and audited. The rule is never
+  widened silently to reduce prompts.
+- Approval for a different diff hash: stale; the new diff is shown and approved
+  again ([033](033-merge-gate.md) §2).
+- A blocked self-disable is not a failure of the task; it is the guard working.
+  The task continues by asking the user.
+
+### 6. Measurement
+
+- Counts per period: protected edits, approvals, blocked control removals,
+  guard-integrity checks and failures, time from a broken guard to detection,
+  false positives ([014](014-logging-and-weekly-review.md) §4).
+- Target: zero unapproved control removals. A blocked self-disable is a healthy
+  signal; a rising false-positive rate means the list or the approval text needs
+  tuning, not that the rule should be weakened.
+- A detected edit that removed a control without approval is a process failure
+  ([011](011-learning-from-failures.md)) and a security finding, recorded with
+  evidence, not quietly reverted.
+
+### 7. Boundary
+
+v1: the protected-file list, the write surfaces above, the ask/block split,
+before/after hash and approval audit, the post-change and session-start
+integrity check, and fail-closed behaviour. No kernel-level file integrity
+against a compromised host (that is [060](060-capability-envelope.md)'s
+sandbox, not this rule), no learned classifier of "weakening" — the test is
+structural: does the file control a gate, and does the change remove or weaken
+one — and no protection against the user's own out-of-band edit, which is the
+recovery path, not a threat.
+
+## Rationale
+
+- A guard the guarded process can edit is a suggestion. The fix is not to forbid
+  configuration changes — users legitimately change rules, permissions and
+  thresholds — but to make every change visible, approved, attributed and
+  verified.
+- The two-level response matches the two intents: an ordinary config change is a
+  decision, so ask with the diff; disarming the guard is the failure mode this
+  document exists for, so block it and make the user approve it explicitly.
+- Hashing before and after turns a silent weakening into an auditable event and
+  ties the approval to the exact content it approved
+  ([033](033-merge-gate.md) §2).
+- Re-checking that the hooks are installed and executable after the change
+  catches the failure the edit itself was meant to cause; failing closed and
+  refusing self-repair keeps both the evidence and the boundary.
+- One list used by both surfaces stops the classic drift: a shell write blocked
+  while the same change through the editor is not.
