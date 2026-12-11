@@ -91,7 +91,7 @@ process, not a scoreboard for people.
 - A behaviour change outside the contract: rejected until it has its own
   contract and approval.
 - No owner able to explain a high-risk change: no merge
-  ([033](033-merge-gate.md) §7).
+  ([033](033-merge-gate.md) §8).
 - The diff classifier is unavailable: the reviewer checks manually; the gate
   fails closed for high-risk changes.
 

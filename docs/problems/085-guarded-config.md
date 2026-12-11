@@ -74,7 +74,7 @@ there is the scope-loaded instruction files, not the memory injection of
 ([068](068-instruction-conflict.md) §1: safety invariants), including a Protected Path layer
 ([013](013-permissions-and-approvals.md) §1), never scopes a guard file out of
 the list above, and cannot disable a required check
-([033](033-merge-gate.md) §1, §7). Gaining, narrowing or dropping a scope is an
+([033](033-merge-gate.md) §1, §8). Gaining, narrowing or dropping a scope is an
 instruction-source change: recorded as a decision (068 §4) and, for a guard
 file, a protected change (§3 below).
 

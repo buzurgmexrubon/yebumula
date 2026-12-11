@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — opening a merge request belongs to 033 §7; only unattended creation and automatic merging are out of v1 (§9)
 
 ## Problem
 
@@ -131,9 +132,10 @@ edit, not from the first push.
 
 v1: the branch-first invariant for git repositories, one branch per task,
 worktrees for parallel tasks, a read-only default branch for the agent and
-audited exceptions. No automatic pull-request creation or merging, no
-branch-protection management by the agent and no bypass without explicit
-approval.
+audited exceptions. Opening a merge request is in v1 but goes through the
+preflight of [033](033-merge-gate.md) §7; no unattended creation and no
+automatic merging, no branch-protection management by the agent and no bypass
+without explicit approval.
 
 ## Rationale
 
