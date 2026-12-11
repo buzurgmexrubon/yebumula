@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — v1 allows a quarantined, user-initiated experience-pack import, never automatic cross-user or cross-workspace memory (§8, [091](091-experience-packs.md) §4)
 
 ## Problem
 
@@ -131,7 +132,9 @@ notified, and the event is written to the audit log
 v1: source classes, quarantine with TTL and visible labels, the promotion rule,
 data-not-instructions enforcement, the rule-based scan, provenance-based repair
 and audit. No learned poisoning classifier, no automatic web fact-checking, no
-cross-user or cross-workspace memory, and no memory that can change policy.
+automatic cross-user or cross-workspace memory, and no memory that can change
+policy. A user-initiated experience-pack import is allowed as quarantined,
+per-lesson-adopted content ([091](091-experience-packs.md) §4).
 
 ## Rationale
 
