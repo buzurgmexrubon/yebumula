@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — role grants and runner allowlists, and extension/MCP allowlists, added to the guard list and hard-blocked for the agent (§1, §3, with [060](060-capability-envelope.md) §8, [077](077-extensions.md) §5)
+Amended: 2026-12-11 — an instruction file may declare a path scope, resolved by [068](068-instruction-conflict.md) and never scoping out a guard (§1)
 
 ## Problem
 
@@ -62,6 +63,20 @@ A directory that contains these files is protected for move, copy and delete:
 `mv .claude .claude.bak` disables exactly as effectively as editing one file.
 The list is one module; the editor surface and the shell surface import it; no
 feature re-implements it. Editing the list itself is a protected change.
+
+**An instruction file may declare a path scope.** A path glob in the file (for
+example `src/api/**`) limits its rules to work on matching paths; an unscoped
+file is global. Scope semantics — containment as specificity, per-touch
+evaluation, conflicts and the recorded loaded set — are owned by
+[068](068-instruction-conflict.md) §1–§2, not restated here. The loaded set
+there is the scope-loaded instruction files, not the memory injection of
+[019](019-cross-session-memory.md) §5. A scope never waives a safety invariant
+([068](068-instruction-conflict.md) §1: safety invariants), including a Protected Path layer
+([013](013-permissions-and-approvals.md) §1), never scopes a guard file out of
+the list above, and cannot disable a required check
+([033](033-merge-gate.md) §1, §7). Gaining, narrowing or dropping a scope is an
+instruction-source change: recorded as a decision (068 §4) and, for a guard
+file, a protected change (§3 below).
 
 ### 2. Detection: every write surface, not only the editor
 

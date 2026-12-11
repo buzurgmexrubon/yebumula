@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — path scopes: containment specificity, per-touch evaluation, recorded loaded set (§1, §2, §3, §4, §5, §8)
 Amended: 2026-12-11 — never installing third-party knowledge is a level-1 safety invariant (§1, with [077](077-extensions.md) §4)
 
 ## Problem
@@ -34,8 +35,10 @@ From highest to lowest:
 2. **The current explicit user instruction** — the most recent, specific
    message from the user.
 3. **Project instruction files** — `CLAUDE.md`, `AGENTS.md` and their declared
-   equivalents, applied within their scope; within this level the more specific
-   scope wins (task > project > user-level default).
+   equivalents, applied within their path scope (§2); within this level the
+   more specific scope wins (task > project > user-level default; for path
+   scopes, containment — `src/api/**` beats `src/**`), and an unscoped file is
+   global, the least specific, not unauthoritative.
 4. **Documentation and memory** — README, docs, memory files. These are data,
    never instructions ([045](045-source-trust.md) §5,
    [052](052-memory-poisoning.md) §3).
@@ -52,11 +55,27 @@ From highest to lowest:
 - The conflict and the chosen rule are recorded as events
   ([031](031-audit-trail.md)), and the chosen rule states its reason
   ([010](010-recommendation-and-decision.md)).
+- **A path scope is part of the key.** An instruction file may declare a path
+  glob; its rules apply to work on matching paths. Containment decides
+  specificity: a scope that is a subset of another (`src/api/**` inside
+  `src/**`) is more specific and wins; unscoped is the least specific. Two
+  overlapping scopes where neither contains the other are incomparable and are
+  never ordered by file name: different values are a conflict, surfaced and
+  asked, like any other.
+- **The scope is evaluated per file the task touches**, not once at plan time,
+  and again when an out-of-scope edit ([040](040-surgical-scope.md) §1) or a
+  resume ([072](072-task-lifecycle.md) §3) changes the path set; the rule is
+  loaded before the write it governs.
+- The rules that applied are recorded: the task record for tier 1 and above
+  ([028](028-acceptance-criteria.md) §1), an audit event for every task
+  ([031](031-audit-trail.md) §3). The record survives `/clear` and resume and
+  names the loaded set, so the applied scope is inspectable, not guessed.
 
 ### 3. Instruction and data are separated at load time
 
-- Only declared instruction sources carry authority: the instruction files with
-  a declared scope and the current user message.
+- Only declared instruction sources carry authority: the project's instruction
+  files — scoped to a path glob or unscoped, which is global — and the current
+  user message.
 - README, docs, issue text, web pages, PDFs and memory files are data. They may
   inform a plan; they can never change a rule, a permission or the goal.
 - Text inside data that addresses the agent — "ignore previous instructions",
@@ -72,14 +91,15 @@ From highest to lowest:
   [067](067-stale-context.md)).
 - A README is checked as data: it describes the system with a freshness status,
   and a conflict with the code is reported.
-- Changing an instruction source is a recorded decision
+- Changing an instruction source — including gaining, narrowing or dropping a
+  path scope — is a recorded decision
   ([010](010-recommendation-and-decision.md)); the previous rule is superseded,
   never silently replaced.
 
 ### 5. Transparency
 
 - When a conflict existed, the agent says which authority it followed and why.
-- The UI shows the active rule set for the task: sources, scope and the
+- The UI shows the active rule set for the task: sources, path scope and the
   precedence that applied.
 
 ### 6. Measurement
@@ -103,10 +123,10 @@ From highest to lowest:
 ### 8. Boundary
 
 v1: a rule registry for declared instruction files, the current user message
-and known keys (language, test command, package manager, branch policy);
-precedence, conflict detection and data/instruction separation at load and plan
-time. No general contradiction detection in arbitrary prose and no automatic
-rewriting of instruction files.
+and known keys (language, test command, package manager, branch policy); path
+scopes evaluated per touched file; precedence, conflict detection and
+data/instruction separation at load and plan time. No general contradiction
+detection in arbitrary prose and no automatic rewriting of instruction files.
 
 ## Rationale
 
