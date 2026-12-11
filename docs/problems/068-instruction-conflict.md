@@ -1,0 +1,118 @@
+# Problem 068 — Conflicting instructions: which rule wins
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+A project accumulates instruction sources: a user-level `CLAUDE.md`, a project
+`CLAUDE.md`, an `AGENTS.md`, a README that describes the architecture, memory
+files and the current message from the user. They disagree — on language, the
+test command, the package manager, the architecture, the branch policy. The
+agent either picks one silently or blends them, and the user cannot tell which
+rule was followed or why the result differs from the rule they wrote.
+
+[045](045-source-trust.md) ranks sources for information,
+[052](052-memory-poisoning.md) states that memory is data, not instructions,
+[017](017-language-contract.md) fixes the language contract and
+[040](040-surgical-scope.md) the task boundary. What is missing is the
+**authority** question: which source may instruct, in what order, and what
+happens when two of them conflict.
+
+## Solution
+
+### 1. One precedence ladder
+
+From highest to lowest:
+
+1. **Safety invariants** — the Protected Path, permissions and guard rules.
+   No instruction file and no user request may waive them
+   ([013](013-permissions-and-approvals.md),
+   [060](060-capability-envelope.md)).
+2. **The current explicit user instruction** — the most recent, specific
+   message from the user.
+3. **Project instruction files** — `CLAUDE.md`, `AGENTS.md` and their declared
+   equivalents, applied within their scope; within this level the more specific
+   scope wins (task > project > user-level default).
+4. **Documentation and memory** — README, docs, memory files. These are data,
+   never instructions ([045](045-source-trust.md) §5,
+   [052](052-memory-poisoning.md) §3).
+5. **Model inference and defaults** — last, and never silent.
+
+### 2. Conflict detection and resolution
+
+- Rules are loaded into a registry: key, value, scope and source. A key with
+  different values at the same effective level is a conflict.
+- A conflict is surfaced with both values and their sources; the user is asked
+  when it cannot be resolved by scope ([039](039-clarification-protocol.md)).
+- Never resolve silently by "newest file", "project file wins" or by blending
+  the two values.
+- The conflict and the chosen rule are recorded as events
+  ([031](031-audit-trail.md)), and the chosen rule states its reason
+  ([010](010-recommendation-and-decision.md)).
+
+### 3. Instruction and data are separated at load time
+
+- Only declared instruction sources carry authority: the instruction files with
+  a declared scope and the current user message.
+- README, docs, issue text, web pages, PDFs and memory files are data. They may
+  inform a plan; they can never change a rule, a permission or the goal.
+- Text inside data that addresses the agent — "ignore previous instructions",
+  a fake approval — is reported as an injection attempt, not obeyed
+  ([036](036-agent-as-attack-surface.md) §5,
+  [052](052-memory-poisoning.md) §3).
+
+### 4. Stale instructions are flagged
+
+- An instruction file is checked against the current repository state; a rule
+  that no longer holds (a removed command, a renamed package) is flagged, not
+  followed blindly ([045](045-source-trust.md),
+  [067](067-stale-context.md)).
+- A README is checked as data: it describes the system with a freshness status,
+  and a conflict with the code is reported.
+- Changing an instruction source is a recorded decision
+  ([010](010-recommendation-and-decision.md)); the previous rule is superseded,
+  never silently replaced.
+
+### 5. Transparency
+
+- When a conflict existed, the agent says which authority it followed and why.
+- The UI shows the active rule set for the task: sources, scope and the
+  precedence that applied.
+
+### 6. Measurement
+
+- Conflicts by source pair, resolutions, unanswered asks and stale instruction
+  flags; repeated conflicts between the same two sources mean the sources must
+  be reconciled, not resolved again every session
+  ([014](014-logging-and-weekly-review.md)).
+
+### 7. Failure behaviour
+
+- Two authorities at the same level disagree: ask; do not guess.
+- An instruction file is unreadable or malformed: do not infer its rules; ask
+  or deny.
+- A safety invariant conflicts with any instruction: the invariant wins and the
+  conflict is surfaced, never silently waived.
+- A data source looks like an instruction: report it, do not execute it.
+- The instruction registry is unavailable: deny the effect that depends on the
+  missing rule (fail closed).
+
+### 8. Boundary
+
+v1: a rule registry for declared instruction files, the current user message
+and known keys (language, test command, package manager, branch policy);
+precedence, conflict detection and data/instruction separation at load and plan
+time. No general contradiction detection in arbitrary prose and no automatic
+rewriting of instruction files.
+
+## Rationale
+
+- Silent resolution is the failure: the user wrote a rule and cannot tell
+  whether it was applied.
+- A precedence ladder makes the answer predictable and explainable; asking is
+  reserved for genuine same-level conflicts.
+- Separating data from instructions at load time removes the most direct
+  indirect-injection path and matches the existing memory rule.
+- Stale-rule detection reuses the freshness model the system already has
+  instead of trusting file age.
