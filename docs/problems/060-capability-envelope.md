@@ -41,8 +41,8 @@ egress and resource limits that make covert use impossible.
 
 ### 1. The grant is a capability set, not a label
 
-- A grant lists paths (read, write, delete), hosts, secrets, spend, CPU, GPU
-  and wall-clock.
+- A grant lists paths (read, write, delete), hosts, secrets, spend, CPU, GPU,
+  audio input/output (microphone, speaker) and wall-clock.
 - The kernel translates it into an OS sandbox (seatbelt, landlock, namespaces or
   a container) applied to the agent process and every child: shell commands,
   package scripts, skills and subagents.
