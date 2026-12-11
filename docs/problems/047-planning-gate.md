@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — the tier-3 definition defers to 070 §2 (§1)
 
 ## Problem
 
@@ -25,8 +26,8 @@ plan mode can display that state, but it is not the mechanism.
 
 Planning is mandatory when any of these is true:
 
-- tier 3 (module, architecture, multi-part work — the project's tier
-  definitions);
+- tier 3 (the definition in [070](070-tool-selection.md) §2: a module, an
+  architecture change, or a change on the Protected Path);
 - a structural change across several files or modules
   ([004](004-small-steps.md));
 - an irreversible or high-risk effect: data, migration, auth, payments,
