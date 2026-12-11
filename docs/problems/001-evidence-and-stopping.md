@@ -2,6 +2,7 @@
 
 Status: accepted (core policy)
 Date: 2026-12-10
+Amended: 2026-12-11 — a post-edit parse check is evidence of syntax, not behaviour (§4)
 
 ## Problem
 
@@ -64,6 +65,23 @@ answer, it is a guess, not an experiment. Progress is measured by external
 signals (tests, exit codes, file diffs, measurements), never by the model's own
 assessment.
 
+**After each edit, a parse check runs.** The kernel runs the cheapest syntax or
+parse check for the file's type — the compiler or interpreter's parse mode, a
+formatter's parse-only pass, the language server's diagnostics — and logs the
+result with the check fields of [050](050-stop-conditions.md) §2. It is not a
+verification attempt: it does not enter the attempt ledger (§2), it does not
+feed the no-new-evidence counter (§5), and it never satisfies a success
+criterion. It proves that the file *parses*, never that it *behaves* — a
+prerequisite for the next step, not evidence of completion. A failed parse is
+fed back as the input of the next step; the edit is not rolled back, because
+the feedback is cheaper to act on than a rewrite. The two gaps are reported,
+never silent: when no checker exists for the file type the step proceeds and
+the skip is reported — the only allowed gap, because no permission decision
+depends on it — while a checker that exists but cannot run (missing dependency,
+crash, unreadable config) blocks the next effectful step and is reported, never
+"allowed because the check could not run" ([087](087-enforcement-accuracy.md)
+§4).
+
 ### 5. Stop rules
 
 Stop when:
@@ -88,9 +106,11 @@ can override them per task. The model does not choose its own budget.
 
 ### Boundaries
 
-The policy applies at task and attempt granularity, not at every token. A
-one-step task only gets the success check; the full ledger is populated on
-retries and hard tasks. Otherwise the system becomes slow and expensive.
+The policy applies at task and attempt granularity, not at every token. The one
+per-edit action is the parse check (§4): cheap, outside the ledger and the
+budget. A one-step task only gets the success check; the full ledger is
+populated on retries and hard tasks. Otherwise the system becomes slow and
+expensive.
 
 ## Rationale
 
