@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — an imported experience-pack lesson is not a constraint until verified here (§2, [091](091-experience-packs.md) §4)
 
 ## Problem
 
@@ -54,6 +55,9 @@ same apology, again.
   enforced by that guard ([030](030-test-gaming.md),
   [033](033-merge-gate.md)). A lesson without a guard is advisory and labeled
   as such; it is not counted as learned.
+- An imported lesson from an experience pack stays out of the injected
+  constraints until it is verified in this environment, even after the user
+  adopts it ([091](091-experience-packs.md) §4).
 
 ### 3. Scope, version and expiry
 
