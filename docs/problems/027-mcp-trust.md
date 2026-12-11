@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — install is a user action; the agent audits and proposes (§1, with [077](077-extensions.md) §4)
 
 ## Problem
 
@@ -29,11 +30,11 @@ or limits what the server process can actually do. Three holes remain:
 
 ### 1. A server is untrusted third-party code
 
-- Installing an MCP server requires an explicit user approval and an audit of
-  its source, like a borrowed skill
-  ([016](016-secret-safe-commits.md), [021](021-slopsquatting.md)). A registry
-  listing is not trust.
-- The approval pins the exact source and version or commit, with an integrity
+- Installing an MCP server is a user action out of band; the agent audits its
+  source and proposes, and never installs it
+  ([077](077-extensions.md) §4, [016](016-secret-safe-commits.md),
+  [021](021-slopsquatting.md)). A registry listing is not trust.
+- The install pins the exact source and version or commit, with an integrity
   hash. There is no silent auto-update; a new version, a new tool, a changed
   schema or a changed scope is a new approval.
 - The approval card, written for a non-expert, shows: source and version,

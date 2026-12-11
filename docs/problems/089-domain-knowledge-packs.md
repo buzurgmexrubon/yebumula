@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
-Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6)
+Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6); import rule cites 077 §4
 
 ## Problem
 
@@ -56,14 +56,14 @@ check, and how a skill is proven, updated and retired.
   scope with an owner.
 - A pack is **data, never code with privileges**: references never execute,
   never install, and cannot grant a capability
-  ([021](021-slopsquatting.md) §1, [077](077-extensions.md) §3,
+  ([021](021-slopsquatting.md) §1, [077](077-extensions.md) §4,
   [060](060-capability-envelope.md) §1).
 - A pack authored or imported-and-rewritten lives in the project's own source
   and is distributed by [086](086-distribution-drift.md) like any rule file:
   versioned, signed, pinned, in the install manifest, updated by the same
   reversible procedure. An external pack is never installed directly and never
   updated by a silent sync: it is re-imported, reviewed and rewritten
-  ([021](021-slopsquatting.md) §1, [077](077-extensions.md) §3).
+  ([021](021-slopsquatting.md) §1, [077](077-extensions.md) §4).
 
 ### 2. Every fact carries its evidence status
 
@@ -184,7 +184,7 @@ check, and how a skill is proven, updated and retired.
 - No general knowledge base, no auto-update from the web without review, no
   executable pack code, and no third-party pack installed: a pack is imported
   and rewritten or authored in the project, never executed
-  ([021](021-slopsquatting.md) §1, [077](077-extensions.md) §3). No pack for a
+  ([021](021-slopsquatting.md) §1, [077](077-extensions.md) §4). No pack for a
   domain without a named owner.
 
 ## Rationale

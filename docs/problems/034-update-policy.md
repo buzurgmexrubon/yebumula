@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — a new extension or MCP version is a new user install (§5, with [077](077-extensions.md) §4)
 
 ## Problem
 
@@ -74,7 +75,10 @@ with a rollback.
   always need a human decision.
 - The runtime, the agent itself and MCP servers are never silently
   auto-updated; a version change re-enters their approval
-  ([018](018-implementation-language.md), [027](027-mcp-trust.md)).
+  ([018](018-implementation-language.md), [027](027-mcp-trust.md)). A new
+  version of an extension or an MCP server is new code and re-enters the user's
+  reviewed install path, audited by the agent; it is never an agent-side update
+  ([077](077-extensions.md) §4, §5).
 
 ### 6. Reporting
 
