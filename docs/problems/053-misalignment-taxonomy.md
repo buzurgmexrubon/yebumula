@@ -41,6 +41,16 @@ regressed — exactly the blind spot that benchmark-only evaluation leaves.
 - Definitions are written down, versioned and visible; counts are comparable
   only within one schema version. Mapping is rule-based plus user/verifier
   confirmation — no learned classifier ([024](024-epistemic-status.md) §8).
+- The cause axis has a fixed vocabulary (schema v2). **Planning** — improper
+  decomposition, failed self-refinement (repeating a failed sub-task),
+  unrealistic planning. **Execution** — tool usage (missing online knowledge,
+  syntax error, functionality error, incorrect API usage, intent conflict),
+  incorrect code, environment error (missing or incompatible package, absent
+  workspace/path), context-window restraint. **Response generation** —
+  formatting/information retention error, response format error, max-rounds
+  limit. Nineteen distinct causes: the form axis records what the user saw, the
+  cause axis records where it originated, and both are required for a
+  comparable lesson (Lu et al., ASE 2025).
 
 ### 2. Pushback is a first-class kernel event
 

@@ -83,6 +83,10 @@ early, and how an agent that is already done is stopped.
 - The loop/failure detector ([001](001-evidence-and-stopping.md)) stops the agent
   when the same failure repeats K times, when progress is not measurable, or
   when the budget is spent — each with a recorded reason.
+- A repeated failure does not justify another local fix: the escalation ladder
+  ([001](001-evidence-and-stopping.md) §3) applies — local repair → change the
+  layer → re-plan → stop. The kernel enforces the order, so a strategic error
+  cannot be spent down as local retries.
 - Stop reasons are typed and evidenced: done (all checks), blocked (question or
   approval), failed (K attempts), budget, interrupted, user stop. A stop with no
   reason is invalid and surfaces in the weekly report

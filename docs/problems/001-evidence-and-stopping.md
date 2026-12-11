@@ -50,7 +50,12 @@ If the same failure signature appears again, the next attempt must change the
 3. the assumptions or the environment are wrong (version, place, time);
 4. the order or timing is wrong.
 
-Repeating the same attempt is not retrying; it is repeating the same assumption.
+After a layer change fails again, the failure is strategic rather than local:
+return to the planner and re-plan instead of continuing local repairs
+([047](047-planning-gate.md)). If re-planning also produces no new evidence,
+stop and report (§5). The escalation ladder — local repair → change the layer →
+re-plan → stop — is the path; repeating the same attempt is not retrying, it is
+repeating the same assumption.
 
 ### 4. Progress and falsification
 
@@ -68,6 +73,10 @@ Stop when:
 3. K consecutive attempts produce no new evidence;
 4. the same action repeats (loop detection);
 5. approval is denied or the risk threshold is exceeded.
+
+The no-new-evidence counter is kept per failure signature; a strategic failure
+(wrong plan or decomposition) escalates to re-planning (§3) before the counter
+runs out.
 
 On stop, report: the partial result, what was tried, what remains unknown, and
 the available options. Stopping is a feature, not a failure.
