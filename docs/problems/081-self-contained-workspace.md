@@ -1,0 +1,154 @@
+# Problem 081 — The borrowed workspace: terminal-first UX and external tools
+
+Status: accepted
+Date: 2026-12-11
+
+## Problem
+
+The agent's workspace is assembled from tools the user has to install and
+operate: a terminal, a browser, an editor, an emulator or a simulator. Each
+external surface brings its own version, permissions and failure modes, and
+the agent's actions inside it leave the kernel's view: a command typed into
+someone else's shell, a click in the user's everyday browser, a build inside an
+IDE the agent did not configure. Environment drift between these surfaces is
+already a defect class ([071](071-test-environment-mismatch.md) §3), but the
+larger problem is the product surface itself.
+
+The terminal is a poor primary interface for this work. It shows a stream
+instead of a state, hides approvals in a wall of logs, makes accidental input
+destructive, and asks the user to remember commands instead of choosing
+actions. "Open a terminal and run this" is not a user interface; it is a
+transfer of the interface's job to the user.
+
+[018](018-implementation-language.md) places PTY access behind one adapter,
+[032](032-severity-ui.md) defines how severity is presented,
+[060](060-capability-envelope.md) bounds what a task may touch,
+[079](079-browser-agents.md) defines a safe browser capability, and
+[083](083-lossless-interruption.md) makes interruption safe. What is missing is
+the **workspace contract**: which surfaces the agent ships, what "self-contained"
+honestly means, and how embedded surfaces stay on the kernel's path.
+
+## Solution
+
+### 1. The interface is part of the agent
+
+- One application is the workspace: task state, plan and approvals, the diff,
+  the terminal, the browser and the file viewer live in the same window and
+  the same session.
+- The user installs one artifact. They do not install a terminal, a browser, an
+  IDE or an emulator in order to use the agent.
+- Every action in every pane passes the same kernel gates as any other action
+  ([013](013-permissions-and-approvals.md),
+  [057](057-decision-authority.md)); the pane is a view, not a second
+  permission system.
+
+### 2. What "self-contained" means
+
+- Self-contained means the **user** installs nothing else. The runtime ships
+  its dependencies, and the surfaces in §3 are embedded.
+- It does not mean zero third-party code: the operating system, the network
+  and the model provider are declared dependencies
+  ([060](060-capability-envelope.md) §1, [082](082-local-models.md)), and the
+  embedded components are third-party libraries. Internal components are
+  pinned, inventoried and patched like any other dependency
+  ([034](034-update-policy.md)).
+- It does not mean offline-only: a cloud model remains a declared, approved
+  dependency ([044](044-provider-diversity.md) §4).
+
+### 3. The shell: GUI-first with embedded panes
+
+- The primary interface is a desktop GUI organised around the task: board,
+  plan, approval, evidence, diff, terminal and browser
+  ([002](002-proof-of-work.md), [003](003-progress-board.md)).
+- The GUI is keyboard-first and remappable; no action requires a mouse.
+- Every pane can be hidden; the task remains usable as a structured view. The
+  terminal is one pane among several, never the only way to see or approve
+  work.
+- The interface can run headless ([032](032-severity-ui.md) §6): the same
+  gates, checkpoints and text confirmations, with no GUI-only feature.
+
+### 4. The terminal pane
+
+- A real PTY ([018](018-implementation-language.md) §2) inside the task
+  sandbox, with the task's working directory and environment — never the
+  user's ambient shell.
+- Output is captured and attached to the task so a command and its result are
+  evidence ([031](031-audit-trail.md)), not scrollback the user must copy.
+- Destructive commands pass the destructive gate
+  ([058](058-destructive-shortcuts.md) §1); the pane cannot be used to bypass
+  an approval.
+- The user can take over the pane, but handover and return are explicit and
+  recorded; the agent does not type into a shell the user is using.
+
+### 5. The browser pane
+
+- An embedded, maintained engine (WebKit or Chromium, chosen per platform),
+  not a remote-control channel to the user's everyday browser.
+- The browser runs as the declared capability of
+  [079](079-browser-agents.md): ephemeral profile, origin allowlist,
+  content-as-data, hidden-text flags, effect-classified actions and
+  credential brokering.
+- The engine is a pinned dependency with a security-update path
+  ([034](034-update-policy.md)); the user's extensions, cookies and password
+  manager are not available.
+- Writing a rendering engine is out of scope: maintaining one is a product in
+  itself and would move the security-update burden onto this project.
+
+### 6. Emulator and simulator: a reserved surface, later
+
+- Mobile and device emulators are heavy, licensed and platform-specific.
+  Requiring the user to install Android Studio or Xcode is exactly the
+  external dependency this problem rejects.
+- v1 does not ship them. The architecture reserves the surface — same sandbox,
+  same allowlist, same effect classes — so adding one later is a declared
+  capability, not a redesign.
+- When an emulator is unavailable, the task is `blocked`, not silently skipped
+  or replaced by a screenshot.
+
+### 7. Fallbacks are first-class
+
+- A TUI and a headless mode exist for remote sessions and automation; they
+  expose the same state and the same gates as the GUI
+  ([032](032-severity-ui.md) §6).
+- An external editor or terminal may attach as an optional client, but it is
+  never required and never the place where an approval happens.
+- The local dashboard from the proof-of-work design
+  ([002](002-proof-of-work.md)) remains a read-only projection; it is not a
+  second control surface.
+
+### 8. Failure behaviour
+
+- An embedded pane crashes: isolate and restart it ([008](008-isolation-supervision.md)),
+  keep the task checkpoint ([083](083-lossless-interruption.md)) and report the
+  crash; the task does not silently continue without the pane.
+- An engine update breaks rendering: roll back to the pinned version
+  ([034](034-update-policy.md), [076](076-model-upgrades.md)); do not patch
+  around a browser defect.
+- A headless run cannot render a pane: use the text path; a missing GUI never
+  weakens a gate (fail closed).
+- The embedded surface cannot enforce a kernel gate: the action is denied, not
+  performed "carefully".
+
+### 9. Boundary
+
+v1: a desktop GUI with an embedded PTY, an embedded browser and a file viewer;
+a headless/TUI fallback; one install; pinned and patched internal components.
+No mobile emulators, no OS-level computer-use, no custom browser engine and no
+cloud IDE dependency.
+
+## Rationale
+
+- The user asked for a workspace that does not make them operate plumbing.
+  One install with embedded panes is the only version of that promise that
+  survives contact with version drift.
+- Actions inside an external app are invisible to the audit trail. Embedding
+  the surface keeps every effect on the kernel's path, which is the actual
+  security property.
+- A terminal is a power-user tool, not a user interface: it shows a stream,
+  hides state and makes accidental input costly. It belongs in a pane, not in
+  the centre.
+- Reusing a maintained browser engine is the production choice: the project
+  inherits the security updates instead of owning an engine it cannot patch.
+- "Self-contained" stated honestly — one install, declared dependencies —
+  avoids both the false promise of zero dependencies and the failure of
+  requiring a toolchain the user does not have.
