@@ -10,8 +10,8 @@ The task flow is described in two diagrams and its gates in a dozen documents.
 done | failed`; [038](038-work-in-progress.md) §1 lists `proposed → active →
 verifying → done | blocked | parked | abandoned`. They overlap but disagree: one
 has `failed`, the other has `parked`; neither has `planned`, although
-[015](015-planning-gate.md) requires plan approval before execution. Gates exist
-for planning ([015](015-planning-gate.md)), acceptance
+[015](015-plan-approval.md) requires plan approval before execution. Gates exist
+for planning ([015](015-plan-approval.md)), acceptance
 ([028](028-acceptance-criteria.md)), merging ([033](033-merge-gate.md)), stopping
 ([050](050-stop-conditions.md) §4), authority
 ([057](057-decision-authority.md)), destructive effects
@@ -45,7 +45,7 @@ exactly where a task jumps to `done` without the gate it needed.
 - `proposed` — the goal is captured; no analysis or plan yet.
 - `planned` — goal contract, acceptance criteria and the plan are written and
   approved to the depth the effect class requires
-  ([028](028-acceptance-criteria.md) §1, [015](015-planning-gate.md) §3–4).
+  ([028](028-acceptance-criteria.md) §1, [015](015-plan-approval.md) §3–4).
 - `active` — execution under a grant ([057](057-decision-authority.md) §2);
   edits and effects happen here.
 - `verifying` — checks are running or evidence is being mapped
@@ -76,7 +76,7 @@ Forward path:
   ([039](039-clarification-protocol.md) §1), project identity verified
   ([069](069-wrong-working-directory.md) §1), acceptance written
   ([028](028-acceptance-criteria.md) §1), plan approved to the required depth
-  ([015](015-planning-gate.md)).
+  ([015](015-plan-approval.md)).
 - `planned → active` — grant issued ([057](057-decision-authority.md) §2),
   prerequisites present ([046](046-agent-limits.md) §2, [059](059-cost-runaway.md)
   §4).
@@ -124,7 +124,7 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
 - Small and reversible: acceptance ([028](028-acceptance-criteria.md)) and
   verification ([050](050-stop-conditions.md)); plan approval is one line, no
   ceremony ([010](010-recommendation-and-decision.md) §1).
-- Irreversible or destructive: plan approval ([015](015-planning-gate.md) §3–4),
+- Irreversible or destructive: plan approval ([015](015-plan-approval.md) §3–4),
   effect approval ([057](057-decision-authority.md) §4,
   [058](058-destructive-shortcuts.md) §1), independent review
   ([033](033-merge-gate.md) §4, [037](037-multi-agent-coordination.md) §4) and a
