@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — a commit-stage hint names a touched security-sensitive area; advisory, deduped, never an outcome (§1)
 
 ## Problem
 
@@ -67,6 +68,21 @@ Deny is not liftable by a permission mode. The only way a denied command runs
 is an out-of-band change to the policy or grant, made by the user, audited and
 attached to the record ([085](085-guarded-config.md) §3); the deny itself never
 turns into an in-session override.
+
+**A hint is not an outcome.** Before a commit, when the staged files touch a
+security-sensitive path — the shared protected-path matcher of
+[085](085-guarded-config.md) §2, the secret filename and content rules of
+[016](016-secret-safe-commits.md) §2, or the guard files of
+[085](085-guarded-config.md) §1 — the kernel adds one line to the commit
+output naming the area ("touches protected path: authentication"). It is an
+info-level notification ([032](032-severity-ui.md) §1) with the `INFO` marker
+(§2), not a warning that needs acknowledgement: deduped per commit invocation
+and area (one line per area), computed over the staged snapshot the commit gate
+inspects ([016](016-secret-safe-commits.md) §1), and printed whether the commit
+proceeds or is blocked. It never blocks, and it adds no block of its own: the
+commit gate's blocking checks stay the secret scan of
+[016](016-secret-safe-commits.md) §1 and the attribution gate of
+[063](063-git-and-log.md) §2.
 
 ### 2. Parse, do not regex
 
@@ -190,7 +206,8 @@ degradation is reported, not hidden.
   positives and approved divergences, unknown-rate, parse failures, time from
   bypass discovery to fix, rules without bypass or unknown cases
   ([014](014-logging-and-weekly-review.md) §4).
-- v1: the three-outcome table, the tokenizer with wrapper unwrapping, a shared
+- v1: the three-outcome table, the tokenizer with wrapper unwrapping, the
+  commit-stage security hint, a shared
   allowed/denied/bypass/unknown corpus per rule run in CI and shipped, the
   all-deny fail table, the false-positive budget and metrics, and adversarial
   review with a reviewer-added case and a held-out corpus. No claim of semantic
