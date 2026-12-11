@@ -1,6 +1,7 @@
 .DS_Store
 *.log
 .claude/
+__pycache__/
 
 # Secrets — also blocked by .githooks/pre-commit
 .env

@@ -66,7 +66,7 @@ meaningful.
   nothing. This is the deliberate trade: fewer, well-structured decision points
   instead of many micro-prompts.
 - The grant and every action taken under it are appended to the board log
-  ([002](002-proof-and-board.md), D18) for audit.
+  ([002](002-proof-of-work.md), D18) for audit.
 
 ### 4. Divergence during execution
 

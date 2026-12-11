@@ -44,7 +44,7 @@ lessons, and what happens when logging itself fails.
 ### 3. One event log is the source of truth
 
 - The event log is the single append-only source. The board
-  ([002](002-proof-and-board.md), D18), the attempt ledger (D16), weekly reports
+  ([002](002-proof-of-work.md), D18), the attempt ledger (D16), weekly reports
   and lessons are projections rebuilt from it.
 - Format: append-only JSONL — one event per line — in daily files under
   `.yebumula/logs/`. A SQLite index is derived from the log and rebuildable; it
