@@ -41,20 +41,22 @@ survives and is restorable:
 - partial artifacts and the workspace state.
 
 The list is the definition; a feature that interrupts work without preserving
-every item is incomplete.
+every item is incomplete. The normal path preserves every item; a storage
+failure follows §7, is reported, and never discards a draft silently.
 
 ### 2. Stop means pause
 
-- Escape pauses the task at the next safe boundary, writes a checkpoint and
-  leaves it resumable. It does not cancel.
+- Escape parks the task (`parked`, [072](072-task-lifecycle.md) §2) at the
+  next safe boundary, writes a checkpoint and leaves it resumable. It does not
+  cancel.
 - Cancel is a separate, explicit action — a menu item or a named command — and
   it asks for confirmation when work is running. An accidental second Escape
   does not cancel.
 - Resume is one action and starts from the checkpoint with the pending
   verification first ([038](038-work-in-progress.md) §3); the agent does not
   resume as if the work were accepted.
-- Pause and cancel are different states with different promises: paused work
-  continues, cancelled work is recorded as abandoned with what remains
+- Parked and cancelled are different states with different promises: parked
+  work continues, cancelled work is recorded as abandoned with what remains
   ([072](072-task-lifecycle.md) §3).
 
 ### 3. Accidental input is a design case
@@ -72,7 +74,7 @@ every item is incomplete.
   in progress.
 - Ctrl+C in the terminal pane terminates the pane's foreground process only;
   it does not cancel the task or close the app. A destructive shortcut is never
-  a single unmodified key ([032](032-severity-ui.md) §3).
+  a single unmodified key.
 - Shortcuts are remappable and the destructive ones are listed in one place;
   no feature invents a new global key that acts without focus.
 
@@ -80,7 +82,10 @@ every item is incomplete.
 
 - Pause interrupts at a safe boundary: the current tool call is allowed to
   reach a state that can be checkpointed. If stopping mid-call would corrupt
-  state, the kernel waits for the call to finish and records why.
+  state, the kernel waits up to the tool's timeout
+  ([018](018-implementation-language.md) §6), records why and, if the outcome
+  is still unknown, records `ambiguous` ([075](075-tool-failures.md)) and
+  reports it.
 - If the outcome is unknown, it is recorded as `ambiguous`
   ([075](075-tool-failures.md)); the agent verifies with a read-back or the
   effect ledger before any retry. It never re-submits blindly.
@@ -118,8 +123,9 @@ every item is incomplete.
 
 - Checkpoint write fails: stop before any further effect and report; do not
   continue with an unrecorded state.
-- Draft store unavailable: keep the draft in memory, warn that it will not
-  survive a quit, and do not discard it.
+- Draft store unavailable: keep the draft in memory, warn, and block quit
+  until the user explicitly confirms the loss; the loss and its reason are
+  recorded, never silent.
 - Ambiguous tool outcome: no retry until verified (§4).
 - Quit during an irreversible effect: warn with the exact effect and require an
   explicit choice; the safe default is to wait.

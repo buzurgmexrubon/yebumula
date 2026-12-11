@@ -34,6 +34,9 @@ what hardware it needs, and what happens when it is not good enough.
   window, tool-calling and structured-output capability, cost, locality and
   version. A local model is selected like any other provider, not through a
   special code path ([044](044-provider-diversity.md)).
+- The abstraction carries a model class — chat, embedding, speech-to-text,
+  text-to-speech. A speech model is routed and gated like a text model, with
+  its own metrics; it is not a special case bolted onto the chat path.
 - A task declares the data class and the required capability; the router
   chooses from providers approved for that class. Local is the default for
   classes that may not leave the machine.
@@ -69,6 +72,10 @@ what hardware it needs, and what happens when it is not good enough.
 - The eval environment and the task environment are compared
   ([071](071-test-environment-mismatch.md) §3): a model evaluated on a
   different quantisation or runtime version is `unverified`, not passed.
+- Speech models pass a speech-specific eval before serving: word error rate
+  and identifier accuracy per locale for ASR, intelligibility for TTS. The
+  voice path in [080](080-input-modality.md) §2 is enabled only for a locale
+  that passes.
 
 ### 4. Hardware and resource gates
 
@@ -104,6 +111,9 @@ what hardware it needs, and what happens when it is not good enough.
   the cloud baseline on the same eval set ([076](076-model-upgrades.md) §2).
 - Quantisation variants are measured separately; a 4-bit model that passes
   prose but fails code is routed accordingly, not treated as one model.
+- For speech: word error rate, identifier and term accuracy, and correction
+  rate per locale; a locale below the threshold keeps voice disabled
+  ([080](080-input-modality.md) §2).
 - A regression after a runtime, driver or model update reverts the routing
   ([076](076-model-upgrades.md) §4), not the eval.
 

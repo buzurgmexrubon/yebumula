@@ -30,14 +30,19 @@ edit, not from the first push.
 
 ### 1. The default branch is read-only for the agent
 
-- The kernel refuses file writes and commits when `HEAD` is the repository's
-  default branch. Reads are allowed.
+- The kernel refuses writes to the repository working tree and commits when
+  `HEAD` is the repository's default branch. Reads are allowed, and the
+  kernel's own state/log/checkpoint store (`.yebumula/`,
+  [009](009-local-storage.md) §4) is exempt so the interruption rules of
+  [072](072-task-lifecycle.md) §5 and [083](083-lossless-interruption.md) keep
+  working.
 - The check runs before the first write, not at commit or push time; a write
   that would land on the default branch fails closed.
 - The refusal names the branch and the one action that resolves it: create a
   task branch (§2). It is not a dead end.
-- A configured repository, including a docs repository, has no standing
-  exemption; the invariant is the same everywhere (§5).
+- A configured repository, including a docs repository, has no per-task or
+  per-command exemption; the only exception is the audited repository-level
+  declaration of §5.
 
 ### 2. Branch before the first edit
 
@@ -70,9 +75,10 @@ edit, not from the first push.
 - A task branch reaches the default branch only through the merge gate of
   [033](033-merge-gate.md): required checks, independent approval tied to the
   diff hash, an owner and evidence.
-- Direct commits to the default branch, force-push and branch-protection
-  changes are refused ([063](063-git-and-log.md) §3,
-  [013](013-permissions-and-approvals.md)).
+- Direct commits to the default branch and force-push are refused
+  ([063](063-git-and-log.md) §3). A branch-protection change is refused
+  without the explicit, audited approval required by
+  [033](033-merge-gate.md) §1 and [013](013-permissions-and-approvals.md).
 - The agent does not merge its own branch; approval comes from a different
   actor, as [033](033-merge-gate.md) §1 requires.
 
@@ -84,8 +90,9 @@ edit, not from the first push.
 - There is no standing "allow main" setting, no remembered approval and no
   "small change" exception. A bypass is an event, not a mode.
 - A repository whose workflow genuinely requires direct commits (a generated
-  mirror, for example) is declared as such in its configuration with an owner;
-  the declaration is audited and reviewed like a branch-protection change.
+  mirror, for example) is declared as such at repository level, with an owner;
+  the declaration is audited and reviewed like a branch-protection change. It
+  is not a per-task or per-command switch.
 
 ### 6. Edge cases
 

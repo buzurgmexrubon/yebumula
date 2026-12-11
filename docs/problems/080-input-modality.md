@@ -62,6 +62,8 @@ speech is processed, and what is never sent automatically.
 - A muted user still receives every message visually: no sound-only alert, and
   a critical alert is never delivered by speech alone
   ([032](032-severity-ui.md) §2).
+- Speech output is a device grant (audio output, [060](060-capability-envelope.md)
+  §1), not an ambient right; a task without the grant falls back to text.
 - Speech follows the same severity tokens as the visual interface and is
   recorded like any other presentation.
 
@@ -106,6 +108,9 @@ speech is processed, and what is never sent automatically.
   same task.
 - Cloud speech denied or unavailable: use local, otherwise keep the draft.
 - TTS unavailable: render the message visually; the alert is not lost.
+- Redaction cannot be verified (unknown sensitivity class, redactor
+  unavailable): do not speak and do not upload; fall back to text without the
+  sensitive segment and report the reason.
 - Conflicting transcripts (e.g. a retry produced a different sentence): show
   both and ask; never pick the one that completes the task.
 
