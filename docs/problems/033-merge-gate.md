@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — opening a merge request: account/repo preflight, body written to a file and re-read, checks awaited before claiming green, at most two fix attempts before escalating (§7)
 
 ## Problem
 
@@ -86,19 +87,72 @@ branch without an independent approval, an owner and recorded evidence.
   linked to merges ([014](014-logging-and-weekly-review.md) §4,
   [022](022-measuring-real-benefit.md)).
 
-### 7. Failure behaviour
+### 7. Opening a merge request: preflight, honest status, bounded retries
+
+- **The preflight is a kernel check, and its result is recorded.** Before a
+  request is opened, the kernel checks the credential's account against the
+  task's recorded author and actor chain
+  ([031](031-audit-trail.md) §2, §2 of this problem), and the project identity
+  — root, remote and path — by the rule of
+  [069](069-wrong-working-directory.md) §1–§2, then that the base branch is the
+  protected one (§1). A mismatch blocks the request and asks with options
+  ([039](039-clarification-protocol.md)); the outcome goes to the merge record.
+- **The body is a file, not a shell argument.** Long text passed inline through
+  a shell is mangled by quoting and truncated silently. The body is written to
+  a file in the gitignored state store ([009](009-local-storage.md) §4) and
+  read back before submission; the kernel submits that file (`--body-file`) and
+  records its hash, so the text reviewed is the text sent. The kernel's commit
+  and PR text gate scans the same file ([063](063-git-and-log.md) §2); there is
+  no second scan.
+- **Green means every required check passed at the approved commit.** Checks
+  are awaited within the task budget ([020](020-cost-control.md)), against the
+  approved commit SHA, and each run's id, URL and SHA go to the check-result
+  record ([050](050-stop-conditions.md) §2). A required check that is skipped,
+  neutral, cancelled, missing or still pending is not green; a result that is
+  unavailable or ambiguous is recorded as `unverified`
+  ([024](024-epistemic-status.md) §1, [075](075-tool-failures.md) §1), and
+  "request opened" is never reported as "green" or "merged".
+- **Opening the request is an external effect.** It is non-idempotent, so it
+  carries an idempotency key and an effect-ledger entry
+  ([075](075-tool-failures.md) §3). An ambiguous result — a timeout after the
+  request was sent — is verified by querying the provider for the head branch
+  and key before any retry ([075](075-tool-failures.md) §2); an unverifiable
+  outcome stops and asks, and is never re-sent blind.
+- **Fix attempts: at most two per change, counted by the kernel.** The kernel
+  keeps the count in the attempt ledger
+  ([001](001-evidence-and-stopping.md) §2) and blocks a third attempt; the cap
+  is counted per change, not per failing check, and is separate from the two
+  review rounds of [025](025-review-burden.md) §3. An attempt must change the
+  layer, not the parameters ([001](001-evidence-and-stopping.md) §3; a repeated
+  action is loop detection, [001](001-evidence-and-stopping.md) §5) and never
+  edits the check,
+  its expected result or the test to make it pass — each fix carries red-green
+  evidence ([030](030-test-gaming.md) §1–§2). When the second attempt fails,
+  the [001](001-evidence-and-stopping.md) §5 rules apply — re-plan, then stop —
+  and the escalation carries the partial result, the unknowns and the options
+  ([039](039-clarification-protocol.md) §2).
+- **Failures are reported, never patched over.** A failed preflight, an expired
+  credential, or a required tool that is missing with no configured alternative
+  stops the step and is reported with its error text; the agent never
+  fabricates a request number, URL or check status.
+
+### 8. Failure behaviour
 
 - Missing reviewer, owner, evidence or a required check: no merge.
 - Approval for a different diff hash: rejected as stale.
 - The gate or its evidence store is unavailable: fail closed — no merge.
+- A required check whose final result cannot be confirmed is `unverified`
+  ([024](024-epistemic-status.md) §1): no merge is performed and no green
+  status is asserted (§7).
 - A reviewer cannot be found for a high-risk change: the change waits or is
   re-scoped; it is never merged on the author's word.
 
-### 8. Boundary
+### 9. Boundary
 
 v1: protected-branch enforcement, required checks, approval tied to a diff hash,
-the ownership map, audit records and the bypass workflow. No learned reviewer
-and no automatic approval of high-risk changes.
+the ownership map, audit records, the bypass workflow, and the preflight,
+body-file submission and two-attempt cap of §7. No learned reviewer and no
+automatic approval of high-risk changes.
 
 ## Rationale
 
@@ -114,3 +168,7 @@ and no automatic approval of high-risk changes.
   human or agent — is gone.
 - An audited, rare bypass keeps the gate meaningful without pretending that
   emergencies never happen.
+- The gate is only as good as the evidence submitted to it: a status asserted
+  without awaiting the check, a truncated body or a retry loop that hides a
+  failure turns the record into fiction, and the approval then rests on
+  fiction.
