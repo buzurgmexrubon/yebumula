@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — uncertainty in dialogue (§6, §7)
 
 ## Problem
 
@@ -108,6 +109,11 @@ verification event can. A missing or malformed status is treated as
   unknowns ([019](019-cross-session-memory.md) §3); reports never present
   unverified material as fact ([010](010-recommendation-and-decision.md),
   [022](022-measuring-real-benefit.md)).
+- **Uncertainty in dialogue:** every factual answer states its basis — verified,
+  assumed or unverified, or unknown. "I don't know" is a complete answer, and a
+  confident tone never substitutes for a status. The cheapest check runs before
+  an answer; if it cannot run, the answer says exactly what remains unverified
+  ([045](045-source-trust.md) §6).
 - Memory entries carry status, source and date; loading a memory keeps its
   status. A derived memory inherits the weakest input status; a stale source
   becomes an assumption, not a fact.
@@ -121,6 +127,9 @@ verification event can. A missing or malformed status is treated as
   closed; the branch stops and reports the gap.
 - A model asserting "this is verified": ignored; only the kernel's verification
   record counts.
+- A model presents an inference as verified in dialogue: the answer is rejected
+  and reworded with the correct status; an unverifiable claim is labeled, never
+  asserted in a confident tone.
 - A verification or log write that cannot be recorded: the effect is denied
   ([014](014-logging-and-weekly-review.md) §6).
 
