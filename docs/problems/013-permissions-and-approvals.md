@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — subagent attenuation is against the parent's effective grant (§7, with [060](060-capability-envelope.md) §8)
 
 ## Problem
 
@@ -101,9 +102,10 @@ meaningful.
 
 ### 7. Subagents inherit a subset
 
-- A subagent receives at most the grant of the task that spawned it and cannot
-  escalate. The supervisor tree enforces the attenuation (D22, D24;
-  [008](008-isolation-supervision.md)).
+- A subagent receives at most its parent's **effective** grant intersected with
+  its role grant, and cannot escalate; the task grant is only a ceiling
+  ([060](060-capability-envelope.md) §8). The supervisor tree enforces the
+  attenuation (D22, D24; [008](008-isolation-supervision.md)).
 - Parallel workers share the parent's grant split by scope; overlapping
   destructive targets are serialized or rejected.
 

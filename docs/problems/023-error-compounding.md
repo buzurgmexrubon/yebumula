@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — role violations also blocked by the capability envelope (§4, with [060](060-capability-envelope.md) §8)
 
 ## Problem
 
@@ -88,8 +89,10 @@ follow:
 - A role change is a new assignment from the supervisor, never a self-declaration
   by the agent. A subagent inherits at most its parent's capabilities
   ([013](013-permissions-and-approvals.md) §7).
-- Violations are blocked at the tool boundary and fail closed; they are recorded
-  as a role failure ([011](011-learning-from-failures.md)).
+- Violations are blocked at the tool boundary, and by the capability envelope
+  where a shell runner or child process is involved
+  ([060](060-capability-envelope.md) §8), and fail closed; they are recorded as
+  a role failure ([011](011-learning-from-failures.md)).
 
 ### 5. Verification independence
 

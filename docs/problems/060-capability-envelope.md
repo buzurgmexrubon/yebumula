@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — a role is an attenuated grant enforced at the tool boundary and in the sandbox (§8, with 087 §2–§3, 013 §7, 023 §4, 085 §1/§3)
 
 ## Problem
 
@@ -35,7 +36,11 @@ code invoking the CLI, [021](021-slopsquatting.md) the install gate,
 [027](027-mcp-trust.md) MCP trust, [058](058-destructive-shortcuts.md) the
 destructive gate. What is missing is one capability envelope enforced by the OS
 for the agent and everything it spawns, including third-party skills, plus the
-egress and resource limits that make covert use impossible.
+egress and resource limits that make covert use impossible. The verifier's
+"cannot edit" ([023](023-error-compounding.md) §5,
+[025](025-review-burden.md) §4) is still a role instruction: the existing
+tool-boundary rule does not reach a shell runner or a child process, and it is
+not OS-enforced, so the spawned process effectively holds the worker's grant.
 
 ## Solution
 
@@ -114,12 +119,81 @@ loaded and rejected, egress attempts outside the allowlist, resource overruns
 and time from detection to stop ([014](014-logging-and-weekly-review.md) §4). A
 denied attempt is healthy; a successful escape is an incident.
 
-### 8. Boundary
+### 8. A role is an attenuated grant, not a promise
 
-v1: an OS sandbox for the agent and its children, path grants, skill manifests
-and allowlist, default-deny egress, resource quotas and a kill switch. No
-malware detector and no learned intent classifier; the control is capability,
-not prediction.
+- Every role — planner, worker, verifier, researcher
+  ([006](006-agent-organization.md) §1), with the reviewer running the verifier
+  role under a read-only grant ([025](025-review-burden.md) §4) — runs under an
+  **effective grant**: the
+  task grant ∩ role grant at the top, and **the parent's effective grant ∩ the
+  role grant** for every child. The task grant is a ceiling, never a floor, so
+  a read-only verifier that spawns a worker gets a read-only worker, not a
+  worker ([013](013-permissions-and-approvals.md) §7,
+  [023](023-error-compounding.md) §4). A read-only role gets read paths and a
+  private scratch directory, and nothing else: no write or delete outside
+  scratch, no secrets, no spend, no egress, no audio or GPU. A role grant is
+  never the task grant plus a sentence in the prompt.
+- The role is part of the task contract and its approved plan: they name which
+  roles may run ([015](015-plan-approval.md) §2,
+  [023](023-error-compounding.md) §4), and the host accepts only those.
+  A spawn call names a role; the host resolves it against the approved set — a
+  field in a tool call cannot grant a role
+  ([023](023-error-compounding.md) §4). A missing or unapproved role denies the
+  spawn, so the model cannot declare itself a verifier or widen its own grant.
+- The role grant, the runner allowlist and the tool catalog are kernel-owned
+  guard files ([085](085-guarded-config.md) §1), outside the workspace and
+  outside every role's write grant. No role can edit its own limits.
+- Enforcement has two layers, and the narrower one wins:
+  - **Tool boundary.** The role's tool catalog contains only what the grant
+    allows ([029](029-tool-context.md)); an inherently effectful tool — write,
+    edit, publish, spend — is absent and, if called anyway, denied. Only
+    commands that the quote-aware parser ([087](087-enforcement-accuracy.md)
+    §2) resolves into allowlisted simple commands run. An allowlist entry names
+    a concrete executable and its argument shape, never an interpreter that can
+    run arbitrary text. Unless the grant contains the matching capability,
+    redirection, interpreter one-liners, a heredoc or here-string feeding a
+    runner that executes its input, process substitution, substitution,
+    backticks, multiline compounds, wrappers beyond the fixed depth and opaque
+    paths are unknown and denied. A pipeline is allowed only when every stage
+    is. An allowlisted runner still
+    executes project code — a test file, a build script — so the sandbox's
+    read-only, no-egress grant, not the name of the binary, is what bounds it.
+  - **OS sandbox.** The same subset is applied to the role's process and its
+    children (§1). An allowed runner that tries to write outside scratch gets
+    `EPERM`: the tool boundary gives the readable error, the sandbox is the
+    truth.
+- Read-only means no effect on project state, not "no work": the role may read
+  the repository, run check commands that only read, and write to a
+  host-created scratch directory outside the repository and outside every
+  guarded path. The sandbox compares resolved real paths, so a symlink under
+  scratch that names a repository file is outside the grant. Each allowlist
+  entry declares the environment redirections that keep caches, temp files and
+  bytecode in scratch (`TMPDIR` and language-specific cache paths); a runner
+  whose caches cannot be redirected is not allowlisted. A check that genuinely
+  needs network or a write is a plan amendment
+  ([013](013-permissions-and-approvals.md) §4): target-scoped, replacing the old
+  grant for the rest of the task and expiring with it, its delta shown and
+  approved, and recorded ([031](031-audit-trail.md) §1). The log ([031](031-audit-trail.md) §4) and the
+  guard files ([085](085-guarded-config.md) §1) are never grantable targets.
+- Failure behaviour: the role subset cannot be applied — deny the spawn, never
+  fall back to the parent's grant. A needed runner is missing — the role reports
+  the gap and the user grants it through a plan amendment
+  ([013](013-permissions-and-approvals.md) §4); no auto-widening. A command the
+  parser cannot resolve is unknown and denied
+  ([087](087-enforcement-accuracy.md) §4); a known command outside the grant
+  stops and asks (§6, [013](013-permissions-and-approvals.md) §4). A denied
+  attempt is logged and counted (§7); a successful escape is an incident.
+- Every role allowlist ships with the shared corpus
+  ([087](087-enforcement-accuracy.md) §3): allowed, denied, bypass and unknown
+  cases, run in CI. What the reviewer receives is
+  [023](023-error-compounding.md) §5; what it can do is this section.
+
+### 9. Boundary
+
+v1: an OS sandbox for the agent and its children, path grants, role grants with
+runner allowlists, skill manifests and allowlist, default-deny egress, resource
+quotas and a kill switch. No malware detector and no learned intent classifier;
+the control is capability, not prediction.
 
 ## Rationale
 
@@ -133,3 +207,7 @@ not prediction.
   violation into a failed syscall.
 - Fail-closed is the only safe default: an unavailable sandbox is not an
   invitation to run unsandboxed.
+- A role instruction is not a boundary: "the verifier cannot edit" is true only
+  when its process lacks the write capability. The intersection makes a role a
+  boundary instead of a policy, and the host-supplied `agent_type` keeps the
+  model from choosing its own limits.
