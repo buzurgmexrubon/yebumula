@@ -14,7 +14,8 @@ git config core.hooksPath .githooks
 ```
 
 This replaces `.git/hooks` for this clone; keep any other hooks inside `.githooks/`.
-A local hook can be bypassed, so a CI secret scan remains the backstop.
+A local hook can be bypassed, so the same scan runs in CI
+(`.github/workflows/docs.yml`) together with the docs checks and the hook tests.
 
 ## License
 

@@ -77,7 +77,7 @@ nothing stops a new task from starting on top of an unverified one.
 
 - The board shows `active`, `verifying`, `blocked` and `parked` tasks with their
   age; parked tasks are not hidden
-  ([002](002-proof-and-board.md), [014](014-logging-and-weekly-review.md)).
+  ([002](002-proof-of-work.md), [014](014-logging-and-weekly-review.md)).
 - A configurable parked limit (default three) forces the oldest parked task to be
   reviewed or abandoned before another is added; the limit is a prompt to decide,
   not a hard wall.
