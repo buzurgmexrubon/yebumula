@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — onboarding an existing repository is staged: map, a project instruction file of at most 40 lines, then path-scoped rules, each stage approved, no bulk rewrite on day one (§9)
 
 ## Problem
 
@@ -113,12 +114,65 @@ unreachable scores.
 - Low-risk work may proceed on the one-screen card; the receipt still records
   the version and the confirmations.
 
-### 9. Boundary
+### 9. Onboarding an existing repository is staged
+
+- Adopting an existing repository is three stages, each with its own plan and
+  its own approval (§3): a **map**, a **project instruction file** of at most
+  40 lines, and **path-scoped rules** only where the repository needs them. One
+  approval of "set up this repository" is the consent-theatre failure this
+  problem names: the user cannot judge a wall of instruction text any better
+  than a wall of steps.
+- **Map — read-only.** The map is the project map of
+  [056](056-architecture-integrity.md) §1, built as in
+  [046](046-agent-limits.md) §4: SOT modules, conventions, test and build
+  commands, ownership, and instruction files that already exist with any path
+  scope they declare. Every item carries the `path:line` or the command output
+  that showed it; an item that could not be verified is listed as unknown,
+  never filled in from a guess. The stage's own plan is approved first; after
+  that, its only write is the map artifact, saved with the plan version (§3)
+  so a new session resumes at the next stage instead of re-deriving it. No file
+  the repository already has is edited ([047](047-planning-gate.md) §2).
+- **Project instruction file — at most 40 lines.** Contains only verified facts
+  from the map and preferences the user stated, each traceable to its evidence;
+  an unverified item stays on the unknown list. The 40 lines are counted as
+  non-blank lines, headings and bullets included; the proposal states its
+  count, and exceeding the cap requires the user's explicit approval and a
+  recorded reason, checked before the user sees the plan
+  ([047](047-planning-gate.md) §3). Because this file governs every later
+  task, the user approves its content, not just the plan that produced it
+  (§3).
+- **Path-scoped rules.** Added only where subdirectories genuinely have
+  different conventions; each scope is justified by evidence in the map, and
+  scope semantics — containment as specificity, per-touch evaluation,
+  conflicts — are owned by [068](068-instruction-conflict.md) §1–§2. A rule
+  that holds for the whole repository belongs in the project instruction file,
+  not in a scope. There are at most three scoped rule files; a fourth requires
+  the user's explicit approval and a recorded reason. A scope never waives a
+  safety invariant or scopes a guard file out
+  ([085](085-guarded-config.md) §1).
+- **No bulk rewrite on day one.** Existing instruction files keep working and
+  are not modified by onboarding. A conflict between them and the new project
+  instruction file is not settled silently: the
+  [068](068-instruction-conflict.md) §1–§2 rules apply — same-level, equally
+  specific files with different values are incomparable and asked — and the
+  outcome is recorded per [068](068-instruction-conflict.md) §4 and
+  [010](010-recommendation-and-decision.md) §5. Replacing or rewriting the
+  existing set is a separate task with its own plan, approval and diff.
+- **Resume and failure behaviour.** A new session resumes at the next
+  unapproved stage and re-checks the map against live repository state before
+  trusting it ([019](019-cross-session-memory.md) §4). A declined stage stops
+  onboarding after it — later stages do not run on an unapproved base. A fact
+  the map could not verify is reported as missing when the user relies on it;
+  the stage does not produce a confident file to close the gap.
+
+### 10. Boundary
 
 v1: goal contract, one-screen card, versioned approval and receipt,
 risk-proportional comprehension questions, verifier pass, readiness checklist,
-post-execution comparison. No reading-time surveillance, no learned "attention"
-score, no self-assessed accuracy percentage, no gamified score of the user.
+post-execution comparison, staged onboarding of an existing repository. No
+reading-time surveillance, no learned "attention" score, no self-assessed
+accuracy percentage, no gamified score of the user, no automatic comprehension
+of an arbitrary repository — the map says what was verified and what is not.
 
 ## Rationale
 
@@ -134,3 +188,8 @@ score, no self-assessed accuracy percentage, no gamified score of the user.
 - The approval receipt and the post-execution comparison turn "this is not what
   I wanted" into a diagnosis with evidence — plan, approval, execution — instead
   of a blame exchange.
+- An instruction file is a plan that runs on every later task: a guessed command
+  or invented convention is followed silently until it causes a failure. The
+  map exists so every line of the project instruction file has evidence, and
+  the stages exist so the user approves each artifact that will govern future
+  work.
