@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-11 — the task contract also carries the rules a fresh context runs under (§2)
 
 ## Problem
 
@@ -36,7 +37,12 @@ knowledge base?
 ### 2. Every agent instance has a contract
 
 - role contract: responsibilities, boundaries, output format;
-- task contract: goal, success criteria, budget ([001](001-evidence-and-stopping.md));
+- task contract: goal, success criteria, budget ([001](001-evidence-and-stopping.md)),
+  and the rules the instance runs under — the quality rubric
+  ([010](010-recommendation-and-decision.md) §3), the report shape
+  ([003](003-progress-board.md) §5) and the Protected Path
+  ([013](013-permissions-and-approvals.md) §1) — because a fresh context carries
+  no session memory ([019](019-cross-session-memory.md) §5);
 - tool set scoped by the policy gate;
 - knowledge pack relevant to the task.
 

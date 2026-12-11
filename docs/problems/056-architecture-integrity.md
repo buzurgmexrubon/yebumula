@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-11 — a temporary patch also states what it breaks or postpones and the proper solution beside it (§2)
 
 ## Problem
 
@@ -43,6 +44,8 @@ fixes.
   ([040](040-surgical-scope.md)).
 - A temporary patch is allowed only with all four: a `temporary` label, a removal
   task, an owner, and an expiry. A patch missing any of them is rejected.
+- The patch is reported with what it breaks or postpones and the proper
+  solution beside it — a label alone is not the record.
 - Workaround budget per task and per module; exceeding it stops the work and
   turns it into a refactor (section 5). An expired workaround is a mandatory
   removal task and shows in the weekly report

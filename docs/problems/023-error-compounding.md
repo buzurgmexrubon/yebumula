@@ -2,7 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
-Amended: 2026-12-11 — role violations also blocked by the capability envelope (§4, with [060](060-capability-envelope.md) §8)
+Amended: 2026-12-11 — role violations also blocked by the capability envelope (§4, with [060](060-capability-envelope.md) §8); a subagent task contract carries the rules a fresh context lacks, and a workaround follows [056](056-architecture-integrity.md) §2 (§3)
 
 ## Problem
 
@@ -74,6 +74,22 @@ follow:
   branch. It never continues on a corrupted input.
 - Handoffs are logged ([014](014-logging-and-weekly-review.md)); a handoff that
   drops a required field is rejected at the tool boundary.
+- **A fresh-context agent inherits no session rules.** A subagent or verifier
+  starts without the session-start memory
+  ([019](019-cross-session-memory.md) §5), so its task contract carries the rules
+  it must follow: the solution-quality rubric
+  ([010](010-recommendation-and-decision.md) §3), the report shape
+  ([003](003-progress-board.md) §5), not its question protocol — only the
+  planner asks (§4) — and the Protected Path
+  ([013](013-permissions-and-approvals.md) §1). The field is part
+  of the contract ([006](006-agent-organization.md) §2); the supervisor rejects
+  a spawn whose contract omits it as a structured failure
+  ([008](008-isolation-supervision.md) §5).
+- **A workaround is bounded, not merely labelled.** An agent that proposes one
+  follows the bounded-workaround rule ([056](056-architecture-integrity.md) §2:
+  temporary label, removal task, owner, expiry) and states what it breaks or
+  postpones and the proper solution beside it. A workaround missing any
+  condition is a rejection at the verifier, never a pass with a note.
 
 ### 4. Roles are kernel-issued capabilities
 

@@ -30,6 +30,10 @@ carry, and how does it stay stable and correct over time?
   change the recommendation.
 - For a user who cannot evaluate the domain: what can go wrong and how they
   would notice it.
+- A delegated subagent does not inherit these rules ([023](023-error-compounding.md)
+  §3): its task contract carries the fixed rubric (§3 in this document) and the
+  report shape ([003](003-progress-board.md) §5), and a workaround it proposes
+  follows the bounded-workaround rule ([056](056-architecture-integrity.md) §2).
 
 ### 3. Fixed rubric
 
