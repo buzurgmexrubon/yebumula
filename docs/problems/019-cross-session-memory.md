@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — canonical file names, the question record, injection order and caps, the git snapshot, data-not-instructions, and a subagent start as not a session start (§1, §4, §5, §6, §7, §8)
 Amended: 2026-12-12 — adopting a repository that already has memory or instruction files: a per-file diff, user-approved, hashes recorded by the audit log, guard targets protected, staleness checked by hash, no silent overwrite (§7, with 015 §9, 085 §1–§5)
+Amended: 2026-12-12 — REMOVED entries carry a cleanup state, verified before `done` (§4)
 
 ## Problem
 
@@ -86,7 +87,12 @@ themselves and a guess is never presented as a fact.
   into STATUS when it is asked; the answer is written to QNA when it is given —
   at ask and answer time, not at the checkpoint
   ([088](088-question-interface.md) §3). An abandoned approach is written to
-  REMOVED when it is abandoned, with the date, the reason and what replaced it.
+  REMOVED when it is abandoned, with the date, the reason, what replaced it and a
+  **cleanup state**: `pending` while the stale code, file or reference still
+  exists, `done` only when the removal is verified — the file is gone, a search
+  for its name returns nothing, and the build and tests pass. A `pending` entry
+  is a debt in the weekly report
+  ([014](014-logging-and-weekly-review.md) §4), not a closed item.
 - READINESS is written by a readiness audit ([090](090-production-readiness-audit.md)
   §5), not by hand; a hand edit is a record without evidence.
 - Before a record is used, it is checked against live state — file exists,

@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — third-party knowledge is audited and rewritten, never installed by the agent (§4, with 021, 027, 031, 034, 045, 060 §8, 062, 068, 085)
 Amended: 2026-12-12 — a suppression marker in audited material is itself an audit finding and never changes the audit's rules (§4, with 031, 062, 092, 093)
+Amended: 2026-12-12 — no extension without a repeated need (§1)
 
 ## Problem
 
@@ -47,6 +48,14 @@ who may install and what the agent does instead.
   with a fixed input/output contract.
 - v1 has these three. UI extensions (theme, panel) come later; model and
   provider plugins are not part of the system.
+- **No extension without a repeated need.** A new skill, command, hook or
+  plugin is authored only after the same missing capability appears in at least
+  two recorded tasks, with what was done instead each time
+  ([029](029-tool-context.md) §1–§2); a one-off need is an ordinary tool call or
+  a project-local script. A new agent role follows the same rule
+  ([006](006-agent-organization.md) §1). A proposal after a single occurrence is
+  declined with this rule and recorded
+  ([031](031-audit-trail.md) §1).
 - No extension can add a lifecycle transition
   ([072](072-task-lifecycle.md)) or bypass a gate
   ([058](058-destructive-shortcuts.md)).

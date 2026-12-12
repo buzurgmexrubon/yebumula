@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-12 — an N/A waiver is recorded as a project-memory decision line (§2)
 
 ## Problem
 
@@ -69,7 +70,11 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   same way).
 - **N/A needs a waiver**: the reason, the owner and an expiry. An expired
   waiver reopens the item as missing until renewed — a waiver is a dated
-  finding, not a checkbox.
+  finding, not a checkbox. The waiver is recorded as a decision line in the
+  project memory — date, item, reason, owner, expiry — so it survives sessions
+  and is struck through when superseded, never deleted
+  ([010](010-recommendation-and-decision.md) §5,
+  [019](019-cross-session-memory.md) §4).
 - The record for a finding carries the item id, the state, the evidence
   reference, the time, the profile and flags and the waiver if any
   ([031](031-audit-trail.md) §3). A record with state `found` and an empty
