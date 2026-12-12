@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-12 — the upgrade comparison uses the eval protocol of [022](022-measuring-real-benefit.md) §5 with the model as the varying axis (§2)
 
 ## Problem
 
@@ -49,6 +50,9 @@ adoption decision.
   settings; the result is compared **per class**, never as one average that hides
   a regression in one class behind a gain in another
   ([053](053-misalignment-taxonomy.md) §3 — partition by surface and class).
+  The comparison and its record follow the eval protocol of
+  [022](022-measuring-real-benefit.md) §5, with the model as the varying axis
+  and the old and new models as its two arms.
 - Metrics: acceptance pass rate, correction/pushback rate, cost per accepted
   outcome, latency, and correctness of the specific checks
   ([054](054-outcome-metrics.md), [053](053-misalignment-taxonomy.md) §2,
