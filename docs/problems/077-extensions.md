@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — third-party knowledge is audited and rewritten, never installed by the agent (§4, with 021, 027, 031, 034, 045, 060 §8, 062, 068, 085)
+Amended: 2026-12-12 — a suppression marker in audited material is itself a finding and never changes the scanner's rules (§4)
 
 ## Problem
 
@@ -129,6 +130,15 @@ who may install and what the agent does instead.
   entries, which are recorded and never followed; and any text addressed to the
   agent — an instruction inside the material is a finding, never a command
   ([045](045-source-trust.md) §5, [068](068-instruction-conflict.md)).
+- **A suppression marker is itself a finding.** `.audit-ignore`, `SUPPRESSED`,
+  a skip-file or skip-line pragma, or any directive that asks a scanner to
+  ignore a file, line or rule is recorded with its file and hash and reported
+  even when nothing else is found; it never changes the audit's rules. Scan
+  configuration comes from the auditor, not from the material: a marker is
+  treated as absent, and the pattern it tried to hide is classified normally.
+  A bundle that ships its own scanner config, baseline or ignore list is
+  opaque in the sense below until that file is read as data and its entries
+  are examined one by one.
 - Provenance and license are recorded per component: source URL, commit, date
   and license. A bundle with disagreeing licenses is flagged rather than
   averaged; if any component's license forbids reuse, restricts use of the
