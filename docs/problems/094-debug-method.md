@@ -38,10 +38,10 @@ driven.
 
 - A debug task starts with a **repro record**: the evidence bundle of
   [002](002-proof-of-work.md) §3 — criterion and expected result, exact command,
-  exit code and output digest, timestamp, artifact and fixture hashes, the code
-  state (commit and working-tree hash, [050](050-stop-conditions.md) §2) — plus
-  the inputs, the seed, the clock source and the network state. It is run before
-  the first edit and must fail.
+  exit code and output digest, timestamp, artifact hashes, the code state
+  (commit and working-tree hash, [050](050-stop-conditions.md) §2) — plus the
+  inputs, the fixture hashes (this record), the seed, the clock source and the
+  network state. It is run before the first edit and must fail.
 - **Deterministic** means: same input, same command, same code state, same
   result. A factor the run does not control (seed, clock, locale, ordering,
   network) is either pinned in the record or treated as a variable of the
@@ -52,8 +52,9 @@ driven.
   makes the failure disappear marks that factor as a variable the repro must
   control, and the check is not a repro until it fails deterministically. A
   rate-only repro becomes a repeated-run check — N runs, at least the recorded
-  number failing — and cannot serve as the CI regression test of §6; until a
-  deterministic trigger exists, the task cannot reach done (§7).
+  number failing. It cannot serve as the deterministic CI regression test of
+  §6; it is accepted statistically there and runs as a scheduled check when its
+  runtime does not fit CI.
 - A regression is narrowed with `git bisect run <check>`, which runs the check
   on historical checkouts through the policy gate, sandbox and timeout of
   [002](002-proof-of-work.md) §6; the bisect result is recorded like any
@@ -98,8 +99,9 @@ driven.
   path, one input, one configuration value, one dependency version.
 - Temporary instrumentation carries the kernel task id as its prefix, for
   example `DBG-<task-id>-<n>`, so it can be found and removed wholesale (§7).
-  Instrumentation logs no secret ([016](016-secret-safe-commits.md)) and is
-  redacted at write time ([031](031-audit-trail.md) §4).
+  Instrumentation logs no secret and is redacted at write time
+  ([031](031-audit-trail.md) §4,
+  [014](014-logging-and-weekly-review.md) §2).
 - An edit without a prediction is not an experiment; it is the guessing the
   ledger exists to prevent.
 
@@ -110,7 +112,8 @@ driven.
   reject it: move to the next ranked one and do not patch the same one again.
 - The counter composes with [001](001-evidence-and-stopping.md) §5: the
   per-signature no-new-evidence counter is checked first, a repeated failure
-  signature forces the layer change of §3 regardless of the hypothesis list, and
+  signature forces the layer change of
+  [001](001-evidence-and-stopping.md) §3 regardless of the hypothesis list, and
   whichever counter fires first stops the local loop. The same failure is not
   retried under a new hypothesis number.
 - Re-opening a rejected hypothesis needs a recorded user decision and new
@@ -132,13 +135,19 @@ driven.
   test id and exit code *before* the change and the same id and exit code
   *after* it — red-green, not just green ([030](030-test-gaming.md) §2).
 - Test files are a protected path: a test that has to change is changed only
-  with an explicit approval and the `test-changed` flag with its reason
-  ([030](030-test-gaming.md) §1). Skipping, loosening or deleting a test to get
-  green is a test-gaming defect, not a fix.
+  with an explicit approval and the `test-changed` flag with its reason, except
+  in a test-only task — writing the missing regression test of this section, or
+  a spec-backed expectation ([030](030-test-gaming.md) §1). Skipping, loosening
+  or deleting a test to get green is a test-gaming defect, not a fix.
 - The verifier runs the checks itself from a clean checkout
   ([030](030-test-gaming.md) §2, [050](050-stop-conditions.md) §2); done needs
   every required check of the task class green at the current code state, or a
   live waiver ([050](050-stop-conditions.md) §1).
+- A defect with no deterministic trigger is accepted statistically: the baseline
+  rate p is measured over N₀ runs, then the fix runs N₁ = ceil(ln 0.05 / ln(1 −
+  p)) times with zero failures, so the false-pass chance stays below 5%. The
+  record states p, N₀ and N₁; a smaller sample does not clear the defect and
+  leaves the task parked ([072](072-task-lifecycle.md) §2).
 - The fix follows the owning module's pattern rather than a local special case
   ([040](040-surgical-scope.md), [056](056-architecture-integrity.md) §2).
 
@@ -149,9 +158,11 @@ driven.
   log and temporary file, and records the empty result; a tagged log left in the
   diff is a changed line that traces to no acceptance check
   ([040](040-surgical-scope.md) §1).
-- The **task state** stays the ones of [038](038-work-in-progress.md) §1 and
-  [002](002-proof-of-work.md) §4; done is [050](050-stop-conditions.md) §1's
-  predicate. A fix that was not re-run is never done.
+- The **task state** is the one lifecycle of
+  [072](072-task-lifecycle.md) §2, which merged the earlier state machines of
+  [038](038-work-in-progress.md) §1 and [002](002-proof-of-work.md) §4 (D93);
+  done is [050](050-stop-conditions.md) §1's predicate. A fix that was not
+  re-run is never done.
 - The **root cause** is a separate claim with a status from
   [024](024-epistemic-status.md) §1: `verified` only by a kernel-recorded check
   that the predicted observation occurred; `unverified` when the failure was not
@@ -172,9 +183,11 @@ driven.
   config that set N; a single pass is not evidence.
 - Two attempts on the same hypothesis: reject it and move on; a re-open needs
   the recorded user decision of §5.
-- A counter fires with work remaining: the report names which counter (budget or
-  no-evidence, [001](001-evidence-and-stopping.md) §5; per-hypothesis, §5 here),
-  lists the untested hypotheses, and takes only a user-approved next step.
+- A stop fires with work remaining: the report names which one — the stop
+  reason (budget) or the counter (no-evidence) of
+  [001](001-evidence-and-stopping.md) §5, or the per-hypothesis count of §5
+  here — lists the untested hypotheses, and takes only a user-approved next
+  step.
 
 ### 9. Boundary
 
