@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — canonical file names, the question record, injection order and caps, the git snapshot, data-not-instructions, and a subagent start as not a session start (§1, §4, §5, §6, §7, §8)
+Amended: 2026-12-12 — adopting a repository that already has memory or instruction files: a per-file diff, user-approved, hashes recorded by the audit log, guard targets protected, staleness checked by hash, no silent overwrite (§7, with 015 §9, 085 §1–§5)
 
 ## Problem
 
@@ -163,6 +164,64 @@ themselves and a guess is never presented as a fact.
 - Empty project (no curated memory): create the skeleton and ask the one
   question that matters — the goal — in the user's words
   ([015](015-plan-approval.md)).
+- The opposite case — a repository that already has memory or instruction
+  files — is adopted by diff, not by write. Discovery is recursive and lists
+  every memory file, every instruction file (`CLAUDE.md`, `AGENTS.md`,
+  tool-specific rule directories, `.cursor/rules`,
+  `.github/copilot-instructions.md`, `GEMINI.md`) and any memory directory left
+  by another agent, with each file's format and scope — a declared glob mapped
+  into [068](068-instruction-conflict.md) §2, or a location scope. Memory
+  files are data ([068](068-instruction-conflict.md) §3, §5 of this problem);
+  instruction files keep their level-3 authority
+  ([068](068-instruction-conflict.md) §1) until an approved diff changes them
+  ([068](068-instruction-conflict.md) §4), and every line added to one passes
+  the injection scan ([068](068-instruction-conflict.md) §3,
+  [052](052-memory-poisoning.md) §4). Creating files is the staged onboarding
+  of [015](015-plan-approval.md) §9; adoption is the separate task that §9
+  names, and it is the only one that modifies existing files.
+- **The proposal is one diff per file.** A memory record carries its source and
+  date (§1); an instruction-file change carries the evidence and reason of
+  [015](015-plan-approval.md) §9; an untouched file is listed as untouched.
+  There is no silent overwrite — neither a wholesale replacement nor a new file
+  beside the old one that takes precedence. A memory record has one copy (§1);
+  for a foreign format the proposal states whether the file is edited in place
+  or migrated, and a migration records the old file's removal.
+- **The user approves the diff, and the audit log owns the applied set.** The
+  approval names the files and their hashes. A target on the guard list of
+  [085](085-guarded-config.md) §1 — or any removal that weakens a control — is
+  a protected change under §3–§5, named as such in the approval, with the
+  post-change guard re-check of §4. Applying appends one event per file — path,
+  old hash, new hash, approval id — to the audit log
+  ([031](031-audit-trail.md) §3) before that file's write; the decision records
+  the date, the reason and the event id, not a second copy of the hashes
+  ([010](010-recommendation-and-decision.md) §5).
+- **Staleness is checked by hash.** Each approved file is re-hashed immediately
+  before its write; a hash that differs from the approved one stops the
+  adoption and re-opens the approval, the stale-diff rule of
+  [085](085-guarded-config.md) §5 and [033](033-merge-gate.md) §2. The applied
+  set is re-hashed at session start and after applying: a mismatch is reported,
+  and a change the user made out of band is recorded as an approved change, not
+  a failure.
+- **Conflicts are resolved before the write.** Two existing instruction files
+  that disagree go through [068](068-instruction-conflict.md) §1–§2, and a
+  same-level incomparable conflict is asked; memory files that disagree use the
+  first rule of this section. The new record never wins by being newer.
+- **Applying is idempotent and resumable.** Each file's event is the record of
+  its own application, so a crash leaves no partial state to guess at, and the
+  partial state is projected into STATUS before a `/clear`
+  ([072](072-task-lifecycle.md) §5). The carried approval id means a resumed
+  session needs no second approval and applies only the remaining diff. The
+  resulting project instruction file keeps the cap of
+  [015](015-plan-approval.md) §9 — 40 non-blank lines, three scoped rule
+  files — and an adopted file over the cap follows that section's over-cap
+  procedure: the count stated, the user's explicit approval, a recorded reason;
+  shrinking it never removes a control.
+- An instruction file that cannot be read unambiguously — a conflicting scope
+  declaration, or a symlink whose resolved target lies outside the workspace —
+  stops the adoption and is reported; an unscoped file is global, not an error.
+  If the audit record cannot be written, nothing is applied: the effect is
+  denied ([031](031-audit-trail.md) §6,
+  [014](014-logging-and-weekly-review.md) §6).
 
 ### 8. Boundary
 
