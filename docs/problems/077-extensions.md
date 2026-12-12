@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — third-party knowledge is audited and rewritten, never installed by the agent (§4, with 021, 027, 031, 034, 045, 060 §8, 062, 068, 085)
+Amended: 2026-12-12 — a suppression marker in audited material is itself an audit finding and never changes the audit's rules (§4, with 031, 062, 092, 093)
 
 ## Problem
 
@@ -129,6 +130,24 @@ who may install and what the agent does instead.
   entries, which are recorded and never followed; and any text addressed to the
   agent — an instruction inside the material is a finding, never a command
   ([045](045-source-trust.md) §5, [068](068-instruction-conflict.md)).
+- **A suppression marker is itself an audit finding.** `.audit-ignore`,
+  `SUPPRESSED`, a skip-file or skip-line pragma, a baseline entry, or any
+  directive that asks a scanner to ignore a file, line, rule or finding
+  (fingerprint) is recorded in the audit artifact
+  ([062](062-artifact-contracts.md)) with its file, hash, kind and target, and
+  is always reported; it is not a code finding of
+  [092](092-security-finding-gate.md) §1 — it has no input-to-sink path — and
+  it blocks the rewrite until a user decision is recorded
+  ([031](031-audit-trail.md) §1). It never changes the audit's rules, which
+  come from the auditor and the classset
+  ([093](093-security-audit-coverage.md) §2, §4), not from the material: the
+  auditor's scanner runs with inline suppression disabled and does not
+  auto-discover configuration or baselines from the material's directory, the
+  invocation and flags are part of the audit record, and whatever a marker
+  targeted is scanned and classified as if the marker did not exist. A bundle
+  that ships its own scanner config, baseline or ignore list is read as data
+  and never executed: the file is recorded with its hash, its entries are
+  examined one by one, and the file never changes the scanning rules.
 - Provenance and license are recorded per component: source URL, commit, date
   and license. A bundle with disagreeing licenses is flagged rather than
   averaged; if any component's license forbids reuse, restricts use of the
