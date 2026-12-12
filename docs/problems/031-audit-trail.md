@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-12 — the audit scope includes a missing-capability occurrence (§1, with [077](077-extensions.md) §1)
 
 ## Problem
 
@@ -40,6 +41,8 @@ with these records:
   definitions, tool approvals, MCP inventory changes
   ([027](027-mcp-trust.md));
 - test changes ([030](030-test-gaming.md));
+- a missing-capability occurrence — task id, the missing capability, what was
+  done instead — the input to [077](077-extensions.md) §1's repeated-need rule;
 - access to the log itself: read, query and export;
 - data leaving the workspace: exports, publishes, external messages.
 

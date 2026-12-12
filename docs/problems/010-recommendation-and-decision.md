@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-12 — a waiver records an owner and an expiry, and expires back into the gap (§5)
 
 ## Problem
 
@@ -55,8 +56,11 @@ decisions, never in per-request prompt rewrites:
 ### 5. Decision record
 
 Every accepted or rejected recommendation is recorded: date, decision, reason,
-and what would change it. A changed decision is struck through and superseded,
-never deleted. This keeps the policy stable across sessions and model changes,
+and what would change it. A decision that accepts a known gap for a period (a
+waiver) also records the approver and an expiry in the shape of
+[050](050-stop-conditions.md) §1; the expiry reopens the gap rather than
+letting the decision stand. A changed decision is struck through and
+superseded, never deleted. This keeps the policy stable across sessions and model changes,
 and stops the same question from being asked again.
 
 ### 6. Evidence closes the loop

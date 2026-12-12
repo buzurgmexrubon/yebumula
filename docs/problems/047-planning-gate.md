@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — the tier-3 definition defers to 070 §2 (§1)
+Amended: 2026-12-12 — the pre-user check covers the project instruction file's sections and count (§3, with [015] §9)
 
 ## Problem
 
@@ -64,7 +65,10 @@ override.
 - The verifier checks the plan against the goal and acceptance criteria: every
   task has a verification step, the risk list is complete, and no requirement is
   unaddressed ([015](015-plan-approval.md),
-  [023](023-error-compounding.md) §5).
+  [023](023-error-compounding.md) §5). A project instruction file is checked
+  for the fixed sections and the count of [015](015-plan-approval.md) §9 before
+  the user sees it; an adopted file missing a section is grandfathered at
+  adoption ([019](019-cross-session-memory.md) §7).
 - A vague plan — "refactor the module", "various files" — is rejected, not
   approved ([013](013-permissions-and-approvals.md) §3).
 - Readiness is reported as counts of checks and open questions, never as a

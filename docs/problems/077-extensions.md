@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — third-party knowledge is audited and rewritten, never installed by the agent (§4, with 021, 027, 031, 034, 045, 060 §8, 062, 068, 085)
 Amended: 2026-12-12 — a suppression marker in audited material is itself an audit finding and never changes the audit's rules (§4, with 031, 062, 092, 093)
+Amended: 2026-12-12 — no agent-proposed extension without a repeated need (§1)
 
 ## Problem
 
@@ -47,6 +48,20 @@ who may install and what the agent does instead.
   with a fixed input/output contract.
 - v1 has these three. UI extensions (theme, panel) come later; model and
   provider plugins are not part of the system.
+- **No agent-proposed extension without a repeated need.** A new tool provider, skill,
+  command or hook — or a plugin bundling them — is authored only after the same
+  missing capability appears in at least two recorded tasks. Each occurrence is
+  a record with the task id, the missing capability and what was done instead,
+  in the event log ([031](031-audit-trail.md) §1,
+  [014](014-logging-and-weekly-review.md) §3), and the kernel counts them; a
+  one-off need is an ordinary tool call or a project-local script
+  ([029](029-tool-context.md) §1). An explicit user request for a local
+  extension is the user's decision, recorded with its reason
+  ([010](010-recommendation-and-decision.md) §5); this rule bounds the agent's
+  own proposals, not the user's choice. A new agent role needs the same
+  evidence, under [006](006-agent-organization.md) §5's rule that added layers
+  must earn their cost. A proposal after a single occurrence is declined and
+  recorded ([031](031-audit-trail.md) §1).
 - No extension can add a lifecycle transition
   ([072](072-task-lifecycle.md)) or bypass a gate
   ([058](058-destructive-shortcuts.md)).

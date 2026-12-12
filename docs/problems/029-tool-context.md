@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-12 — an index entry is added for a repeated need, never a one-off (§1)
 
 ## Problem
 
@@ -31,6 +32,8 @@ tool catalog" as a v1 pattern, but it has no problem document and no policy.
 - The index has its own token cap, owned by the kernel. When it grows past the
   cap, entries are grouped or summarised; a full schema is never silently
   truncated.
+- An entry is added for a repeated need, never a one-off; the rule and its
+  count are [077](077-extensions.md) §1's.
 
 ### 2. A minimal tool set per task
 

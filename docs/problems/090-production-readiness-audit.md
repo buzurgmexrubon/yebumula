@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-12 — an N/A waiver is recorded as a project-memory decision line; the decision id is the waiver id (§2, §5)
 
 ## Problem
 
@@ -67,9 +68,17 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   credentials. Unknown is never reported as found, and it is listed with the
   reason ([049](049-migration-safety.md) §1 labels a user-supplied dump the
   same way).
-- **N/A needs a waiver**: the reason, the owner and an expiry. An expired
+- **N/A needs a waiver**: the reason, the approver and an expiry
+  ([050](050-stop-conditions.md) §1). An expired
   waiver reopens the item as missing until renewed — a waiver is a dated
-  finding, not a checkbox.
+  finding, not a checkbox. The waiver is recorded as a decision line in the
+  project memory — date, item, reason, owner, expiry — so it survives sessions
+  and is struck through when superseded, never deleted
+  ([010](010-recommendation-and-decision.md) §5,
+  [019](019-cross-session-memory.md) §4). The decision id **is** the waiver id;
+  the waiver's shape is [050](050-stop-conditions.md) §1's — reason, approver,
+  expiry. READINESS.md and the finding record store that id and the expiry,
+  looked up by id; the reason and approver stay in the decision line.
 - The record for a finding carries the item id, the state, the evidence
   reference, the time, the profile and flags and the waiver if any
   ([031](031-audit-trail.md) §3). A record with state `found` and an empty
@@ -124,9 +133,9 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   re-run, output attached) `→ closed`. A closed item reopens on any trigger
   that touches it.
 - READINESS.md is append-only per audit: date, profile, flags, item states,
-  evidence references, waivers and their expiry. An audit is not edited after
-  the fact; a new audit supersedes it.
-- A waiver is renewed with a reason and an owner, never copied forward
+  evidence references, waiver decision ids and their expiry. An audit is not
+  edited after the fact; a new audit supersedes it.
+- A waiver is renewed with a reason and an approver, never copied forward
   silently.
 
 ### 6. Failure behaviour
