@@ -133,9 +133,11 @@ unreachable scores.
   that, its only write is the map artifact, saved with the plan version (§3)
   so a new session resumes at the next stage instead of re-deriving it. No file
   the repository already has is edited ([047](047-planning-gate.md) §2).
-- **Project instruction file — at most 40 lines.** Contains only verified facts
-  from the map and preferences the user stated, each traceable to its evidence;
-  an unverified item stays on the unknown list. Its sections are fixed:
+- **Project instruction file — at most 40 lines.** Contains verified facts from
+  the map and preferences the user stated, each traceable to its evidence, plus
+  a marked **unknown list** of items the map could not verify; the unknown list
+  is not instruction and is never presented as a fact, but it loads with the
+  file and counts toward the cap. Its sections are fixed:
   commands (build, run, test), a pointer to the map artifact, SOT modules and
   the Protected Path, forbidden actions, stated preferences, the unknown list,
   and authorization — which actions require approval and under which grant. A

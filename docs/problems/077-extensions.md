@@ -4,7 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — third-party knowledge is audited and rewritten, never installed by the agent (§4, with 021, 027, 031, 034, 045, 060 §8, 062, 068, 085)
 Amended: 2026-12-12 — a suppression marker in audited material is itself an audit finding and never changes the audit's rules (§4, with 031, 062, 092, 093)
-Amended: 2026-12-12 — no extension without a repeated need (§1)
+Amended: 2026-12-12 — no agent-proposed extension without a repeated need (§1)
 
 ## Problem
 
@@ -48,7 +48,7 @@ who may install and what the agent does instead.
   with a fixed input/output contract.
 - v1 has these three. UI extensions (theme, panel) come later; model and
   provider plugins are not part of the system.
-- **No extension without a repeated need.** A new tool provider, skill,
+- **No agent-proposed extension without a repeated need.** A new tool provider, skill,
   command or hook — or a plugin bundling them — is authored only after the same
   missing capability appears in at least two recorded tasks. Each occurrence is
   a record with the task id, the missing capability and what was done instead,
