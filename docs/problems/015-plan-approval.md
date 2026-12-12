@@ -3,7 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — onboarding an existing repository is staged: map, a project instruction file of at most 40 lines, then path-scoped rules, each stage approved, no bulk rewrite on day one (§9)
-Amended: 2026-12-12 — the project instruction file's fixed sections and hidden `<!-- why -->` comments (§9)
+Amended: 2026-12-12 — the project instruction file's fixed sections, hidden `<!-- why -->` comments and the count rule (§9)
 
 ## Problem
 
@@ -136,17 +136,18 @@ unreachable scores.
 - **Project instruction file — at most 40 lines.** Contains only verified facts
   from the map and preferences the user stated, each traceable to its evidence;
   an unverified item stays on the unknown list. Its sections are fixed:
-  commands (build, run, test), the map, SOT modules and the Protected Path,
-  forbidden actions, and authorization. A rule may carry a one-line hidden
-  `<!-- why: ... -->` comment naming the evidence or the failure it prevents;
-  the comment is not instruction, so it does not count toward the cap. The 40
-  lines are counted as non-blank instruction lines, headings and bullets
-  included; the proposal states the instruction-line count and the total, and
-  exceeding the cap requires the user's explicit approval and a recorded reason,
-  checked before the user sees the plan
-  ([047](047-planning-gate.md) §3). Because this file governs every later
-  task, the user approves its content, not just the plan that produced it
-  (§3).
+  commands (build, run, test), a pointer to the map artifact, SOT modules and
+  the Protected Path, forbidden actions, stated preferences, the unknown list,
+  and authorization — which actions require approval and under which grant. A
+  rule may carry a one-line hidden `<!-- why: ... -->` comment naming the
+  evidence or the failure it prevents; the comment loads with the file, so it
+  counts toward the cap like any other non-blank line, and it is a trace, not
+  extra room. The 40 lines are counted as non-blank lines, headings, bullets and
+  comments included; the proposal states the count, and exceeding the cap
+  requires the user's explicit approval and a recorded reason, checked before
+  the user sees the plan ([047](047-planning-gate.md) §3). Because this file
+  governs every later task, the user approves its content, not just the plan
+  that produced it (§3).
 - **Path-scoped rules.** Added only where subdirectories genuinely have
   different conventions; each scope is justified by evidence in the map, and
   scope semantics — containment as specificity, per-touch evaluation,

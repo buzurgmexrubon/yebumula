@@ -87,12 +87,14 @@ themselves and a guess is never presented as a fact.
   into STATUS when it is asked; the answer is written to QNA when it is given —
   at ask and answer time, not at the checkpoint
   ([088](088-question-interface.md) §3). An abandoned approach is written to
-  REMOVED when it is abandoned, with the date, the reason, what replaced it and a
-  **cleanup state**: `pending` while the stale code, file or reference still
-  exists, `done` only when the removal is verified — the file is gone, a search
-  for its name returns nothing, and the build and tests pass. A `pending` entry
-  is a debt in the weekly report
-  ([014](014-logging-and-weekly-review.md) §4), not a closed item.
+  REMOVED when it is abandoned, with the date, the reason, what replaced it, a
+  unique cleanup token (a file name or module name that appears nowhere else)
+  and a **cleanup state**: `pending` while the stale code, file or reference
+  still exists, `done` only when the removal is verified — the file is gone, a
+  case-insensitive search for the token in the working tree returns nothing
+  outside the memory files, archives and git history, and the project's build
+  and tests pass where it has them. A `pending` entry is a debt in the weekly
+  report ([014](014-logging-and-weekly-review.md) §4), not a closed item.
 - READINESS is written by a readiness audit ([090](090-production-readiness-audit.md)
   §5), not by hand; a hand edit is a record without evidence.
 - Before a record is used, it is checked against live state — file exists,
@@ -217,11 +219,11 @@ themselves and a guess is never presented as a fact.
   partial state is projected into STATUS before a `/clear`
   ([072](072-task-lifecycle.md) §5). The carried approval id means a resumed
   session needs no second approval and applies only the remaining diff. The
-  resulting project instruction file keeps the cap of
-  [015](015-plan-approval.md) §9 — 40 non-blank lines, three scoped rule
-  files — and an adopted file over the cap follows that section's over-cap
-  procedure: the count stated, the user's explicit approval, a recorded reason;
-  shrinking it never removes a control.
+  resulting project instruction file keeps the cap and the at-most-three rule
+  files of [015](015-plan-approval.md) §9, counted there and nowhere else; an
+  adopted file over the cap follows that section's over-cap procedure: the count
+  stated, the user's explicit approval, a recorded reason; shrinking it never
+  removes a control.
 - An instruction file that cannot be read unambiguously — a conflicting scope
   declaration, or a symlink whose resolved target lies outside the workspace —
   stops the adoption and is reported; an unscoped file is global, not an error.
