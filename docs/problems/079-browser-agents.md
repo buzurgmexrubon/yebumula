@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — verifying a web app: clean-tree gate, console/network baseline before interaction, triage against the baseline, one reproduction per bug, stop cap, a screenshot alone is not proof (§5)
+Amended: 2026-12-12 — a verification run is read-only and starts the app only with its documented command (§5)
 
 ## Problem
 
@@ -90,6 +91,20 @@ actions require approval.
   [084](084-branch-first.md) §1). The run records the commit, the working-tree
   hash and the environment fingerprint
   ([050](050-stop-conditions.md) §2), so the report reproduces the exact state.
+- **The run is read-only.** The run's envelope excludes commits, pushes, branch
+  or tag changes and tracked-file writes ([060](060-capability-envelope.md) §1,
+  [013](013-permissions-and-approvals.md) §3); a fix is a separate change through
+  the normal gates. Whatever the app writes at runtime stays in a throwaway
+  database or the task-scoped store, and the run records which
+  ([009](009-local-storage.md) §4). A commit or push made during a verification
+  run is a recorded defect: it bypasses the review gate
+  ([033](033-merge-gate.md) §1).
+- **The app starts only with its documented start command.** The command comes
+  from the project map's build, test and run commands
+  ([046](046-agent-limits.md) §4, [015](015-plan-approval.md) §9); no guess from
+  `package.json`, no alternative port or flag variants, no install or migration
+  step inside the run. With no documented command, the run is blocked and asks
+  ([039](039-clarification-protocol.md) §1); it never improvises.
 - **The baseline is the base commit's build, not the change's.** Before any
   interaction, the recorder loads the declared starting page on the **base
   commit's** build and walks the same steps for every declared reproduction
