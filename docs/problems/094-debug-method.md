@@ -6,13 +6,16 @@ Date: 2026-12-12
 ## Problem
 
 A failure with an unknown cause invites the cheapest visible move: change
-something, rerun, and keep whatever makes the error text disappear. The rule
-set fixes the surrounding pieces — an attempt ledger with a hypothesis and a
-verdict ([001](001-evidence-and-stopping.md) §2), diagnosis before retry (§3),
-the escalation ladder (§5), an acceptance predicate
-([050](050-stop-conditions.md) §1), and tests that cannot be gamed
-([030](030-test-gaming.md)) — but it has no **debug procedure**: what to do
-between "something is wrong" and "the attempt ledger has a verdict".
+something, rerun, and keep whatever makes the error text disappear. The corpus
+has the surrounding pieces — reproducing is the first task when a request says
+"fix" ([028](028-acceptance-criteria.md) §2); every attempt records a
+hypothesis and a verdict ([001](001-evidence-and-stopping.md) §2); a repeated
+failure signature forces a layer change (§3); stop rules bound the loop (§5);
+the browser verifier gets one reproduction per bug and a stop cap
+([079](079-browser-agents.md) §5); done is a kernel predicate over the
+acceptance checks ([050](050-stop-conditions.md) §1). It has no **debug
+procedure**: what to do between "something is wrong" and "the attempt ledger
+has a verdict".
 
 Without it the failures are predictable. There is no failing check before the
 edit, so "it works now" means "this run happened to pass". The test case is
@@ -21,77 +24,102 @@ in step two. Hypotheses are never written down, so each attempt tests a new
 guess instead of the most likely one. Several variables change per attempt, so
 no observation can be attributed. Nothing says when to abandon a hypothesis,
 so a plausible one is patched ten times. The session ends with tagged debug
-logs in the diff and a status of "fixed" that was never re-run.
+logs in the diff and a "fixed" that was never re-run.
 
-What is missing is a bounded debug loop: a deterministic reproduction, a
-minimised case, ranked hypotheses, one variable per experiment, a per-hypothesis
-stop rule, cleanup, and a final status the kernel sets from a re-run.
+This document adds the method around those rules: a deterministic repro record,
+minimisation, ranked hypotheses with kernel ids, one variable per experiment,
+the composition of the per-hypothesis and per-signature counters, and a cleanup
+check the kernel runs. It replaces no existing rule; it says how the loop is
+driven.
 
 ## Solution
 
 ### 1. A failing check before any edit
 
-- A debug task starts with a **repro record**: the exact command, the input or
-  fixture, the environment (commit, tool and dependency versions, seed, clock,
-  network state), the expected result, the observed result and the exit code.
-  The check is run before the first edit and must fail; a repro that cannot be
-  made to fail is not a repro.
-- The check is deterministic: same input, same command, same result. A flaky
-  failure is made deterministic first — fix the seed, the clock, the ordering,
-  or the network source — or looped enough times to measure a failure rate,
-  which is recorded as the baseline. An unbounded "sometimes fails" is not a
-  starting point.
-- A failure that cannot be reproduced is a result, not a reason to guess: the
-  report gives the conditions, the status is `unverified` (§7), and no
-  speculative fix is applied. A regression may be narrowed with
-  `git bisect run <check>`; the bisect result is recorded like any experiment.
+- A debug task starts with a **repro record**: the evidence bundle of
+  [002](002-proof-of-work.md) §3 — criterion and expected result, exact command,
+  exit code and output digest, timestamp, artifact and fixture hashes, the code
+  state (commit and working-tree hash, [050](050-stop-conditions.md) §2) — plus
+  the inputs, the seed, the clock source and the network state. It is run before
+  the first edit and must fail.
+- **Deterministic** means: same input, same command, same code state, same
+  result. A factor the run does not control (seed, clock, locale, ordering,
+  network) is either pinned in the record or treated as a variable of the
+  failure.
+- A flaky failure is bounded first: the check is looped **N times** (default 20,
+  in config) and the failure count is recorded as the baseline. Pinning a factor
+  that makes the failure deterministic is part of the repro; pinning one that
+  makes the failure disappear marks that factor as a variable the repro must
+  control, and the check is not a repro until it fails deterministically. A
+  rate-only repro becomes a repeated-run check — N runs, at least the recorded
+  number failing — and cannot serve as the CI regression test of §6; until a
+  deterministic trigger exists, the task cannot reach done (§7).
+- A regression is narrowed with `git bisect run <check>`, which runs the check
+  on historical checkouts through the policy gate, sandbox and timeout of
+  [002](002-proof-of-work.md) §6; the bisect result is recorded like any
+  experiment.
+- A failure that cannot be reproduced is a result: the task is blocked with the
+  missing access named ([002](002-proof-of-work.md) §4,
+  [050](050-stop-conditions.md) §4) or parked with the conditions, the root
+  cause stays unverified ([024](024-epistemic-status.md) §1), and no
+  speculative fix is applied.
 - The repro record is the input to every later step and becomes the regression
   test of §6; it is not a scratch script that disappears with the session.
 
 ### 2. Minimise before diagnosing
 
 - Cut the input, the steps and the dependencies one at a time, keeping the
-  failure: remove an element, rerun the check, and keep the removal only while
-  the check still fails. Stop when every remaining removal makes it pass.
-- The minimal case goes in the record with what was removed. A fix aimed at the
-  minimal case is aimed at the defect; a fix aimed at the original scenario is
-  aimed at its surroundings.
+  failure. Each removal trial is a record: the element removed, the command, the
+  result (fails / passes) and whether it was kept. Stop when every remaining
+  removal makes the check pass.
+- The minimal case goes in the record with the trials that produced it. "Every
+  remaining removal makes it pass" is a claim a reader can check against the
+  trials; a fix aimed at the minimal case is aimed at the defect.
 
 ### 3. Ranked hypotheses, each falsifiable
 
-- Write **3–5 hypotheses**, ranked by the evidence at hand — the last change,
-  the log line, the stack trace, the failing assertion — not by how easy each
-  one is to test.
-- Each hypothesis names the observation that would support it, the observation
-  that would reject it, and its cost. Fewer than three plausible hypotheses is
-  stated with the reason; "no idea" is a hypothesis to test, not a licence to
-  edit.
-- The list and its order go in the attempt ledger
-  ([001](001-evidence-and-stopping.md) §2), which is what makes two attempts
-  comparable instead of two guesses.
+- The attempt ledger ([001](001-evidence-and-stopping.md) §2) holds **at least
+  three hypotheses**, each with a kernel id (`H1`, `H2`, …): the claim, the
+  observation that would support it, the observation that would reject it, and
+  its cost. They are ranked by the evidence at hand — the last change, the log
+  line, the stack trace, the failing assertion — not by how easy each one is to
+  test.
+- A single hypothesis is allowed only when minimisation has already isolated
+  the cause, with a recorded one-hypothesis waiver naming that evidence.
+- "No idea" is a hypothesis to test — instrument the boundary and observe — not
+  a licence to edit.
 
 ### 4. One variable per experiment
 
-- An experiment changes **one variable**: one code path, one input, one
-  configuration value, one dependency version. Several changes at once produce
-  an observation no hypothesis can own.
-- Temporary instrumentation carries one unique prefix per debug task, for
-  example `DBG-<task>-<n>`, so it can be found and removed wholesale (§6). Each
-  experiment records the hypothesis, the change, the command, the observation
-  and the verdict — supported, rejected or inconclusive
-  ([001](001-evidence-and-stopping.md) §2).
+- An experiment is one attempt-ledger entry with a kernel id, the hypothesis id,
+  the **predicted observation**, the single change, the command, the
+  kernel-recorded result and the verdict — supported, rejected or inconclusive
+  ([001](001-evidence-and-stopping.md) §2). It changes one variable: one code
+  path, one input, one configuration value, one dependency version.
+- Temporary instrumentation carries the kernel task id as its prefix, for
+  example `DBG-<task-id>-<n>`, so it can be found and removed wholesale (§7).
+  Instrumentation logs no secret ([016](016-secret-safe-commits.md)) and is
+  redacted at write time ([031](031-audit-trail.md) §4).
 - An edit without a prediction is not an experiment; it is the guessing the
   ledger exists to prevent.
 
-### 5. Stop per hypothesis, then per layer
+### 5. Stop per hypothesis, then per signature
 
-- **Two failed attempts on the same hypothesis reject it**: move to the next
-  ranked hypothesis, and do not patch the same one again. The kernel counts the
-  attempts per hypothesis; the count is not the model's recollection.
-- When every hypothesis is rejected or inconclusive, the failure is no longer
-  local: change the layer — the solution, the diagnosis, the assumptions or the
-  environment, the order or timing — then re-plan, then stop
-  ([001](001-evidence-and-stopping.md) §3, §5,
+- The kernel counts attempts per hypothesis; an attempt is counted when its
+  verdict is **rejected or inconclusive**. Two attempts on the same hypothesis
+  reject it: move to the next ranked one and do not patch the same one again.
+- The counter composes with [001](001-evidence-and-stopping.md) §5: the
+  per-signature no-new-evidence counter is checked first, a repeated failure
+  signature forces the layer change of §3 regardless of the hypothesis list, and
+  whichever counter fires first stops the local loop. The same failure is not
+  retried under a new hypothesis number.
+- Re-opening a rejected hypothesis needs a recorded user decision and new
+  evidence; the decision is logged with the task, so the count cannot reset
+  silently.
+- When every hypothesis is rejected or inconclusive, or a counter fires, the
+  failure is no longer local: change the layer — the solution, the diagnosis,
+  the assumptions or the environment, the order or timing — then re-plan, then
+  stop ([001](001-evidence-and-stopping.md) §3,
   [050](050-stop-conditions.md) §4). Continuing to edit after the stop is the
   failure the rule prevents.
 - Stopping reports what was tried, what was observed, which hypotheses remain
@@ -100,59 +128,62 @@ stop rule, cleanup, and a final status the kernel sets from a re-run.
 
 ### 6. The fix is proven by the repro
 
-- The repro becomes a regression test: it fails before the fix, passes after
-  it, and runs in the suite from then on
-  ([030](030-test-gaming.md) §2).
-- The fix goes through the normal gates — plan, review, tests — and follows
-  the owning module's pattern rather than a local special case
+- The repro becomes a regression test. The evidence packet records the failing
+  test id and exit code *before* the change and the same id and exit code
+  *after* it — red-green, not just green ([030](030-test-gaming.md) §2).
+- Test files are a protected path: a test that has to change is changed only
+  with an explicit approval and the `test-changed` flag with its reason
+  ([030](030-test-gaming.md) §1). Skipping, loosening or deleting a test to get
+  green is a test-gaming defect, not a fix.
+- The verifier runs the checks itself from a clean checkout
+  ([030](030-test-gaming.md) §2, [050](050-stop-conditions.md) §2); done needs
+  every required check of the task class green at the current code state, or a
+  live waiver ([050](050-stop-conditions.md) §1).
+- The fix follows the owning module's pattern rather than a local special case
   ([040](040-surgical-scope.md), [056](056-architecture-integrity.md) §2).
-- Green means the full suite, lint and typecheck ran and passed. A test that
-  had to change is shown with its diff and the reason; skipping, loosening or
-  deleting a test to get green is a test-gaming defect
-  ([030](030-test-gaming.md)), not a fix.
 
-### 7. Cleanup and one final status
+### 7. Cleanup and the recorded outcome
 
-- **Cleanup is part of done.** Grep the instrumentation prefix, remove every
-  tagged log and temporary file, and confirm the grep is empty; the report
-  states the grep command and its empty result. A tagged log left in the diff
-  is a recorded defect ([040](040-surgical-scope.md) §2).
-- The task ends with exactly one status, set by the kernel from the runs, not
-  by the model's prose:
-  - **verified** — the repro passes and the suite, lint and typecheck are green,
-    with the command output attached;
-  - **partial** — some of the acceptance checks pass, the rest are named;
-  - **failed** — the repro still fails;
-  - **unverified** — the fix was not re-run, or the failure could not be
-    reproduced (§1).
-- "Fixed" without a re-run is `unverified`, never a completion
-  ([050](050-stop-conditions.md) §1, [002](002-proof-of-work.md) §2).
+- **Cleanup is part of done.** The kernel greps the instrumentation prefix over
+  the working tree, the staged diff and untracked files, removes every tagged
+  log and temporary file, and records the empty result; a tagged log left in the
+  diff is a changed line that traces to no acceptance check
+  ([040](040-surgical-scope.md) §1).
+- The **task state** stays the ones of [038](038-work-in-progress.md) §1 and
+  [002](002-proof-of-work.md) §4; done is [050](050-stop-conditions.md) §1's
+  predicate. A fix that was not re-run is never done.
+- The **root cause** is a separate claim with a status from
+  [024](024-epistemic-status.md) §1: `verified` only by a kernel-recorded check
+  that the predicted observation occurred; `unverified` when the failure was not
+  reproduced or the fix was not re-run. The report states the task state, the
+  root-cause status and what was tried, so "fixed" is never a state the model
+  writes.
 
 ### 8. Failure behaviour
 
 - The repro cannot run — missing environment, access or dependency: the task is
   blocked and the missing piece is named; no speculative edit is made
-  ([050](050-stop-conditions.md) §4).
+  ([002](002-proof-of-work.md) §4, [050](050-stop-conditions.md) §4).
 - The repro does not fail after all: the premise is wrong — either the failure
-  is elsewhere or the check is not the failing one; report and re-scope
-  ([039](039-clarification-protocol.md)).
-- Flaky failure without a measured rate: report the observed rate over a stated
-  number of runs; do not present a single pass as evidence.
-- Two attempts on the same hypothesis: reject it and move on; the kernel
-  records the rejection, and a re-open of the same hypothesis needs new
-  evidence.
-- The stop rule fires with work remaining: the report lists the untested
-  hypotheses and asks which one to try next; silent extra attempts are not
-  allowed.
+  is elsewhere or the check is not the failing one; re-scope per
+  [001](001-evidence-and-stopping.md) §3, and ask when a missing fact decides it
+  ([039](039-clarification-protocol.md) §1).
+- Flaky failure without a measured rate: report the rate over N runs and the
+  config that set N; a single pass is not evidence.
+- Two attempts on the same hypothesis: reject it and move on; a re-open needs
+  the recorded user decision of §5.
+- A counter fires with work remaining: the report names which counter (budget or
+  no-evidence, [001](001-evidence-and-stopping.md) §5; per-hypothesis, §5 here),
+  lists the untested hypotheses, and takes only a user-approved next step.
 
 ### 9. Boundary
 
-v1: the repro record, minimisation, 3–5 ranked hypotheses, one-variable
-experiments, the two-attempt stop, the regression test from the repro, the
-cleanup check and the four-status report. No profiler, no production debugging,
-no automatic delta-debugger and no learned triage; `git bisect run` is the only
-automated narrowing, and its output is recorded like any experiment. A security
-finding found while debugging goes through
+v1: the repro record, minimisation with recorded trials, at least three ranked
+hypotheses, one-variable experiments with kernel ids, the composed stop rules,
+red-green evidence, the kernel cleanup check and the separate root-cause
+status. No profiler, no production debugging, no automatic delta-debugger and
+no learned triage; `git bisect run` is the only automated narrowing, and it runs
+under the sandbox of §1. A security finding found while debugging goes through
 [092](092-security-finding-gate.md); an audit that needs a method is
 [093](093-security-audit-coverage.md).
 
@@ -163,10 +194,11 @@ finding found while debugging goes through
   exception.
 - Minimisation is where most debugging time is saved: a minimal case names the
   defect, and a fix for it is small enough to review.
-- Ranking and one variable per experiment turn attempts into evidence;
-  unranked guesses produce a ledger of unrelated edits.
-- A numeric stop per hypothesis is what stops the plausible-but-wrong
-  hypothesis from consuming the task; the layer change is the escape hatch
-  that still leaves a record.
-- The cleanup check and the kernel-set status close the two cosmetic failure
-  modes: debug residue in the diff and a confident "fixed".
+- Ranked, kernel-numbered hypotheses and one variable per experiment turn
+  attempts into evidence; unranked guesses produce a ledger of unrelated edits,
+  and a model-owned count can reset itself.
+- Composing the per-hypothesis count with the per-signature counter keeps the
+  strictest existing rule in force; the layer change is the escape hatch that
+  still leaves a record.
+- The kernel-run cleanup check and the separate root-cause status close the two
+  cosmetic failure modes: debug residue in the diff and a confident "fixed".
