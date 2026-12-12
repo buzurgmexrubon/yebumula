@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — opening a merge request belongs to 033 §7; only unattended creation and automatic merging are out of v1 (§9)
+Amended: 2026-12-12 — deleting a branch requires merged-state proof against the default, `-d` first as a second guard, a per-deletion confirmation and a pinned recorded head for `-D`, and never happens with an open request or unpushed work (§7, with 013 §3, 031 §3, 058 §1, 075 §1–§3)
 
 ## Problem
 
@@ -109,15 +110,67 @@ edit, not from the first push.
 - Merge conflict: resolve on the task branch and re-run the checks; never
   resolve on the default branch.
 
-### 7. Measurement
+### 7. Deleting a branch: prove it, then delete it
+
+- **Merged state is proven against the default branch.** A task branch is
+  deleted only when `git merge-base --is-ancestor <branch> <default>` exits 0
+  — equivalently, `git branch --merged <default> --list <branch>` names it —
+  and the default-branch SHA it was proven against is recorded. A squash or
+  rebase merge has no ancestry in the default branch: there the proof is the
+  provider's merged state for that merge request, together with the approved
+  diff hash ([033](033-merge-gate.md) §2) and the commit
+  ([033](033-merge-gate.md) §7, [050](050-stop-conditions.md) §2). "I merged it
+  earlier" is not proof in either case.
+- **`-d` is the second guard, not the proof.** `git branch -d` refuses a branch
+  not merged into its upstream or `HEAD`; but a pushed branch has an upstream,
+  and git then compares against that upstream, so `-d` can succeed on a branch
+  never merged into the default. The first bullet's check is the gate; the `-d`
+  refusal stops the cleanup and is shown to the user, never worked around by
+  reaching for `-D`.
+- **`-D` is never pre-approved.** The unmerged commits are listed first
+  (`git log <default>..<branch>`), and that one deletion needs a confirmation
+  at that moment — a `-D` cannot be an item in the plan manifest, like backup
+  deletion ([058](058-destructive-shortcuts.md) §1,
+  [013](013-permissions-and-approvals.md) §3). Before the delete, the head is
+  pinned (`git update-ref refs/keep/<branch> <sha>`) and the branch name, the
+  head SHA and the default-branch SHA are written to the audit log
+  ([031](031-audit-trail.md) §3); without the pin, garbage collection makes the
+  recorded SHA unrestorable after the reflog expires. The restore is
+  `git branch <name> <sha>`, and the keep ref is removed only when the user
+  discards the work.
+- **Never with an open merge request, unpushed work or a live worktree.** The
+  kernel checks three things by name: an open merge request for that head
+  branch (provider query, [033](033-merge-gate.md) §7); commits reachable from
+  no remote ref (`git branch -r --contains <sha>`, or
+  `git rev-list --count @{u}..` for the upstream); and a checked-out worktree
+  (`git worktree list --porcelain`, [005](005-parallel-correctness.md)) — a
+  merged task's worktree is removed before its branch
+  ([008](008-isolation-supervision.md)). In a local-only repository the remote
+  checks are vacuously satisfied and the local proof is the whole proof; an
+  unknown or unreadable state still means no deletion.
+- **Remote deletion is an external effect.** The remote default is fetched and
+  containment proven (`git merge-base --is-ancestor <remote-branch-sha>
+  <remote-default-sha>`) under a grant
+  ([013](013-permissions-and-approvals.md) §3,
+  [057](057-decision-authority.md) §2); a timed-out delete is ambiguous and is
+  verified with `git ls-remote` and the effect ledger before any retry
+  ([075](075-tool-failures.md) §1–§3). The agent does not delete remote
+  branches unattended.
+- **Stale branches are reported, not swept.** Branches that look stale are
+  listed with their evidence — head SHA, merged state, age — for the user to
+  decide; a bulk delete is the destructive shortcut
+  ([058](058-destructive-shortcuts.md) §1) this rule exists to prevent.
+
+### 8. Measurement
 
 - Commits made directly on the default branch (target zero), branches per task,
-  bypasses and their approvals, dirty-state carry-over failures, and the time
-  from branch to merge ([014](014-logging-and-weekly-review.md) §4).
+  bypasses and their approvals, dirty-state carry-over failures, the time from
+  branch to merge, and deletions without the §7 proof (target zero)
+  ([014](014-logging-and-weekly-review.md) §4).
 - A bypass is reported in the weekly review with its reason, not normalised as
   routine work.
 
-### 8. Failure behaviour
+### 9. Failure behaviour
 
 - The branch cannot be created (permissions, disk, a locked repository): stop;
   no writes to the default branch.
@@ -127,15 +180,19 @@ edit, not from the first push.
   committing on the default branch.
 - A push is rejected because the branch is behind: rebase or merge on the task
   branch, re-run the checks, then retry; never force-push the default branch.
+- A branch deletion whose safety cannot be verified — merged state unknown, a
+  request or tracking state unreadable: no deletion; the branch is reported
+  with what could not be checked.
 
-### 9. Boundary
+### 10. Boundary
 
 v1: the branch-first invariant for git repositories, one branch per task,
-worktrees for parallel tasks, a read-only default branch for the agent and
-audited exceptions. Opening a merge request is in v1 but goes through the
-preflight of [033](033-merge-gate.md) §7; no unattended creation and no
-automatic merging, no branch-protection management by the agent and no bypass
-without explicit approval.
+worktrees for parallel tasks, a read-only default branch for the agent,
+proven-safe branch deletion and audited exceptions. Opening a merge request is
+in v1 but goes through the preflight of [033](033-merge-gate.md) §7; no
+unattended creation and no automatic merging, no branch-protection management
+by the agent and no bypass without explicit approval. No bulk or unattended
+branch deletion.
 
 ## Rationale
 
@@ -150,3 +207,7 @@ without explicit approval.
   what [033](033-merge-gate.md) needs to approve an exact diff.
 - A rare, explicit, audited exception keeps the invariant credible without
   pretending emergencies never happen.
+- A merged branch costs nothing to keep, while one wrong delete costs work that
+  may not be recoverable; the merged-state proof, the `-d` refusal and the
+  recorded head turn deletion from a cleanup habit into a decision with
+  evidence.
