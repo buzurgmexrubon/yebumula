@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — real-use proof state machine per feature version, automatic evidence, recomputation and coverage (§8, with 014 §2 and 089 §4)
+Amended: 2026-12-12 — eval protocol: two arms on the same fixed cases, three blind judges with majority, disagreement reported not averaged, feature version/model/date recorded (§5, with 014 §2, 030 §1, 076 §2, 089 §4)
 
 ## Problem
 
@@ -88,7 +89,7 @@ user's work.
 - External studies, including METR, are context, not a baseline for this
   workspace. They are neither used to claim benefit nor to deny it.
 
-### 5. Claim rules
+### 5. Claim rules and the eval protocol
 
 Allowed: "on N comparable tasks of class X, under conditions Y, measured value
 was Z (range), confidence W".
@@ -98,6 +99,61 @@ extrapolation from a benchmark or from another study; citing a vanity metric; th
 model's own opinion. A documentation or marketing claim must cite the report or
 ledger artifact that supports it; an unsupported claim is a process failure
 ([011](011-learning-from-failures.md)) and is corrected, not defended.
+
+An eval is the evidence behind a feature claim **where cases can measure the
+feature**; real use remains a separate proof (§8, [089](089-domain-knowledge-packs.md)
+§4). A model-upgrade comparison ([076](076-model-upgrades.md) §2) is this
+protocol with the model as the varying axis, and the record below is the one
+eval record for both.
+
+- **Two arms on the same eval set.** Every case runs with the feature and
+  without it, on the same eval set, model, tools, settings, temperature and
+  seed, with the feature as the only difference; the arm order is randomized
+  per case and recorded. The eval set, the metric and the stop rule — maximum
+  cases, reruns and cost — are declared before the run, as §4 requires of an
+  A/B. "Without" per kind: a pack or skill is not loaded; a template is not
+  used; a gate or check runs disabled in the sandbox
+  ([060](060-capability-envelope.md)); disabling a guard is an approved change
+  with a recorded reason ([085](085-guarded-config.md) §3), never a silent
+  edit. A case the without-arm cannot run is `unknown`, not a pass.
+- **Judges are used where no deterministic check exists.** An objective
+  criterion is decided by its check directly
+  ([028](028-acceptance-criteria.md) §1), not by a vote; a subjective or
+  high-risk claim keeps its human decision point
+  ([028](028-acceptance-criteria.md) §6). Otherwise each case output is scored
+  by three judges with fresh contexts and artifacts only
+  ([023](023-error-compounding.md) §5); at least two provider families are
+  represented, because three runs of one model share its blind spots
+  ([044](044-provider-diversity.md) §3), and a same-provider panel is labelled
+  as the weaker check. Judges see the normalized output — feature labels,
+  paths and metadata stripped — not the arm; a case whose output reveals its
+  arm is recorded as unblinded and counts as `unknown`, never as a pass. A
+  judge that cannot decide votes `unknown`, not a guess.
+- **Disagreement is reported, not averaged.** Each judge votes `pass`, `fail`
+  or `unknown` per case, and the majority decides; a 2–1 split is recorded
+  with the vote split and the dissenting reason; a majority of `unknown` —
+  two or three — makes the case `unknown` and the claim insufficient
+  evidence. Averaging is forbidden: it hides exactly the case that was hard to
+  judge.
+- **The record names everything that made the result.** It carries the eval
+  set id and version; both arm identities (feature id and version, or
+  "absent"/the previous version); the metric id and definition; the model id
+  and version, settings, seed and temperature per arm; the environment
+  fingerprint and the §4 confounders that apply (tool versions, machine,
+  repository size); the date; each judge's identity, family and version; the
+  per-case votes with the dissent; and the measured cost of arms and judges
+  ([020](020-cost-control.md) §1). The kernel writes it as an eval event in the
+  one log ([014](014-logging-and-weekly-review.md) §2); it is never edited
+  afterwards, and its retention covers the life of the claim it supports.
+- **A result is valid only for what it recorded.** A change to the eval set,
+  the feature version, the model, the metric, the settings or the environment
+  invalidates it, exactly as §8 scopes real-use proof to id and version; the
+  changed version is evaluated again. A rerun is a new eval with its own id
+  and a recorded reason, kept beside the original — the original `unknown`
+  stands for that case and version, and the declared stop rule caps reruns —
+  so an eval cannot be repeated until a majority appears. Deleting a failing
+  case or editing the eval set after the run is test gaming
+  ([030](030-test-gaming.md) §1).
 
 ### 6. Where it surfaces
 
@@ -113,6 +169,10 @@ ledger artifact that supports it; an unsupported claim is a process failure
 - Missing timing or approval events: the field is marked unknown; it is never
   imputed from wall-clock.
 - Too few comparable tasks: "insufficient evidence", with what would be needed.
+- An eval with fewer than three judge votes, a missing recorded field, an
+  unblinded case, or a majority of `unknown`: the case is `unknown` (§5), the
+  claim is "insufficient evidence", and a rerun is a new eval with its own id
+  and recorded reason — the original result is kept.
 - Metrics pipeline failure: the weekly report shows a visible gap; no fallback
   to a composite or to self-report.
 - A metric that is gamed — closing tasks before verification, or redefining task
@@ -205,10 +265,11 @@ Evidence is automatic and the state is derived:
 ### 9. Boundary
 
 v1: vector metrics derived from the existing event log, task classes, historical
-baseline, an optional A/B harness, the perception field, the real-use state of
-each feature version, and claim lint in generated reports and docs. No
-learned productivity score, no composite index, no hand-set proof state, no
-telemetry export by default, and no external productivity benchmark as proof.
+baseline, an optional A/B harness, the eval protocol of §5, the perception
+field, the real-use state of each feature version, and claim lint in generated
+reports and docs. No learned productivity score, no composite index, no
+hand-set proof state, no telemetry export by default, and no external
+productivity benchmark as proof.
 
 ## Evidence (METR, July 2025)
 
@@ -245,3 +306,7 @@ measures each workspace on its own tasks rather than importing either conclusion
   visible instead of letting the nicer number win.
 - One failed real use says more than three successful demos: demoting to tried
   and opening a lesson is what keeps a "proven" label worth reading.
+- A judge that can see the arm is measuring the label, not the output; three
+  blind votes with the split reported is the cheapest design that cannot be
+  averaged into a false certainty, and a result without its version, model and
+  date cannot be checked when either changes.

@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6); import rule cites 077 §4; write-time warnings are advisory, deduped and never a gate (§3)
+Amended: 2026-12-12 — the eval protocol and its record are owned by [022](022-measuring-real-benefit.md) §5 (§4)
 
 ## Problem
 
@@ -31,7 +32,8 @@ into every agent; [045](045-source-trust.md) §1
 sets a source hierarchy, §2 freshness and version match, and §5 makes a source
 data rather than instruction; [061](061-grounding-generated-code.md) §2 makes the
 installed version the API authority; [022](022-measuring-real-benefit.md) §5
-sets claim rules. What is missing is the **pack contract**: what a domain pack
+sets claim rules and the eval protocol. What is missing is the **pack
+contract**: what a domain pack
 contains, how every fact carries its evidence status, how a checklist maps to a
 check, and how a skill is proven, updated and retired.
 
@@ -126,9 +128,9 @@ check, and how a skill is proven, updated and retired.
 ### 4. Proof: an eval and a real-use state
 
 - Every pack has evals: knowledge cases with a known-correct answer, and task
-  cases where the pack changes the outcome. Results are stored with the model,
-  the date and the exact pack version
-  ([022](022-measuring-real-benefit.md) §5).
+  cases where the pack changes the outcome. The eval protocol and the record —
+  eval set, both arms, model, judges, date, exact pack version — are owned by
+  [022](022-measuring-real-benefit.md) §5 and not restated here.
 - Real use is a state, not an opinion, and it is **scoped to the pack
   version**: **untested**, **tried**, **proven** — proven means three
   consecutive successful uses since the last failed or defect use, in two or

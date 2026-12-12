@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-12 — eval case sets join the protected path (§1, with [022](022-measuring-real-benefit.md) §5)
 
 ## Problem
 
@@ -32,9 +33,9 @@ three holes remain.
 
 ### 1. Tests are a protected path
 
-- Test files, snapshots, fixtures and test configuration are classified as a
-  protected path, like auth and migrations
-  ([013](013-permissions-and-approvals.md)).
+- Test files, snapshots, fixtures, test configuration and eval case sets
+  ([022](022-measuring-real-benefit.md) §5) are classified as a protected path,
+  like auth and migrations ([013](013-permissions-and-approvals.md)).
 - Changing them requires an explicit approval and a stated reason, except when
   the task itself is test-only (writing a missing test, updating a spec-backed
   expectation).

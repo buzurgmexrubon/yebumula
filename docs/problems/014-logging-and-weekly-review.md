@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — use events for real-use proof (§2, with [022](022-measuring-real-benefit.md) §8)
+Amended: 2026-12-12 — eval events for the eval protocol (§2, with [022](022-measuring-real-benefit.md) §5)
 
 ## Problem
 
@@ -47,6 +48,10 @@ lessons, and what happens when logging itself fails.
   outcome (`success`/`failed`/`defect`), the element ids the accepted change
   relied on, defect link and evidence reference. A post-close defect is a new
   supersede event referencing the original; no event is edited.
+- Eval events for the eval protocol ([022](022-measuring-real-benefit.md) §5):
+  one per eval and case, carrying the eval set id and version, both arm
+  identities, model and settings, judge votes with the dissent, and the
+  metric; the field list is owned there.
 
 ### 3. One event log is the source of truth
 
