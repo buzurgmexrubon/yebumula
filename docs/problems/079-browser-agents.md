@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — verifying a web app: clean-tree gate, console/network baseline before interaction, triage against the baseline, one reproduction per bug, stop cap, a screenshot alone is not proof (§5)
+Amended: 2026-12-12 — a verification run makes no commit, push or branch change and starts the app only with its documented command (§5)
 
 ## Problem
 
@@ -90,6 +91,33 @@ actions require approval.
   [084](084-branch-first.md) §1). The run records the commit, the working-tree
   hash and the environment fingerprint
   ([050](050-stop-conditions.md) §2), so the report reproduces the exact state.
+- **The run makes no commit, push or branch change.** The role's effective grant
+  leaves worktree writes free ([013](013-permissions-and-approvals.md) §2) but
+  withholds repository effects — no commit, no push, no branch or tag change
+  ([060](060-capability-envelope.md) §8,
+  [013](013-permissions-and-approvals.md) §7). The role and its grant are
+  declared in the approved plan ([015](015-plan-approval.md) §2,
+  [060](060-capability-envelope.md) §8), so the exclusion is a grant, not model
+  discipline. A fix produced during the run stays uncommitted; its commit is the
+  separate change through the normal gates. A commit or push during the run is
+  a plan defect ([013](013-permissions-and-approvals.md) §4): the run no longer
+  verifies the recorded commit ([050](050-stop-conditions.md) §2) and the branch
+  gains an unaudited change.
+- **Runtime state stays out of the repository.** Whatever the app writes at
+  runtime — a database, uploads, cache — goes to a separate database
+  ([058](058-destructive-shortcuts.md) §4) or a host scratch directory outside
+  the worktree ([060](060-capability-envelope.md) §8), never to a tracked or
+  untracked path in the repository. The run records the location and restores
+  the tree to the recorded state at the end.
+- **The app starts only with its documented start command.** The command is the
+  one recorded in the project map ([046](046-agent-limits.md) §4) or the project
+  instruction file ([015](015-plan-approval.md) §9), or the package's declared
+  start script (`package.json` `scripts.start` and its equivalents). It is the
+  only command the kernel's runner allows for the run
+  ([060](060-capability-envelope.md) §8): another command, port or flag is
+  denied, and no install or migration step runs inside the run. With no
+  documented command, the run is blocked and asks
+  ([039](039-clarification-protocol.md) §1); it never improvises.
 - **The baseline is the base commit's build, not the change's.** Before any
   interaction, the recorder loads the declared starting page on the **base
   commit's** build and walks the same steps for every declared reproduction
@@ -161,6 +189,11 @@ actions require approval.
   under test returning an error or failing to resolve is the finding itself —
   recorded with its evidence, never relabelled as tool unavailability, and no
   pass is claimed (§5).
+- The documented start command fails — port in use, a missing dependency, a
+  migration the run may not perform: the run stops and asks; no port, flag or
+  install alternative is improvised. A commit or push attempt during the run is
+  denied by the grant and reported as a plan defect
+  ([013](013-permissions-and-approvals.md) §4).
 
 ### 7. Measurement and boundary
 
@@ -169,8 +202,9 @@ actions require approval.
   corrections after a browser task ([014](014-logging-and-weekly-review.md) §4,
   [031](031-audit-trail.md)); plus mis-triaged failures in both directions —
   a pre-existing failure blamed on the change and a change-induced failure
-  dismissed as pre-existing — the triage-class distribution, and runs without
-  a captured baseline (§5).
+  dismissed as pre-existing — the triage-class distribution, runs without a
+  captured baseline, and commits or pushes during a verification run (target
+  zero, §5).
 - v1: browser only, ephemeral profile, origin allowlist, content-as-data with
   hidden-text flags, action classification, credential broker, egress control,
   and the clean-tree gate, two-build baseline, triage and reproduction rules of
