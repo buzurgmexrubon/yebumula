@@ -3,6 +3,7 @@
 Status: accepted (core policy)
 Date: 2026-12-10
 Amended: 2026-12-11 — a post-edit parse check is evidence of syntax, not behaviour (§4)
+Amended: 2026-12-12 — K default and override rule (§5); defaults are calibrated from measured use (§6)
 
 ## Problem
 
@@ -94,7 +95,9 @@ Stop when:
 
 The no-new-evidence counter is kept per failure signature; a strategic failure
 (wrong plan or decomposition) escalates to re-planning (§3) before the counter
-runs out.
+runs out. K has a config default (3). A task contract may set a different K for
+that task; the user or a task template sets it before the task starts and
+records the reason. The model never sets, raises or resets K mid-run.
 
 On stop, report: the partial result, what was tried, what remains unknown, and
 the available options. Stopping is a feature, not a failure.
@@ -103,6 +106,14 @@ the available options. Stopping is a feature, not a failure.
 
 Defaults live in config (for example 50 steps and 30 minutes per task); the user
 can override them per task. The model does not choose its own budget.
+
+Defaults are provisional starting values. The weekly review
+([014](014-logging-and-weekly-review.md) §4–§5) measures actual usage and
+outcomes, and [022](022-measuring-real-benefit.md) measures real benefit; when
+enough data exists, the measured value becomes the new default **only through an
+explicit, versioned config change approved by the user** — never by silent
+auto-tuning. This applies to every default in the system (budgets, K,
+thresholds, caps), not only this section.
 
 ### Boundaries
 
