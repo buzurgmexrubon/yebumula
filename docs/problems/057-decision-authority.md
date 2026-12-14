@@ -50,9 +50,11 @@ The default is the user. "The plan did not mention it" means user, not agent.
   the plan does.
 - There is no global "full auto" switch: a session-level switch cannot express
   which decisions are delegated.
-- Raising autonomy above the project policy maximum requires an explicit logged
-  decision; lowering it is always allowed
-  ([046](046-agent-limits.md) §1).
+- Raising autonomy above the project policy maximum is done by **amending the
+  project policy itself** with an explicit, logged, signed change that names
+  the new maximum and is visible as a config diff ([085](085-guarded-config.md)
+  §1); a plan grant can only grant within the policy maximum and never overrides
+  it. Lowering autonomy is always allowed ([046](046-agent-limits.md) §1).
 - On divergence, an incident or a failed assumption the kernel downgrades the
   task to supervised and reports it; re-granting is a new decision.
 - The user may revoke a grant at any moment; the next kernel check stops work

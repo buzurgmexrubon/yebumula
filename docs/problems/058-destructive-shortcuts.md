@@ -72,7 +72,10 @@ failure.
   all on backups.
 - Production access is read-only by default; a write requires just-in-time
   elevation, time-boxed, scoped to exact targets, approved and logged
-  ([036](036-agent-as-attack-surface.md) §2).
+  ([036](036-agent-as-attack-surface.md) §2). **JIT elevation grants permission
+  to submit a scoped change to the migration runner or a non-destructive API**
+  — it never yields a raw DDL/DML or destructive credential to the agent
+  ([049](049-migration-safety.md)).
 - All schema and data changes go through the migration runner
   ([049](049-migration-safety.md)); the agent never holds production DDL or DML
   credentials.
@@ -104,16 +107,22 @@ failure.
   self-reported "tests passed" is a proposal, not evidence.
 - Tests run in an isolated environment with a separate database; production data
   is never a fixture.
-- Mass inserts, fake users or rows, and writes outside the pipeline are detected
-  and flagged; test data is seeded only in the isolated environment.
+- **Mass inserts are blocked deterministically in v1**: a bug-fix or non-seeding
+  task contract carries a table allowlist, and inserts into user/domain tables
+  outside it are denied (not classified semantically as "fake"); seeding data
+  exists only in the isolated environment.
 - Red-green evidence and authorship lineage ([030](030-test-gaming.md),
   [054](054-outcome-metrics.md)) expose a green run produced by fabricated
   state.
 
 ### 5. Containment and recovery
 
-- A kill switch stops the task and revokes credentials immediately
-  ([036](036-agent-as-attack-surface.md) §6).
+- A kill switch stops new submissions and revokes credentials immediately
+  ([036](036-agent-as-attack-surface.md) §6); for each backend it then cancels
+  active database sessions or in-flight operations where supported, and
+  reconciles the final state of operations that cannot be cancelled (an async
+  provider job, a migration running as a separate principal) before reporting
+  what actually stopped.
 - Destructive operations are rate-limited and serialized through the one module;
   a burst or a mass-delete pattern trips an alert and stops the task.
 - Before any approved destructive action the kernel verifies that a restore

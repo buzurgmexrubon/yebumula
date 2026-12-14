@@ -91,7 +91,13 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
 - Deletes outside the grant fail at the OS level (`EPERM`), not at a prompt.
 - Inside the grant, destructive deletes pass the gate
   ([058](058-destructive-shortcuts.md)) and go to trash or a checkpoint where
-  the platform allows it ([013](013-permissions-and-approvals.md) §2).
+  the platform allows it ([013](013-permissions-and-approvals.md) §2). Because
+  `unlink()` from a shell child bypasses application-level gates and Trash, the
+  OS boundary enforces one of two rules: the platform takes a filesystem
+  snapshot or copy-on-write overlay (APFS/btrfs/ZFS snapshot) of writable grant
+  paths before the shell runs, or the OS delete right is withheld from shell
+  children unless delete is explicitly granted. The per-platform choice is
+  stated in the matrix (§9).
 - The shell runs inside the same filesystem view; `rm`, `find -delete`, globs
   and absolute paths cannot escape it.
 
@@ -128,8 +134,13 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
 - No ambient secrets: environment variables, the keychain and cloud metadata
   are not inherited; the broker issues short-lived, scoped tokens per task
   ([009](009-local-storage.md), [036](036-agent-as-attack-surface.md) §2).
-- A skill cannot request the agent's token; child processes cannot
-  authenticate.
+- **Child processes use scoped tokens through the broker, not ambient
+  credentials.** A granted CLI tool (git, gh, a private package manager) gets a
+  task-scoped token injected per invocation through the broker's
+  credential-injecting proxy or explicit per-tool manifest — bound to its hosts
+  and short-lived. A child cannot mint new tokens or request the agent's broad
+  token; only explicitly passed scoped tokens or the proxy work, and only for
+  the granted scopes.
 - Cloud metadata endpoints and instance roles are not reachable from the
   sandbox.
 
@@ -203,10 +214,13 @@ denied attempt is healthy; a successful escape is an incident.
   bytecode in scratch (`TMPDIR` and language-specific cache paths); a runner
   whose caches cannot be redirected is not allowlisted. A check that genuinely
   needs network or a write is a plan amendment
-  ([013](013-permissions-and-approvals.md) §4): target-scoped, replacing the old
-  grant for the rest of the task and expiring with it, its delta shown and
-  approved, and recorded ([031](031-audit-trail.md) §1). The log ([031](031-audit-trail.md) §4) and the
-  guard files ([085](085-guarded-config.md) §1) are never grantable targets.
+  ([013](013-permissions-and-approvals.md) §4): target-scoped, its delta shown
+  and approved, and recorded ([031](031-audit-trail.md) §1). The amendment is a
+  **task-scoped overlay attached to the specific step or invocation**, never a
+  mutation of the kernel-owned role definition or a widening of the verifier's
+  grant for the rest of the task; it expires with that step and the task. The
+  log ([031](031-audit-trail.md) §4) and the guard files
+  ([085](085-guarded-config.md) §1) are never grantable targets.
 - Failure behaviour: the role subset cannot be applied — deny the spawn, never
   fall back to the parent's grant. A needed runner is missing — the role reports
   the gap and the user grants it through a plan amendment
@@ -247,5 +261,5 @@ the control is capability, not prediction.
   invitation to run unsandboxed.
 - A role instruction is not a boundary: "the verifier cannot edit" is true only
   when its process lacks the write capability. The intersection makes a role a
-  boundary instead of a policy, and the host-supplied `agent_type` keeps the
-  model from choosing its own limits.
+  boundary instead of a policy, and the host-validated role (resolved against
+  the plan-approved set) keeps the model from choosing its own limits.

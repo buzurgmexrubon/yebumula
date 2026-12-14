@@ -61,9 +61,11 @@ rule, and an interface that does not require a perfect prompt.
 ### 4. Draft-to-correct
 
 - When the user has revised the prompt N times without execution, the agent
-  offers a concrete draft or diff to correct — correcting an artifact is cheaper
-  than specifying it in prose — or proceeds with stated assumptions when the
-  change is reversible. N is configured, not chosen by the model.
+  makes a non-intrusive **offer** to produce a concrete draft or diff to correct
+  — correcting an artifact is cheaper than specifying it in prose — or to
+  proceed with stated assumptions when the change is reversible. It never
+  executes automatically while the user is still specifying; the user accepts,
+  edits or declines. N is configured, not chosen by the model.
 - The prompt iterations before execution are recorded; they are the visible
   part of the specification cost.
 

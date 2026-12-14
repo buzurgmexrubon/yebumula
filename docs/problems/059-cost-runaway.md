@@ -46,13 +46,25 @@ sunk-cost rule, and attribution of avoidable spend.
 
 ### 2. The budget hierarchy reaches the period
 
-- `attempt ≤ task ≤ session/day ≤ project ≤ period (week, month, quarter)`;
-  each level has a hard cap in config. A task contract may lower a cap, never
-  raise the one above it ([020](020-cost-control.md) §2).
+- `attempt ≤ task ≤ session/day ≤ project ≤ organization/period (week, month,
+  quarter)`; each level has a hard cap in config. Organization accounts exist
+  above projects: every spend event is charged to its project and the
+  applicable organization windows, and admission requires headroom on all
+  applicable accounts ([020](020-cost-control.md) §2). A task contract may lower
+  a cap, never raise the one above it.
 - **Burn rate** — spend per hour or day — is compared with the baseline for the
-  task class ([070](070-tool-selection.md) §2). A configured multiple (default:
-  a sustained 2× baseline) pauses the
-  task and raises one alert; it does not wait for the hard cap.
+  task class ([070](070-tool-selection.md) §2). The baseline is the class
+  median; with fewer than a minimum sample (default N ≥ 5) the watch uses a
+  configured conservative shared baseline or absolute rate threshold, so novel
+  classes are never silently unwatched. "Sustained" means over a stated window
+  (default trailing 24h, evaluated per day; pause after two consecutive
+  windows above the multiple). A configured multiple (default 2× baseline)
+  pauses the task and raises one alert; it does not wait for the hard cap.
+- **Aggregate burn-rate watch at project and period levels**: cumulative spend
+  is compared with a linear or seasonal budget trajectory (projected period-end
+  spend from the trailing 24h rate). A project or organization over trajectory
+  pauses new task admission and unattended runs, and raises one alert; attended
+  work continues within the remaining cap.
 - Unattended runs default to stricter caps than attended ones; a run with no
   human present cannot spend the project's remaining budget in one night.
 - Raising any cap requires an explicit approval that shows spent, remaining and
@@ -99,16 +111,23 @@ sunk-cost rule, and attribution of avoidable spend.
 - Each lane has a sub-ceiling; the parent task holds the total. Two lanes cannot
   race the last of the budget ([026](026-quota-windows.md) §6).
 - Fan-out happens only when the measured benefit exceeds its cost
-  ([051](051-coordination-overhead.md)); a lane with no verified progress is
-  killed, not kept alive in case it helps.
+  ([051](051-coordination-overhead.md)); before history exists, the prior is
+  the task-class estimate ([043](043-time-estimates.md)). A lane gets a
+  minimum evaluation window (default M turns or a sub-budget share, configured)
+  to produce verified progress before it is killed — no premature reaping and
+  no indefinite lane.
 - Model routing stays out of v1 ([020](020-cost-control.md) §6); it is a
   separate decision with its own quality evidence, not a cost trick.
 
 ### 7. Avoidable spend is attributed
 
-- Every spend event carries a cause tag: no-evidence retry, repeated failure
-  signature, abandoned attempt, failed audit or rework, redundant lane,
-  oversized model or context, idle wait, redo after a context clear.
+- Every spend event starts as `unclassified`/`productive` and is tagged
+  retrospectively at attempt and audit boundaries through immutable attribution
+  links (primary and secondary tags allowed): no-evidence retry, repeated
+  failure signature, abandoned attempt, failed audit or rework, redundant lane,
+  oversized context, idle wait, redo after a context clear. "Oversized model"
+  is not an automated v1 tag (routing is out of scope, §6) unless a static
+  policy violation was recorded.
 - The weekly report shows the avoidable share and the top causes by task class,
   surface and autonomy mode ([054](054-outcome-metrics.md)); a rising share
   reopens the policy.

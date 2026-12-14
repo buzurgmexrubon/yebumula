@@ -56,10 +56,15 @@ fixes.
 - Before the change, find the dependents (call graph/search) and add regression
   tests for the affected functions; the tests are part of the acceptance check
   ([028](028-acceptance-criteria.md)).
-- After every change, re-run the full suite and the affected area; results are
+- During local edit iterations, run the affected and dependent tests found via
+  the call graph; the **full suite** runs at the pre-merge gate. Results are
   subject to the freshness rule ([050](050-stop-conditions.md) §2).
 - A previously passing test that now fails is a failed task: revert the change,
-  never patch on top. Regression is a stop signal, not new scope.
+  never patch on top. Regression is a stop signal, not new scope. The one
+  exception is a **defective or outdated test** whose assertion contradicts the
+  specification: fixing it is a separately approved step with human or
+  independent-verifier sign-off proving the contradiction, flagged in the diff
+  ([030](030-test-gaming.md) §1).
 
 ### 4. Complexity and diff budget
 

@@ -37,6 +37,13 @@ against a human baseline, and reporting per autonomy mode.
 - Record line-level attribution at commit time: which lines came from an agent
   session, which were human-written, and which were edited afterwards
   ([014](014-logging-and-weekly-review.md), [031](031-audit-trail.md)).
+- **Mechanism.** At commit/merge time the kernel matches the committed blob
+  against the recorded agent-session patches (normalized token/AST diff, so
+  formatter changes do not break lineage) and stores the result keyed by
+  blob/line hash in the audit store and as a commit trailer. Lines with
+  similarity above the threshold (default 0.8) are `agent-authored`;
+  partial matches are `human-edited`; below the threshold they are
+  `reverted/replaced`.
 - Attribution unknown means `unverified` and excluded from survival claims
   ([024](024-epistemic-status.md)); never guess authorship.
 - Mixed and edited changes keep their lineage (generated → human-edited) so
@@ -70,6 +77,14 @@ against a human baseline, and reporting per autonomy mode.
   ([092](092-security-finding-gate.md) §2). The security delta is a required
   check in the gate manifest ([033](033-merge-gate.md) §1), with `failed`,
   `unknown` or `unavailable` blocking.
+- **Pre-merge gate and post-merge delta are different measures.** The
+  pre-merge gate blocks a CONFIRMED critical/high finding on the change; it
+  applies identically to agent-authored and human-authored changes. The
+  post-merge delta is measured with the same scanner and rules on both
+  baselines, counting attempted introductions per KLOC at review time (gate
+  findings, including fixed ones), medium/low findings that survive, gate
+  overrides, and newly discovered advisories evaluated retroactively on the
+  surviving lines — so the ratio is not skewed by one side having a gate.
 - Scanner unavailable or not configured: the delta is `unknown`, never zero.
 
 ### 4. Per-autonomy-mode reporting
@@ -103,9 +118,10 @@ against a human baseline, and reporting per autonomy mode.
 
 ### 7. Boundary
 
-v1: authorship attribution, survival at defined horizons, security delta on
-agent-authored changes, per-autonomy-mode reporting. No learned quality score,
-no claim that survival equals correctness, and no cross-user comparison.
+v1: authorship attribution, survival at defined horizons, security delta
+comparing agent-authored and human-authored changes, per-autonomy-mode
+reporting. No learned quality score, no claim that survival equals
+correctness, and no cross-user comparison.
 
 ## Rationale
 

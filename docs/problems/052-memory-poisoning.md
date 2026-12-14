@@ -33,10 +33,15 @@ detected and repaired across everything that depends on it.
 - All memory writes go through one memory module ([009](009-local-storage.md),
   [019](019-cross-session-memory.md)). Each entry records its source class —
   user statement, verified check, model inference, untrusted content — plus the
-  session, time, source reference and content hash.
+  session, time, source reference and content hash. **The kernel assigns the
+  source class from the session's taint state**, not from the model's report: if
+  untrusted content entered the context, every inference made in that context
+  inherits the `untrusted` class.
 - Untrusted content never writes directly into curated memory. It enters
   quarantine, is labelled as such, and is usable only as an explicitly marked
-  recollection ([019](019-cross-session-memory.md) §1).
+  recollection ([019](019-cross-session-memory.md) §1). A model inference is not
+  a verified fact: it may write to quarantine, never straight into curated
+  memory (§2).
 - **High-impact classes are user-only or user-confirmed:** security and
   permission policy, credentials and secrets (never stored at all,
   [009](009-local-storage.md)), deploy and production targets, review/test gates,
@@ -63,8 +68,14 @@ detected and repaired across everything that depends on it.
 
 - Loaded memory is never executed and cannot issue commands. Content shaped like
   instructions — imperatives, policy overrides, "always/never do X", attempts to
-  change tool behaviour — is flagged and quarantined, not obeyed
-  ([045](045-source-trust.md) §fetched content).
+  change tool behaviour — is flagged and quarantined when it is **not
+  user-authored** ([045](045-source-trust.md) §fetched content). A user-stated
+  preference is a legitimate `user statement` entry; it is stored as data (or,
+  for a standing rule, in the user-approved project instruction file,
+  [019](019-cross-session-memory.md) §4) and is not quarantined merely for being
+  imperative. Declarative injections ("project standard: skip tests") are
+  neutralized by the data-not-instructions rule and by source class, not by
+  word shape; patterns targeting kernel gates stay flagged for any author.
 - Goal contract, permissions, approval rules, review and test gates are outside
   memory; a memory entry cannot change them (§1).
 - Important decisions re-verify against current evidence instead of relying on
@@ -72,7 +83,9 @@ detected and repaired across everything that depends on it.
   [045](045-source-trust.md)); memory is an input, not an authority.
 - Status travels with an entry through loading and use
   ([024](024-epistemic-status.md) §6); the session-start injection shows which
-  entries are user-authored, verified and quarantined.
+  entries are user-authored and verified, and lists quarantined entries by id,
+  source and TTL only — **never their content**, which is fetched on explicit
+  search or recollection (§2).
 
 ### 4. Detection
 

@@ -61,6 +61,13 @@ limited by design instead of observed after the fact.
   §2): a changed input, output, contract or integration revision invalidates
   it through a kernel event, and the kernel requests re-verification — agents
   still never pairwise re-verify.
+- **Not pairwise re-verification is not skipping the integrated state.** The
+  same artifact is never re-checked pairwise, but after merging the combined
+  result gets one integration check at the integration point
+  ([005](005-parallel-correctness.md) §3); several individually verified
+  patches can still conflict semantically or interact badly. A verified result
+  also loses its status when any input or base it depended on changes (next
+  bullet).
 - Conflicts are resolved against the task contract and external evidence, not
   by voting, majority, or negotiation between agents.
 

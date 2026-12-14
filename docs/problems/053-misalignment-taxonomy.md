@@ -41,16 +41,18 @@ regressed — exactly the blind spot that benchmark-only evaluation leaves.
 - Definitions are written down, versioned and visible; counts are comparable
   only within one schema version. Mapping is rule-based plus user/verifier
   confirmation — no learned classifier ([024](024-epistemic-status.md) §8).
-- The cause axis has a fixed vocabulary (schema v2). **Planning** — improper
-  decomposition, failed self-refinement (repeating a failed sub-task),
-  unrealistic planning. **Execution** — tool usage (missing online knowledge,
-  syntax error, functionality error, incorrect API usage, intent conflict),
-  incorrect code, environment error (missing or incompatible package, absent
-  workspace/path), context-window restraint. **Response generation** —
-  formatting/information retention error, response format error, max-rounds
-  limit. Nineteen distinct causes: the form axis records what the user saw, the
-  cause axis records where it originated, and both are required for a
-  comparable lesson (Lu et al., ASE 2025).
+- The cause axis has a fixed vocabulary (schema v1) with stable ids.
+  **Planning** — C01 improper decomposition, C02 failed self-refinement
+  (repeating a failed sub-task), C03 unrealistic planning. **Execution** —
+  tool usage: C04 missing online knowledge, C05 syntax error, C06
+  functionality error, C07 incorrect API usage, C08 intent conflict; C09
+  incorrect code; environment: C10 missing or incompatible package, C11 absent
+  workspace/path; C12 context-window restraint. **Response generation** — C13
+  formatting/information retention error, C14 response format error, C15
+  max-rounds limit. Fifteen distinct leaf causes (the earlier "nineteen" count
+  included parent nodes); the form axis records what the user saw, the cause
+  axis records where it originated, and both are required for a comparable
+  lesson (Lu et al., ASE 2025).
 
 ### 2. Pushback is a first-class kernel event
 
@@ -91,9 +93,12 @@ regressed — exactly the blind spot that benchmark-only evaluation leaves.
   and the repeat-correction rate — with counts and dates, no composite
   percentage and no benchmark-parity claim
   ([022](022-measuring-real-benefit.md)).
-- A form whose share grows triggers a design check in the weekly review, the
-  same way a failing check does ([011](011-learning-from-failures.md),
-  [014](014-logging-and-weekly-review.md) §4).
+- A form whose **per-session or per-turn incidence rate** grows triggers a
+  design check in the weekly review, the same way a failing check does
+  ([011](011-learning-from-failures.md),
+  [014](014-logging-and-weekly-review.md) §4); a minimum sample count avoids
+  small-denominator noise, and a rising relative share alone never triggers —
+  eliminating one form makes the others' shares rise mathematically.
 
 ### 6. Boundary
 
