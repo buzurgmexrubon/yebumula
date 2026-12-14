@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-14 — the explanation query may consult the reasoning archive as a labelled hypothesis source, never as a record (§3, with [099](099-model-reasoning-archive.md) §4)
 
 ## Problem
 
@@ -63,6 +64,10 @@ still do not answer "why".
   their provenance.
 - Output: the chain of records with ids and hashes, plus a generated summary
   that is explicitly labeled as a summary of those records.
+- Model reasoning, when archived, is attached to the walk only as an explicitly
+  separated, quoted hypothesis styled as a model-supplied block
+  ([032](032-severity-ui.md) §2), never as a chain node or record
+  ([099](099-model-reasoning-archive.md) §4).
 - A missing record is itself an answer: the decision was not recorded — a defect
   under [014](014-logging-and-weekly-review.md) §6 and
   [057](057-decision-authority.md), not an "unknown cause".

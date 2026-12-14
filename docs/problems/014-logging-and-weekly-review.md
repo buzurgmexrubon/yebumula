@@ -6,6 +6,7 @@ Amended: 2026-12-11 — use events for real-use proof (§2, with [022](022-measu
 Amended: 2026-12-12 — eval events for the eval protocol (§2, with [022](022-measuring-real-benefit.md) §5)
 Amended: 2026-12-12 — the weekly report covers open cleanup debts (§4, with [019](019-cross-session-memory.md) §4)
 Amended: 2026-12-14 — the weekly report includes framework coverage state, conformance failures and edition review (§4, with [095](095-security-framework-coverage.md) §5–§7)
+Amended: 2026-12-14 — model reasoning is not stored in the event log; the log carries only a pointer event to a separate evidence-only archive (§2); the weekly report covers reasoning coverage and gaps (§4, with [099](099-model-reasoning-archive.md) §1, §6)
 
 ## Problem
 
@@ -56,6 +57,15 @@ lessons, and what happens when logging itself fails.
   wall-clock deadlines but not tokens.
 - File contents are not logged; artifact references or hashes are. Secrets are
   redacted at write time ([009](009-local-storage.md) §3).
+- Model reasoning is not stored in the event log; the kernel log writer appends
+  a `reasoning_archived` pointer event referencing the separate evidence-only
+  archive ([099](099-model-reasoning-archive.md) §1) with: trace/span id, task
+  and attempt ids, model id and version, provider, `capture_fidelity`
+  (`raw`/`summary`/`opaque`/`none`), `none_reason` when `none`, initial
+  `archive_state` (`present`/`missing`), redacted-byte digest, token count,
+  archive reference, redaction result and retention class. Later archive state
+  changes are appended events keyed by pointer event id
+  ([099](099-model-reasoning-archive.md) §3).
 - Use events for real-use proof ([022](022-measuring-real-benefit.md) §8): one
   per attempt and feature, with feature id and version, project identity,
   outcome (`success`/`failed`/`defect`), the element ids the accepted change
@@ -99,7 +109,11 @@ lessons, and what happens when logging itself fails.
   approval and denial events; open cleanup debts
   ([019](019-cross-session-memory.md) §4); framework coverage state,
   conformance failures and framework edition review
-  ([095](095-security-framework-coverage.md) §5–§7); and lesson candidates.
+  ([095](095-security-framework-coverage.md) §5–§7); reasoning archive coverage
+  and gaps — capture rate by provider and fidelity, `none` reasons,
+  missing/expired/quarantined/tombstoned counts, redaction drops, archive size,
+  access count and audit uses ([099](099-model-reasoning-archive.md) §6); and
+  lesson candidates.
 - Every lesson candidate links to the events that justify it — no evidence, no
   lesson.
 

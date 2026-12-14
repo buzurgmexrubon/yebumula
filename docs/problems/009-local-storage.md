@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-14 — the evidence-only reasoning archive is part of project state (§1, §4, with [099](099-model-reasoning-archive.md) §1)
 
 ## Problem
 
@@ -24,7 +25,7 @@ happen. Where does each layer live?
 
 | Layer | Location | Content | In git |
 | --- | --- | --- | --- |
-| Project state | `<project>/.yebumula/` | sessions, log, board projection, evidence, artifacts | ignored |
+| Project state | `<project>/.yebumula/` | sessions, log, board projection, evidence, artifacts, reasoning archive ([099](099-model-reasoning-archive.md)) | ignored |
 | Project config | `<project>/yebumula.toml` | per-project policy and overrides | committed (Protected Path) |
 | Curated team memory | `.claude/` (when the host injects it; else `.yebumula/memory/`) | STATUS, DECISIONS, REMOVED, QNA, LESSONS, READINESS | committed team memory (Protected Path) |
 | Global | `~/.config/yebumula/` (config), `~/.cache/yebumula/` (cache) | defaults, model routing, budgets; disposable cache | no |
@@ -124,8 +125,10 @@ and the override is recorded in the attempt ledger, not silently applied.
 - **`.yebumula/` is the source of truth, not disposable.** The append-only log,
   evidence and artifacts are durable data: losing them loses the history and the
   proof. Only the rebuildable parts — the board projection and worktrees — may
-  be deleted and rebuilt from the log. A whole-directory delete is data loss,
-  not a cache clear.
+  be deleted and rebuilt from the log. The evidence-only reasoning archive
+  ([099](099-model-reasoning-archive.md) §1) is durable per its own retention;
+  its expiry or loss is a visible audit gap, never a state change. A
+  whole-directory delete is data loss, not a cache clear.
 - **Backup and export.** The log and evidence have an export path to a
   user-chosen archive with a manifest and checksums, and a restore verified by
   hash ([041](041-backup-restore.md)); the policy for backup targets, restore
