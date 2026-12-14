@@ -62,14 +62,25 @@ knowledge base?
 - The planner uses a strong model: broad context, irreversible decisions.
 - A well-specified, verifiable leaf may use a cheap model.
 - The verifier is independent; subtle work uses a stronger model.
+- **The model is assigned by policy, recorded in the task contract.** The
+  planner (or the routing config where one exists) assigns the model; the
+  assignment is a field of the task contract, not a runtime choice of the child.
+  Risk signals are observable: reversibility, Protected Path involvement
+  ([013](013-permissions-and-approvals.md) §1), and whether an automated
+  verification exists for the leaf. With no risk signal the default is the
+  configured standard model, never the strongest; high-risk or unverifiable
+  work gets the strong model ([076](076-model-upgrades.md) §1).
 - A deep chain of cheap models is usually more expensive and worse than one
   capable agent: each level adds its own error. A new level is added only when a
   real need is shown.
 
 ### 5. v1 boundary
 
-Two levels are enough: planner plus workers. Deeper hierarchy is added only with
-evidence that the task needs it.
+Two levels are enough: planner plus leaf instances. The planner may dispatch
+all four roles as leaves — worker, verifier, researcher and its explorer
+instance — each with its own contract and context; no leaf spawns another
+subagent in v1. Deeper hierarchy is added only with evidence that the task
+needs it.
 
 ## Rationale
 

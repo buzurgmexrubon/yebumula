@@ -29,13 +29,19 @@ use, and where does each thing live?
 - **Attempt** — one execution of a task (the ledger entry,
   [001](001-evidence-and-stopping.md)).
 - **Artifact** — outputs: diffs, files, reports.
+- **Session** — one bounded runtime invocation of the supervisor attached to a
+  project; it writes its own append-only log under `.yebumula/sessions/` and
+  may cover several tasks ([003](003-progress-board.md) §1). A project spans
+  sessions; a session never spans projects.
 
 ### 3. Execution axis
 
 - The core supervises task nodes.
 - Workers execute leaves; verifiers check evidence.
-- A subagent is a worker instance with a narrow contract and fresh context; it is
-  not an organization unit.
+- Every leaf execution is a worker instance with its own context and contract
+  ([006](006-agent-organization.md) §2). "Subagent" names a leaf spawned by a
+  parent agent's role; in the v1 two-level boundary the planner dispatches all
+  leaves and a worker does not recursively spawn subagents.
 
 ### 4. Storage
 
@@ -47,9 +53,11 @@ use, and where does each thing live?
 ### 5. What the user sees
 
 - One board per project ([003](003-progress-board.md)).
-- One log per session, append-only.
+- One log per session, append-only, under `.yebumula/sessions/`.
 - Evidence per task; artifacts per attempt; every evidence record is an
-  envelope ([002](002-proof-of-work.md) §3).
+  envelope ([002](002-proof-of-work.md) §3). Task acceptance evidence comes
+  from the accepted attempt(s) and carries their attempt ids; failed attempts
+  stay in the log as history, not as acceptance evidence.
 
 ## Rationale
 

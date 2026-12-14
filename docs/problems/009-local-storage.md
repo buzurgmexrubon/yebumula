@@ -24,7 +24,8 @@ happen. Where does each layer live?
 
 | Layer | Location | Content | In git |
 | --- | --- | --- | --- |
-| Project state | `<project>/.yebumula/` | sessions, log, board projection, evidence, artifacts, worktrees | ignored |
+| Project state | `<project>/.yebumula/` | sessions, log, board projection, evidence, artifacts | ignored |
+| Project config | `<project>/yebumula.toml` | per-project policy and overrides | committed (Protected Path) |
 | Global | `~/.config/yebumula/` (config), `~/.cache/yebumula/` (cache) | defaults, model routing, budgets; disposable cache | no |
 | Secrets | OS keychain | API keys and tokens | never on disk |
 
@@ -35,6 +36,17 @@ The rules are enforced by one storage module; no feature picks its own path.
 `global config < project config < task contract`. Defaults live in the global
 config; a task may override its own budget ([001](001-evidence-and-stopping.md)),
 and the override is recorded in the attempt ledger, not silently applied.
+
+- **Project config is `<project>/yebumula.toml`**, committed to git and
+  versioned with the project; it holds project policy (including the network
+  and package policy of [013](013-permissions-and-approvals.md) §2) and is a
+  Protected Path ([013](013-permissions-and-approvals.md) §2). Machine-local
+  overrides that must not be committed live in `~/.config/yebumula/`; a local
+  override file in `.yebumula/` is ignored by git.
+- The Problem's warning is about copying the whole global configuration into
+  every project; a small committed project file that overrides named keys is
+  the explicit exception, and the effective config is shown with the layer each
+  value came from.
 
 ### 3. Secrets
 
@@ -69,6 +81,14 @@ and the override is recorded in the attempt ledger, not silently applied.
   rule (never the matched value), or the segment is dropped and reported
   ([016](016-secret-safe-commits.md) §4,
   [080](080-input-modality.md) §7, [091](091-experience-packs.md) §3).
+- **What the redactor can and cannot promise.** Exact match covers known
+  values (keychain values and values seen); patterns cover common token
+  formats and high-entropy strings. Transformed, truncated or split values and
+  values never seen before can evade it, so for unmanaged secrets the guarantee
+  is best-effort — not "never" — and the rotation procedure
+  ([016](016-secret-safe-commits.md) §5) is the backstop. Redaction also runs
+  before content leaves for a model provider or any other egress, not only
+  before disk writes.
 - **A leak is a rotation event.** If a secret does reach a store, upload or
   transcript, the kernel revokes the local token or handle, stops the affected
   task, and raises an urgent rotation alert to the user (the credential owner);
@@ -84,8 +104,14 @@ and the override is recorded in the attempt ledger, not silently applied.
 
 ### 4. State
 
-- `.yebumula/` sits at the project root and is added to the project's
-  `.gitignore` on first use.
+- `.yebumula/` sits at the project root and is excluded from git without
+  editing a tracked `.gitignore`: the kernel adds the path to
+  `.git/info/exclude` and keeps a `.yebumula/.gitignore` containing `*` (or
+  equivalent) inside the directory.
+- Worktrees live outside the project working tree — default under
+  `~/.cache/yebumula/worktrees/<project>/` — so grep, linters, build tools and
+  file watchers do not scan them; they are rebuildable, unlike the log and
+  evidence.
 - Created with mode `0700`; files with `0600`.
 - It is per working copy: two clones of the same repository have separate state.
   The board is a projection of the append-only log

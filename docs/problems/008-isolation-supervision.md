@@ -14,9 +14,14 @@ rest of the work, and how is a failure recovered?
 ### 1. Isolation
 
 - Each worker runs isolated: its own sandbox, process or git worktree, its own
-  context and budget.
-- Workers share no mutable state; they exchange explicit inputs and artifacts.
-- A crash or a hang affects only that worker.
+  context and budget ([005](005-parallel-correctness.md) §2).
+- Workers share no mutable in-process state or workspace; they exchange explicit
+  inputs and artifacts. External resources — a database, an external API, a
+  host port or network namespace — are not worker memory: when siblings share
+  one, it is declared as an explicit dependency and coordinated, or isolated
+  per worker. A crash or hang affects only that worker's sandbox; a shared
+  external resource that is left inconsistent by a failure is the case §4
+  `one_for_all` handles.
 
 ### 2. Supervisor tree
 

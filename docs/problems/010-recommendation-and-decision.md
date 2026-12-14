@@ -35,6 +35,9 @@ carry, and how does it stay stable and correct over time?
   §3): its task contract carries the fixed rubric (§3 in this document) and the
   report shape ([003](003-progress-board.md) §5), and a workaround it proposes
   follows the bounded-workaround rule ([056](056-architecture-integrity.md) §2).
+  The contract also carries §1: a subagent never executes an irreversible or
+  expensive action directly — it returns the proposal, evidence, risk and
+  recommendation to its parent, and the parent applies §1.
 
 ### 3. Fixed rubric
 
@@ -57,17 +60,25 @@ decisions, never in per-request prompt rewrites:
 
 Every accepted or rejected recommendation is recorded: date, decision, reason,
 and what would change it. A decision that accepts a known gap for a period (a
-waiver) also records the approver and an expiry in the shape of
-[050](050-stop-conditions.md) §1; the expiry reopens the gap rather than
-letting the decision stand. A changed decision is struck through and
+waiver) also records the gap **owner** (accountable for closing it) and the
+waiver **approver** (who granted it — the same person only when stated) and an
+expiry in the shape of [050](050-stop-conditions.md) §1; the expiry reopens the
+gap rather than letting the decision stand. Expiry is checked **whenever the
+waiver is relied on**: at or after the expiry timestamp the gap counts as open
+regardless of any stored status, and a scheduled update is a notification, not
+the thing that invalidates it. A changed decision is struck through and
 superseded, never deleted. This keeps the policy stable across sessions and model changes,
 and stops the same question from being asked again.
 
 ### 6. Evidence closes the loop
 
 After acting, the outcome is verified ([001](001-evidence-and-stopping.md)). The
-recommendation record gains the result. A recommendation that flips without new
-evidence is a defect, not a preference.
+recommendation record gains the result. A recommendation that flips while the
+evidence, constraints and authorized policy are unchanged is a defect, not a
+preference. A legitimate reversal records which input changed — new evidence,
+a changed constraint, a changed risk appetite or policy setting
+([042](042-alternatives.md)), or a model/policy version change — so a
+configuration-driven reversal stays auditable and is not logged as sycophancy.
 
 ### 7. Boundary
 

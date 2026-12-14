@@ -25,6 +25,14 @@ any work starts. Each node has a contract (see
 - dependencies;
 - owner role.
 
+**Progressive decomposition is allowed.** For exploratory, debugging or
+research-heavy work, the tree may start with high-level nodes and discover the
+sub-tree as information arrives: a spike or discovery leaf runs first, and its
+result expands the parent into verifiable leaves. The expansion is a planner
+edit of the task tree recorded as a decision, subject to the same contract
+rules; it never skips a leaf's contract or verification. A node whose
+children are not yet known is not executed directly — it is expanded.
+
 ### 2. A leaf is a small step
 
 - A leaf is a step that can be completed and verified in one pass.
@@ -35,9 +43,16 @@ any work starts. Each node has a contract (see
 ### 3. Completion is bottom-up
 
 - A parent is `done` only when every child has accepted evidence
-  ([002](002-proof-of-work.md)).
+  ([002](002-proof-of-work.md)) **and** the parent's own success criteria have
+  their own accepted evidence: when child evidence does not establish the
+  parent criterion, a verification step checks the combined outputs (the
+  integration check, [005](005-parallel-correctness.md) §3). Children each
+  passing is not the parent passing.
 - A failing leaf stops its branch, not the whole tree; the report points at the
-  failing step.
+  failing step. The planner decides whether the failure is a local retry, a
+  re-plan that rewrites the affected sub-tree, or a stop: a failure that
+  invalidates the parent's premise halts the sibling branches before they spend
+  budget on a doomed goal, and the halt is recorded.
 - The user sees the first failure early, not at the end of the project.
 
 ### 4. Speed does not bypass decomposition
