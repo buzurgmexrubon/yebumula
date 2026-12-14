@@ -95,6 +95,9 @@ rule proportional: not every line produces a document.
   ([011](011-learning-from-failures.md)).
 - The classifier is unavailable: treat the change as docs-affecting (fail
   closed) and let the reviewer decide.
+- The docs-affecting flag and the docs check are required entries in the gate
+  manifest ([033](033-merge-gate.md) §1); a missing or `unknown` entry blocks
+  the merge.
 
 ### 7. Boundary
 

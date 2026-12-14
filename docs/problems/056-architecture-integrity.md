@@ -68,6 +68,9 @@ fixes.
   the task's diff budget ([040](040-surgical-scope.md)).
 - Crossing a threshold means the work is a refactor, not a bug fix; the metrics
   are few and explained, not a tool zoo.
+- The regression guard and the diff budget are required checks in the gate
+  manifest ([033](033-merge-gate.md) §1); a failed or unknown result blocks the
+  merge.
 
 ### 5. Refactor is a separate task
 

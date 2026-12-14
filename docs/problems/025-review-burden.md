@@ -44,7 +44,8 @@ But none of that bounds the **review** itself. Three holes remain:
   logs, diffs), the risk, the rollback, and the status labels of the inputs and
   outputs ([024](024-epistemic-status.md)). Each evidence item is identified by
   its envelope ([002](002-proof-of-work.md) §3); a packet whose envelope is
-  inapplicable is not evidence ([050](050-stop-conditions.md) §2).
+  inapplicable is not evidence ([050](050-stop-conditions.md) §2). The packet
+  is an entry in the gate manifest ([033](033-merge-gate.md) §1).
 - The packet is written for a non-expert: one screen, no raw transcript.
 
 ### 2. Automation before the human gate

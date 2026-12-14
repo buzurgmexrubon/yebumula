@@ -53,6 +53,10 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
 - Any apply or fix is a separate change through the normal gates
   ([013](013-permissions-and-approvals.md) §2-3,
   [058](058-destructive-shortcuts.md) §1), linked to the finding.
+- The readiness items and the profile/flags are entries in the gate manifest
+  ([033](033-merge-gate.md) §1): feature mode adds a required check for each
+  touched area, and a release candidate adds the launch-blocking items of §3.
+  N/A counts only with a live waiver id (§2); `unknown` blocks.
 - No profile declared: the audit refuses to guess and asks for one
   ([039](039-clarification-protocol.md), [088](088-question-interface.md)).
 

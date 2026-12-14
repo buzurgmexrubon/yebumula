@@ -33,6 +33,44 @@ branch without an independent approval, an owner and recorded evidence.
 - The agent cannot push directly to a protected branch and cannot change branch
   protection, CI configuration or CODEOWNERS without an explicit approval
   ([013](013-permissions-and-approvals.md), [027](027-mcp-trust.md) §2).
+- **The gate is one machine-readable manifest for the exact candidate.** The
+  kernel emits a gate manifest for the merge candidate — exact head commit and
+  tree hash, base revision, task id, approved contract revision, evidence
+  envelope ids ([002](002-proof-of-work.md) §3) — and the repository host
+  enforces its checks as required status checks. The manifest states:
+  - **affected scope** — files, modules and touched areas; the docs-affecting
+    flag ([048](048-docs-sync.md) §1); performance-critical paths
+    ([074](074-performance.md) §4); Protected Path and risk class
+    ([013](013-permissions-and-approvals.md),
+    [070](070-tool-selection.md) §2); readiness profile and flags
+    ([090](090-production-readiness-audit.md) §1); the security classset
+    ([093](093-security-audit-coverage.md) §4);
+  - **required checks** — derived deterministically from the scope: each check
+    id, check definition version, the gate document that owns it (review and
+    evidence packet [025](025-review-burden.md) §1, diff budget
+    [040](040-surgical-scope.md) §3, docs sync [048](048-docs-sync.md) §2–3,
+    architecture and regression [056](056-architecture-integrity.md) §3–4,
+    performance [074](074-performance.md) §4, readiness
+    [090](090-production-readiness-audit.md) §1, security findings and
+    coverage [092](092-security-finding-gate.md) §2,
+    [093](093-security-audit-coverage.md) §3), its required evidence fidelity
+    ([071](071-test-environment-mismatch.md) §2: `real-env` or `mock-only`),
+    and its evidence envelope id;
+  - **blocker states** — `pending`, `failed`, `unknown` and `unavailable`
+    block the merge; `passed` counts only with an applicable envelope;
+    `waived` counts only with a live waiver id;
+  - **permitted exceptions** — only a named waiver (reason, approver, expiry —
+    [050](050-stop-conditions.md) §1, [090](090-production-readiness-audit.md)
+    §2) or the §5 bypass; waivers are evaluated at gate time and an expired
+    waiver reopens the check; omitting a required check or marking it N/A
+    without a waiver is not allowed; unknown scope takes the stricter set.
+- **A generic CI pass is not the gate.** The host accepts the change only when
+  every manifest check has an acceptable state for the candidate. A new commit
+  or a changed base invalidates the manifest, the approval and the affected
+  envelopes (§2, [002](002-proof-of-work.md) §3,
+  [050](050-stop-conditions.md) §2). A release gate uses the same manifest
+  schema over the release candidate, including the launch-blocking flags
+  ([090](090-production-readiness-audit.md) §3).
 
 ### 2. Approval is tied to exact evidence
 
@@ -139,6 +177,8 @@ branch without an independent approval, an owner and recorded evidence.
 ### 8. Failure behaviour
 
 - Missing reviewer, owner, evidence or a required check: no merge.
+- The gate manifest is unavailable or malformed, or the host cannot enforce a
+  required check: no merge (fail closed).
 - Approval for a different diff hash: rejected as stale.
 - The gate or its evidence store is unavailable: fail closed — no merge.
 - A required check whose final result cannot be confirmed is `unverified`
@@ -149,7 +189,8 @@ branch without an independent approval, an owner and recorded evidence.
 
 ### 9. Boundary
 
-v1: protected-branch enforcement, required checks, approval tied to a diff hash,
+v1: protected-branch enforcement, the gate manifest and host enforcement of its
+required checks, approval tied to a diff hash,
 the ownership map, audit records, the bypass workflow, and the preflight,
 body-file submission and two-attempt cap of §7. No learned reviewer and no
 automatic approval of high-risk changes.

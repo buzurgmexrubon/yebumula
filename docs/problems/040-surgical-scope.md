@@ -60,7 +60,8 @@ knowledge does not grow with the code, and the project becomes harder to own.
   means the task is split or
   re-planned, not that the reviewer works harder.
 - A budget breach with no justification is rejected by the verifier; a justified
-  breach is visible in the report.
+  breach is visible in the report. The diff budget is a required check in the
+  gate manifest ([033](033-merge-gate.md) §1).
 
 ### 4. Comprehension is part of acceptance
 

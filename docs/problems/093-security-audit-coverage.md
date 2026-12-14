@@ -221,6 +221,10 @@ stable fingerprint, and a provenance rule for a diff audit.
   report **partial coverage**, never clean. A clean report still lists what was
   examined and what was not. A report that cannot be regenerated from its
   records is not evidence ([002](002-proof-of-work.md) §2).
+- For the exact candidate, the security audit and coverage result is a required
+  check in the gate manifest ([033](033-merge-gate.md) §1): a CONFIRMED finding
+  is `failed`, an incomplete or blocked coverage is `unknown`, and both block
+  unless a live waiver or §7 of [033](033-merge-gate.md) bypass applies.
 
 ### 8. Failure behaviour
 

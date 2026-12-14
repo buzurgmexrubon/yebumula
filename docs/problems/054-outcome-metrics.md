@@ -64,7 +64,9 @@ against a human baseline, and reporting per autonomy mode.
   ([036](036-agent-as-attack-surface.md)).
 - Compare the delta ratio, not only the absolute count; a new critical/high
   finding blocks like any other gate ([013](013-permissions-and-approvals.md),
-  [033](033-merge-gate.md)).
+  [033](033-merge-gate.md)). The security delta is a required check in the gate
+  manifest ([033](033-merge-gate.md) §1), with `failed`, `unknown` or
+  `unavailable` blocking.
 - Scanner unavailable or not configured: the delta is `unknown`, never zero.
 
 ### 4. Per-autonomy-mode reporting

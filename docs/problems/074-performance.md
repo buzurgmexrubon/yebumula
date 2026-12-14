@@ -75,7 +75,10 @@ unverified, not accepted.
   fixed, not ignored — a check is never weakened to pass
   ([030](030-test-gaming.md)).
 - The benchmark is versioned with its dataset, like an artifact
-  ([062](062-artifact-contracts.md)).
+  ([062](062-artifact-contracts.md)). For a merge candidate touching a critical
+  path the benchmark is a required check in the gate manifest
+  ([033](033-merge-gate.md) §1); a threshold miss blocks unless a live waiver
+  is recorded there.
 
 ### 5. Proportionality: no speculative optimization
 

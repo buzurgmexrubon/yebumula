@@ -39,7 +39,10 @@ how a mock is allowed.
 - A `mock-only` green cannot satisfy an integration-critical acceptance check
   ([028](028-acceptance-criteria.md)); it is evidence about logic, not about
   the integration.
-- The label travels with the evidence into the review and the report.
+- The label travels with the evidence into the review and the report, and is
+  the **evidence fidelity** field of the gate manifest
+  ([033](033-merge-gate.md) §1): each required check states whether `real-env`
+  or `mock-only` suffices, and a lower fidelity cannot satisfy a required check.
 
 ### 3. Parity is checked, not assumed
 

@@ -79,7 +79,9 @@ changed; it is never silently overwritten ([031](031-audit-trail.md)). Every
 record carries the evidence envelope id and the revision and input manifest it
 verified ([002](002-proof-of-work.md) §3); when the code, manifest or contract
 changes, the record is invalidated as in [050](050-stop-conditions.md) §2 —
-never silently kept as a live verdict.
+never silently kept as a live verdict. A CONFIRMED finding is a `failed`
+blocker in the gate manifest ([033](033-merge-gate.md) §1) until fixed and
+re-verified or covered by a live waiver.
 
 ### 3. Severity is capped by demonstrated impact
 
