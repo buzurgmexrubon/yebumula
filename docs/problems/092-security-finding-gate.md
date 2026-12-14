@@ -75,7 +75,11 @@ links and the verifier's identity ([025](025-review-burden.md) §4,
 [023](023-error-compounding.md) §5), not a free-text opinion; NEEDS_VALIDATION
 and REJECTED carry the missing or broken part and the evidence that decided
 them. A verdict changed after new evidence is a new record that names what
-changed; it is never silently overwritten ([031](031-audit-trail.md)).
+changed; it is never silently overwritten ([031](031-audit-trail.md)). Every
+record carries the evidence envelope id and the revision and input manifest it
+verified ([002](002-proof-of-work.md) §3); when the code, manifest or contract
+changes, the record is invalidated as in [050](050-stop-conditions.md) §2 —
+never silently kept as a live verdict.
 
 ### 3. Severity is capped by demonstrated impact
 

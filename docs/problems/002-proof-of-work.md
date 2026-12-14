@@ -32,19 +32,55 @@ When the agent says "done", the claim proves nothing. Two questions follow:
    at execution time, with the command, timestamp and hash; commands are
    reproducible.
 
-### 3. Evidence bundle
+### 3. The evidence envelope
 
-Per success criterion:
+This document is the source of truth for the evidence envelope: the record that
+says what a verification result was produced against and what it proves.
 
+Per success criterion, the envelope carries:
+
+- envelope id — an immutable identity; invalidation and supersession reference
+  it, never edit the record;
+- task id and the attempt id that produced the artifact and ran the check;
+- approved contract revision — the hash of the approved acceptance criteria
+  and plan ([015](015-plan-approval.md), [028](028-acceptance-criteria.md));
+- checked input manifest — each input file fed to the check, by path and
+  content hash (or a content-addressed tree hash);
+- output manifest — each artifact the check verified or produced, by path and
+  content hash;
+- environment fingerprint — OS, runtime, toolchain, services and dependency
+  lockfile hashes ([014](014-logging-and-weekly-review.md));
+- verification purpose — which gate or check produced it (acceptance,
+  integration, review, security finding, audit);
+- check definition version — the approved check, its expected result and the
+  definition hash ([030](030-test-gaming.md));
 - criterion id and text;
 - check type (command / test / measurement / artifact);
-- the exact command;
-- exit code and output digest;
-- timestamp;
-- artifact hashes.
+- the exact command, exit code and output digest;
+- verifier identity ([023](023-error-compounding.md) §5);
+- timestamp.
 
-Evidence goes into the append-only session log. `done` requires accepted evidence
-for every criterion; missing evidence means `failed` or `blocked`, never `done`.
+Rules:
+
+- Only the kernel or the trusted tool runner writes an envelope; the model
+  cannot create, edit or renew one.
+- Envelopes go into the append-only log ([014](014-logging-and-weekly-review.md),
+  [031](031-audit-trail.md)). Status changes — `invalidated`, `superseded` —
+  are new events keyed by envelope id, never an edit of the record.
+- **Applicability at acceptance.** An envelope counts only when its task and
+  attempt ids match the current attempt, its approved contract revision equals
+  the current approved contract, its input and output manifests match the
+  current working tree and artifacts, and its environment fingerprint and check
+  definition version match the current environment and check
+  ([050](050-stop-conditions.md) §2).
+- **Invalidation.** When a bound dependency changes — an input file in the
+  manifest, an output artifact, the contract revision, the check definition,
+  the environment, or the integration revision — the kernel appends an
+  `invalidated` event for each affected envelope id. An invalidated envelope is
+  not evidence for `done`, merge or downstream trust
+  ([050](050-stop-conditions.md) §2, [038](038-work-in-progress.md) §4).
+- `done` requires accepted evidence for every criterion; missing or inapplicable
+  evidence means `failed` or `blocked`, never `done`.
 
 ### 4. Task state machine
 

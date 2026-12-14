@@ -93,7 +93,10 @@ stable fingerprint, and a provenance rule for a diff audit.
   unit ids, because one sink can belong to several units — the **mode**
   (this §1), and **confidence**, set by the kernel from its status events
   ([024](024-epistemic-status.md) §1). A missing or malformed confidence is
-  recorded as `unverified`, never as an invalid record.
+  recorded as `unverified`, never as an invalid record. It also binds the
+  evidence envelope ids and the examined revision and input manifest
+  ([002](002-proof-of-work.md) §3); when that revision or manifest changes, the
+  kernel invalidates the report ([050](050-stop-conditions.md) §2).
 - The verdict adds its own fields:
   - **CONFIRMED** — a finding: the five parts
     ([092](092-security-finding-gate.md) §1), impact facts and severity

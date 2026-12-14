@@ -66,7 +66,9 @@ follow:
 
 - The kernel validates a handoff record with fixed fields: task id, goal, success
   criteria, inputs by path and hash, produced artifacts by path and hash,
-  evidence links, open questions, next step, role and capabilities.
+  evidence links, open questions, next step, role and capabilities. The input
+  and artifact manifests are the same fields as the evidence envelope
+  ([002](002-proof-of-work.md) §3).
 - Free-text notes are allowed but never authoritative. The receiver reads the
   referenced artifacts, not a retelling of them.
 - The receiver verifies hashes and preconditions before starting; a mismatch is a
@@ -121,7 +123,9 @@ follow:
   identity.
 - The verifier maps each success criterion to a specific evidence item. A
   criterion with no mapped evidence is a rejection, not a partial pass.
-  ([015](015-plan-approval.md))
+  ([015](015-plan-approval.md)) The verdict carries the envelope id of the
+  evidence it accepted ([002](002-proof-of-work.md) §3); a verdict whose
+  envelope is not applicable is not a pass ([050](050-stop-conditions.md) §2).
 - The verifier cannot fix what it finds. A defect returns as a structured failure,
   and the worker's next attempt must change a layer
   ([001](001-evidence-and-stopping.md) §3).

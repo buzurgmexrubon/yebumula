@@ -48,7 +48,8 @@ use, and where does each thing live?
 
 - One board per project ([003](003-progress-board.md)).
 - One log per session, append-only.
-- Evidence per task; artifacts per attempt.
+- Evidence per task; artifacts per attempt; every evidence record is an
+  envelope ([002](002-proof-of-work.md) §3).
 
 ## Rationale
 

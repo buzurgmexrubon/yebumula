@@ -72,6 +72,11 @@ nothing stops a new task from starting on top of an unverified one.
 - This is what prevents the compounding in
   [023](023-error-compounding.md): a wrong result cannot become the foundation
   of the next step merely because the next step started.
+- The dependency is an envelope ([002](002-proof-of-work.md) §3): when an
+  upstream artifact the downstream task consumed changes or its envelope is
+  invalidated ([050](050-stop-conditions.md) §2), the kernel invalidates the
+  downstream result and returns it to verification; it does not stay trusted
+  because the upstream task was `done` earlier.
 
 ### 5. Visibility and limits
 

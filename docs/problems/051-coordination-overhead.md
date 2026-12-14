@@ -56,7 +56,11 @@ limited by design instead of observed after the fact.
 - A result is verified once by an independent verifier at the integration
   boundary ([037](037-multi-agent-coordination.md),
   [044](044-provider-diversity.md)); downstream tasks trust the verified result
-  and never re-verify it.
+  and never re-verify it. The trust holds while the result's envelope is
+  applicable ([002](002-proof-of-work.md) §3, [050](050-stop-conditions.md)
+  §2): a changed input, output, contract or integration revision invalidates
+  it through a kernel event, and the kernel requests re-verification — agents
+  still never pairwise re-verify.
 - Conflicts are resolved against the task contract and external evidence, not
   by voting, majority, or negotiation between agents.
 

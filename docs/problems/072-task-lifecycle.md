@@ -159,8 +159,9 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
 - Unknown state or transition: fail closed — stay in the current state, treat the
   task as unverified, ask one question
   ([039](039-clarification-protocol.md)).
-- Missing evidence at accept: rejected; return to `verifying`/`active` with the
-  missing checks ([050](050-stop-conditions.md) §3).
+- Missing or inapplicable evidence at accept: rejected; return to
+  `verifying`/`active` with the missing or invalidated checks
+  ([050](050-stop-conditions.md) §2–§3, [002](002-proof-of-work.md) §3).
 - No gate configured for an effect class: the stricter class applies, never the
   looser one.
 - A transition whose log write fails: the transition is denied

@@ -30,7 +30,11 @@ correctness, verification or the evidence rules.
 - Conflicts are detected and reported, not silently resolved by one worker
   overwriting another.
 - A final integration check runs after the merge; acceptance requires all
-  evidence plus the integration check.
+  evidence plus the integration check. Branch evidence and the integration
+  check are envelopes bound to the merge/integration revision
+  ([002](002-proof-of-work.md) §3); if the base or the merge revision changes,
+  the kernel invalidates them and the check is re-run
+  ([050](050-stop-conditions.md) §2).
 
 ### 4. Speed is a budget, not an override
 

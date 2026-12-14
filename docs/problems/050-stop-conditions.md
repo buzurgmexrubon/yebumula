@@ -47,12 +47,25 @@ early, and how an agent that is already done is stopped.
 
 ### 2. Evidence has a freshness rule
 
-- Every check result is recorded with the command, exit code, timestamp, the
-  code state (commit and working-tree hash) and an environment fingerprint
-  ([014](014-logging-and-weekly-review.md)).
-- Any subsequent change to relevant files invalidates the result: a green from
-  before the last edit is not green. Environment-dependent checks (services,
-  dependencies, database) are invalidated when the environment changes.
+- Every check result is recorded as an envelope
+  ([002](002-proof-of-work.md) §3): command, exit code, timestamp, the code
+  state (commit and working-tree hash), input and output manifests, approved
+  contract revision, verification purpose, environment fingerprint and check
+  definition version ([014](014-logging-and-weekly-review.md)).
+- **Applicability at acceptance.** An envelope is eligible only when its task
+  and attempt ids match the current attempt, its approved contract revision
+  equals the current approved contract, its input and output manifests match
+  the current working tree and artifacts, and its environment fingerprint and
+  check definition version match the current environment and check
+  ([002](002-proof-of-work.md) §3).
+- **Invalidation.** When any bound dependency changes — a relevant input file
+  (the input manifest), an output artifact, the contract revision, the check
+  definition, the environment, or the integration revision
+  ([005](005-parallel-correctness.md) §3) — the kernel appends an `invalidated`
+  event for each affected envelope id. A green from before the change is not
+  green; an invalidated envelope is not evidence for `done`, merge or
+  downstream trust ([038](038-work-in-progress.md) §4,
+  [051](051-coordination-overhead.md) §3).
 - At each checkpoint — after every task in the tree — checks are re-run in the
   real environment ([038](038-work-in-progress.md) verify-before-next). The
   agent's recollection of a run is not evidence
