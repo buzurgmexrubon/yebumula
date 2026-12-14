@@ -65,8 +65,12 @@ expected outcome, the constraints, and how the result will be accepted
   ([011](011-learning-from-failures.md)).
 - The agent asks one concrete question: "what should be different this time?"
   and records the answer.
-- A repeated command after a rejected recommendation is not retried as-is; the
-  layer changes ([001](001-evidence-and-stopping.md) §3).
+- A repeated command after a rejected recommendation is different from a failed
+  attempt: when the user explicitly overrides the agent's recommendation, the
+  override is recorded and executed (with one stated warning for irreversible
+  actions), not refused as a repeat. When the agent's own attempt failed, the
+  approach changes — a new solution, diagnosis, environment or order, the layer
+  of [001](001-evidence-and-stopping.md) §3.
 
 ### 4. The clarification is recorded
 

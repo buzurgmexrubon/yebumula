@@ -40,7 +40,10 @@ with a rollback.
   [021](021-slopsquatting.md)).
 - Every hit is classified by severity, reachability (is the vulnerable code path
   actually used) and exploitability. Reachability changes priority but never
-  makes a critical advisory ignorable.
+  makes a critical advisory ignorable. Automated reachability analysis is
+  scoped to ecosystems with deterministic tooling; elsewhere reachability
+  defaults to `unknown`/assumed reachable, with optional human triage
+  annotations — never an LLM guess (§8).
 - If the advisory feed is unavailable, the status is **unknown**, shown as such,
   and retried; the system never reports "clean" from a failed check.
 
@@ -51,6 +54,11 @@ with a rollback.
   matched, and it is visible in the weekly review.
 - A deliberate delay is a recorded risk acceptance with a reason, an owner and
   an expiry date — not a silent backlog.
+- **No-fix cases.** An advisory with no upstream fix yet, or whose fix requires
+  an incompatible major upgrade, does not breach the SLA as a failure: it
+  enters a tracked mitigation path — disable the feature, remove the dependency,
+  add a compensating control, or a mandatory recorded risk acceptance within
+  the SLA window — and is tracked until a fix ships.
 - End-of-life dates for the runtime, framework and OS are tracked; an upgrade
   plan exists before the EOL date, not after it.
 
@@ -71,8 +79,13 @@ with a rollback.
   test results). It may not push to a protected branch
   ([033](033-merge-gate.md)).
 - Automatic merge is allowed only for a security patch with green checks, an
-  allowed update class and an explicit configuration; major/breaking upgrades
-  always need a human decision.
+  allowed update class and an explicit configuration, and only after the new
+  version passes the [021](021-slopsquatting.md) install gate: a minimum
+  release age (cooldown), a provenance/signature check, and the version
+  explicitly named as the fix in the advisory. An update whose diff touches
+  install scripts or adds new transitive dependencies is rejected from
+  auto-merge and goes to a human. Major/breaking upgrades always need a human
+  decision.
 - The runtime, the agent itself and MCP servers are never silently
   auto-updated; a version change re-enters their approval
   ([018](018-implementation-language.md), [027](027-mcp-trust.md)). A new
@@ -103,8 +116,10 @@ with a rollback.
 
 v1: SBOM generation, scheduled advisory matching, severity SLA with recorded
 risk acceptances, EOL tracking, bot-proposed updates through the normal gate,
-and the weekly report. No fully automatic major upgrades and no third-party
-security-score product as the source of truth.
+and the weekly report. Automated reachability analysis only for ecosystems with
+deterministic tooling (else `unknown` + optional human triage). No fully
+automatic major upgrades and no third-party security-score product as the
+source of truth.
 
 ## Rationale
 

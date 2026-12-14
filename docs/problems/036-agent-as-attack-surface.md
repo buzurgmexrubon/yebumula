@@ -71,11 +71,16 @@ in what sandbox, and how such an invocation is detected.
 
 ### 4. Egress is not free
 
-- Network egress follows the allowlist; a call that combines secret-derived data
-  with egress is blocked at the kernel
-  ([013](013-permissions-and-approvals.md) §1).
+- Network egress follows the allowlist at the sandbox/proxy boundary
+  ([060](060-capability-envelope.md) §1, §4); the kernel does not do token-level
+  data-flow taint tracking — it cannot know what text a model transformed. What
+  it can enforce: secret files are not mounted into the task sandbox, managed
+  secrets never enter context and are injected only by the broker for their
+  bound hosts ([009](009-local-storage.md) §3), and an outbound payload to a
+  non-allowlisted host is refused by the proxy. Model-provider egress carries
+  the task's approved data class through the same broker.
 - Bulk reads of files matching secret patterns (`.env`, keys, credentials,
-  cloud config) trigger the same block and a security finding
+  cloud config) trigger a block and a security finding
   ([011](011-learning-from-failures.md)).
 - The agent cannot widen its own network scope; a new host is a plan-manifest
   item or a stop-and-ask.
@@ -106,9 +111,10 @@ in what sandbox, and how such an invocation is detected.
 
 v1: sandboxed agent with filesystem and network scope, brokered short-lived
 credentials, no CLI for untrusted child scripts, invocation audit with parent
-attribution, anomaly alerts and revocation. No kernel-level agent firewall
-outside the sandbox, no endpoint detection product, and no claim that a
-compromised host is safe.
+attribution, anomaly alerts and revocation. The egress control of §4 is the
+sandbox and its proxy, not a kernel-level agent firewall outside the sandbox —
+no token-level data-flow tracking is claimed, no endpoint detection product,
+and no claim that a compromised host is safe.
 
 ## Rationale
 

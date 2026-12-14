@@ -46,6 +46,11 @@ raise a level; it cannot lower one below the kernel minimum.
   terminals still get the meaning.
 - Danger is placed where it cannot be missed: the top of the output, a dedicated
   panel, or a modal in the desktop app — not inline after a wall of logs.
+- **Kernel facts and model prose are separated.** What will happen — action,
+  target, reversibility, cost, effect class — is rendered by the kernel from
+  the effect record, never from model text. Any model-supplied rationale,
+  alternative or recommendation is shown in a separate, visibly labelled
+  "model-supplied" block, never inside the trusted DANGER header.
 - The text answers, in plain language: what will happen, why, the risk, the
   alternatives, the recommendation and what happens on confirm
   ([010](010-recommendation-and-decision.md) §2).
@@ -62,9 +67,15 @@ raise a level; it cannot lower one below the kernel minimum.
   irreversible action, not to trap the user. A full input lock is not used: it
   does not force reading (the user can look away), it breaks automation and
   keyboard flows, and it habituates the user to waiting rather than reading.
-- **warning** needs one explicit acknowledgement (a key or click); it does not
-  block the session.
+- **warning** needs one explicit acknowledgement (a key or click). It pauses
+  the warned step — the risky operation does not run before the
+  acknowledgement — while unrelated safe work and the session continue; if the
+  task has no other step before the risky action, the task waits there.
 - **info** needs nothing.
+- **No buffered confirmation.** When the countdown expires, the terminal input
+  buffer is flushed before the confirmation is read, and a GUI confirm button
+  ignores queued key-repeat events, so keys typed during the countdown cannot
+  satisfy the gate.
 - The gate is text-based and works without a GUI; in a headless run the same
   confirmation is a typed code phrase, and a missing confirmation denies the
   action (fail closed).
@@ -84,8 +95,10 @@ raise a level; it cannot lower one below the kernel minimum.
   source is fixed (smaller scope, clearer plan) or the threshold is reviewed —
   never "show more warnings".
 - Repeated identical warnings are deduplicated and batched per task.
-- A warning that the user has already acknowledged for the same target in the
-  same task is not repeated; a changed target is a new warning.
+- A warning that the user has already acknowledged is not repeated only when
+  the deduplication key is identical: task, target, warning identity and the
+  material risk details. A change in any of them is a new warning, so the
+  same-target rule never suppresses a materially different risk.
 - Info messages are aggregated, not streamed one per line.
 
 ### 6. Failure behaviour

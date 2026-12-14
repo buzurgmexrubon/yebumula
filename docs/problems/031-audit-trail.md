@@ -75,12 +75,23 @@ an `outcome` record after it that references the intent's operation id; the
 order is what the hash chain proves ([075](075-tool-failures.md) §3).
 
 - Records are chained: `hash = H(previous_hash || canonical_record)`. A
-  periodic checkpoint stores the current head hash in a separate file (and may
-  be signed with a local key).
+  periodic checkpoint stores the current head hash, sequence number and hash in
+  a separate location, and the last head is compared on verify; deletion of the
+  tail after the last checkpoint is detected by the separately stored expected
+  head. The checkpoint interval is recorded, and the maximum undetectable
+  truncation window is one checkpoint interval — an export anchored outside
+  sheds even that window.
+- **Threat model, stated honestly.** Local hash chaining with a local key
+  detects accidental corruption and casual manual edits. It does not stop an
+  attacker running as the same OS user, who can rewrite the log, recompute the
+  chain and re-sign local checkpoints; real tamper evidence needs an external
+  anchor (a witness, remote append-only store or hardware key) which is out of
+  v1 scope. The export and checkpoint let an outside reviewer verify against an
+  anchor they hold, not against the machine alone.
 - `yebumula audit verify` recomputes the chain and the checkpoints. A broken
-  link, a missing sequence number or a checkpoint mismatch is reported as
-  tampering or corruption — never repaired silently, because repair would erase
-  evidence.
+  link, a missing sequence number, a truncated tail or a checkpoint mismatch is
+  reported as tampering or corruption — never repaired silently, because repair
+  would erase evidence.
 - Clock handling: UTC from the system clock, monotonic sequence for ordering,
   skew and clock changes recorded as their own events.
 - The log stays append-only: a correction is a new record referencing the old
@@ -90,8 +101,13 @@ order is what the hash chain proves ([075](075-tool-failures.md) §3).
 ### 4. Access, privacy and retention
 
 - Log files are owner-only (0600) inside a 0700 directory; the audit module is
-  the only writer. A reader needs an explicit permission, and every read,
-  query or export is itself logged with actor, time range, filter and purpose.
+  the only writer. **Agent tools are denied access to the audit directory** at
+  the permission and sandbox boundary ([013](013-permissions-and-approvals.md),
+  [060](060-capability-envelope.md) §1), so a shell or file tool cannot read or
+  rewrite the log directly. A reader needs an explicit permission, and every
+  read, query or export **through the audit API** is itself logged with actor,
+  time range, filter and purpose; direct filesystem access by a same-user
+  process is outside this control and is stated as such in the threat model (§3).
 - Secrets and PII are redacted at write time; file contents are not stored, only
   hashes and artifact references ([009](009-local-storage.md) §3,
   [014](014-logging-and-weekly-review.md) §2). A secret found in an
@@ -117,8 +133,12 @@ order is what the hash chain proves ([075](075-tool-failures.md) §3).
 
 ### 6. Failure behaviour
 
-- If an audit record cannot be written, the effect is denied — the audit trail
-  is part of the grant ([014](014-logging-and-weekly-review.md) §6).
+- If the intent record of an effectful action cannot be written, the effect is
+  denied — the audit trail is part of the grant
+  ([014](014-logging-and-weekly-review.md) §6). If the outcome record cannot be
+  written after the effect ran, the task stops before the next effect and the
+  unmatched intent is reconciled on resume; no blind retry
+  ([075](075-tool-failures.md) §3).
 - If chain verification fails at startup, effectful work stops and the user is
   told which range is affected; read-only inspection and export remain
   available so evidence can be preserved.
@@ -141,6 +161,8 @@ does not by itself make a user compliant with a specific regulation.
   checkpoints turns corruption or editing into a detectable event.
 - Auditing access to the audit log closes the obvious gap: the person who can
   read everything without a trace is the one who can leak it.
-- Export with proof is what lets an outside reviewer trust the record without
-  trusting the machine that produced it.
+- Export with proof lets an outside reviewer verify the record against a
+  checkpoint or anchor they hold; trusting the machine alone is not claimed —
+  a same-user attacker defeats local hashing, which the threat model says
+  plainly.
 - Fail-closed on write and no silent repair keep the guarantee meaningful.

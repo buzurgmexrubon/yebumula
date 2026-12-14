@@ -46,6 +46,11 @@ nothing stops a new task from starting on top of an unverified one.
 - The kernel refuses to start a new active task while the previous one is
   `active` or `verifying` without one of these decisions. This is the agent-side
   fix: "almost done" can no longer silently become "next".
+- **`blocked` releases the active slot** (WIP applies to `active` and
+  `verifying`, not to a task waiting on an external condition); the blocked
+  task is listed on the board and keeps its position. Resuming it reacquires
+  the slot and passes the entry gates of [072](072-task-lifecycle.md) §3; the
+  user may park or abandon a blocked task at any time.
 
 ### 3. The user may switch; the switch is recorded
 
@@ -83,9 +88,11 @@ nothing stops a new task from starting on top of an unverified one.
 - The board shows `active`, `verifying`, `blocked` and `parked` tasks with their
   age; parked tasks are not hidden
   ([002](002-proof-of-work.md), [014](014-logging-and-weekly-review.md)).
-- A configurable parked limit (default three) forces the oldest parked task to be
-  reviewed or abandoned before another is added; the limit is a prompt to decide,
-  not a hard wall.
+- A configurable parked limit (default three) is a prompt to decide, not a hard
+  wall: when `parked == limit` and another task is parked, the user is prompted
+  to either abandon an existing parked task or explicitly confirm keeping it
+  (re-affirming its review/age), and the choice is recorded; a fourth parked
+  task is allowed only after that answer.
 - The weekly review reports: tasks started before the previous was verified,
   parked age, verification latency, and abandoned work
   ([022](022-measuring-real-benefit.md) §4).

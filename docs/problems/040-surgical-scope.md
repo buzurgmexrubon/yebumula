@@ -42,10 +42,17 @@ knowledge does not grow with the code, and the project becomes harder to own.
 - Tests covering behaviour that the task did not intend to change must stay
   green. A behaviour change outside the contract is a **finding**, not a bonus
   improvement.
-- Mechanical changes — rename, format, generated code — are allowed only with
-  automated proof that behaviour is identical (test suite plus an AST/API diff
-  where available), and they are labelled as mechanical in the evidence packet
-  ([025](025-review-burden.md) §2).
+- Mechanical changes — rename, format, generated code — are allowed only when
+  they are inside the contract (requested, or required by an in-scope change)
+  **and** proven behaviour-identical by automated proof (test suite plus an
+  AST/API diff where available); they are labelled as mechanical in the
+  evidence packet ([025](025-review-burden.md) §2). Unrequested mechanical
+  changes go to the found-issue queue like any other drive-by.
+- **Test changes are flagged, not assumed.** Modifying or deleting an existing
+  test is an in-scope change needing justification and the `test-changed` flag
+  ([030](030-test-gaming.md) §1); coverage of the changed hunks is reported with
+  the diff, and changed code with no covering test is flagged for explicit
+  reviewer attention — the guard cannot rely on tests it does not have.
 - Public API, signature, config and schema changes are high-risk: they require
   explicit approval and a migration/rollback plan
   ([013](013-permissions-and-approvals.md)).
@@ -94,8 +101,12 @@ process, not a scoreboard for people.
   contract and approval.
 - No owner able to explain a high-risk change: no merge
   ([033](033-merge-gate.md) §8).
-- The diff classifier is unavailable: the reviewer checks manually; the gate
-  fails closed for high-risk changes.
+- The diff classifier is unavailable: the reviewer checks manually and records
+  a manual risk classification using the same high-risk criteria before any
+  outage bypass is permitted; unclassified changes are blocked, and a
+  manually-confirmed high-risk change still needs the human expert approval of
+  [013](013-permissions-and-approvals.md) / [033](033-merge-gate.md) §4 rather
+  than waiting for the classifier to recover.
 
 ### 7. Boundary
 

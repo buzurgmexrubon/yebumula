@@ -80,8 +80,13 @@ justified at all, an explicit **arbitration** path for conflicting agents, a
 - Agreement is not evidence: repeated identical outputs are one claim with
   several authors ([024](024-epistemic-status.md) §2).
 - A verifier is independent in context and cannot be the worker
-  ([023](023-error-compounding.md) §5). A pair of agents that consistently
-  approve each other's work without evidence is a collusion signal.
+  ([023](023-error-compounding.md) §5). Its approval rests on external,
+  executable evidence — the approved checks and criterion-to-evidence mapping of
+  [028](028-acceptance-criteria.md), not on its own judgment alone. A
+  same-model verifier is a weaker check ([044](044-provider-diversity.md) §3)
+  and is not sufficient for high-risk work, where a different model or prompt
+  family is required. A pair of agents that consistently approve each other's
+  work without evidence is a collusion signal.
 - Collusion and approval anomalies are logged and reviewed from the audit trail
   ([031](031-audit-trail.md)): cyclic approvals, verifier bypass, coordinated
   scope changes, or a sudden drop in independent checks.

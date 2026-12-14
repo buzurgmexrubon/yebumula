@@ -78,7 +78,11 @@ branch without an independent approval, an owner and recorded evidence.
   plan/approval id, the exact diff hash, the evidence packet
   ([025](025-review-burden.md) §1), and the checks that ran.
 - The approval records the reviewer, the time and the diff hash it approved.
-  Any new commit after approval invalidates it: the reviewer re-approves the new
+  Any new commit after approval invalidates it, except a **patch-equivalent
+  rebase** onto an advanced base: the tree/diff hash is identical, so the
+  approval survives and CI reruns on the new commit SHA. A merge queue tests
+  the combined result (base HEAD + candidate) against that diff; a non-patch-
+  equivalent change re-opens the approval. The reviewer re-approves the new
   hash, not the memory of the old one.
 - The whole record goes to the audit log ([031](031-audit-trail.md)): who
   authored, who approved, when, and under which grant.
@@ -97,8 +101,12 @@ branch without an independent approval, an owner and recorded evidence.
 ### 4. Risk-based review depth
 
 - **Low-risk, mechanical** changes (formatting, generated code, a dependency
-  bump with green checks) may use automated checks plus sampled human review,
-  with the sampling rule declared in advance
+  bump with green checks) still need a per-change independent approval — the
+  verifier from §1. Sampling selects only which of them also get human review;
+  unsampled changes are approved by the verifier and recorded as
+  `sampled-verifier-only`, not as unreviewed; sampled human review runs after
+  merge within the declared window and its result is counted separately.
+  The sampling rule and rate are declared in advance
   ([025](025-review-burden.md) §2).
 - **High-risk** changes — auth, payments, data/migrations, infrastructure,
   security, secrets, public API — require a human expert approval. No agent-only
@@ -110,7 +118,11 @@ branch without an independent approval, an owner and recorded evidence.
 
 - An emergency bypass needs an explicit user approval, a stated reason and an
   audit record; a re-review happens within a fixed window (default 24 hours)
-  and the bypass is visible in the report.
+  and the bypass is visible in the report. The author cannot approve their own
+  bypass. A missed re-review escalates and opens a tracked defect; a rejected
+  re-review triggers a revert.
+- A bypass is not available when the gate or its evidence store is unavailable:
+  that case is fail closed (§8), not a bypass.
 - A branch-protection or CI-config change is itself a high-risk change and is
   audited.
 - Repeated bypass usage is a policy defect, reviewed like any other process
