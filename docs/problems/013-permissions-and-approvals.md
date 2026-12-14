@@ -34,6 +34,10 @@ meaningful.
   matter what the model says (D10; [009](009-local-storage.md)).
 - Effect metadata is trusted only for built-in tools; a third-party tool's
   declarations require review before they are honored.
+- A shell command, script, build or test runner is classified as arbitrary code
+  execution under the task grant; paths, hosts and branches inferred from its
+  text are advisory. The binding boundary is the OS sandbox
+  ([060](060-capability-envelope.md) §1).
 
 ### 2. Free scope: reversible work needs no prompt
 

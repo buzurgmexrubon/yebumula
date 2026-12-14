@@ -118,6 +118,9 @@ commit gate's blocking checks stay the secret scan of
   language/runtime upgrade, in CI, and is itself versioned and shipped. A user
   can run it against their own configuration and see which rules are active and
   how they decide.
+- The bypass classes include commands executed indirectly — a build script, a
+  test runner, a make target or an interpreter spawning a child process — so a
+  rule is never proven only against commands typed directly.
 - A new bypass becomes a case **before** the fix: reported, reproduced red,
   fixed, green ([030](030-test-gaming.md) §2, [011](011-learning-from-failures.md)).
   Deleting or weakening a case is a test-gaming failure and is itself blocked
@@ -167,8 +170,12 @@ degradation is reported, not hidden.
 ### 6. Known limits, stated as limits
 
 - A file reached through an interpreter with a runtime-computed path: the
-  parser sees the interpreter, not the file it opens. Unknown → deny when the
-  computation is visible; a limit when it is not.
+  parser sees the interpreter, not the file it opens. A runtime-computed path
+  is unknown and denied (consistent with §2 and §4); the OS sandbox of
+  [060](060-capability-envelope.md) is the containment when the computation is
+  not visible.
+- A test runner or build script is arbitrary code execution; it is bounded by
+  the [060](060-capability-envelope.md) sandbox, not by its command name.
 - Code fetched and executed at runtime, and a hook disabled for one command by
   an environment or VCS override (`HUSKY=0`, `rebase --exec`): local hook
   disabling is a real bypass of the local check. The merge gate

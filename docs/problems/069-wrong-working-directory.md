@@ -34,6 +34,10 @@ is actually in.
   cwd and the target paths and checks they lie inside the identified root, and
   re-checks the root's identity (git directory, remote) rather than trusting the
   path string.
+- Target-path extraction from a command string is advisory; the binding control
+  is the sandbox: it mounts only the verified root
+  ([060](060-capability-envelope.md) §1), so a child process writing outside it
+  gets `EPERM`.
 - A verification from earlier proves nothing after the working tree or directory
   changed ([067](067-stale-context.md)).
 

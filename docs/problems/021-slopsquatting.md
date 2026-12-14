@@ -31,7 +31,9 @@ manifest item is only a string. Three holes remain:
 - Installing a package is `network + write + execute untrusted code`. It goes
   through one kernel install gate — the single source of truth — with a
   package-manager adapter, never through a raw shell call the policy does not
-  see.
+  see. The boundary is the sandbox: the task sandbox has no package-registry
+  egress; registry access exists only in the install-gate sandbox/proxy with
+  the approved package set ([060](060-capability-envelope.md) §1, §4).
 - The registry allowlist of [013](013-permissions-and-approvals.md) §2 is
   necessary but not sufficient: it decides *where* a package may come from, this
   policy decides *which* package, version and artifact.
@@ -83,10 +85,10 @@ reintroduce approval fatigue.
 
 ### 4. Executing the install safely
 
-- The install runs inside the task sandbox or worktree
-  ([008](008-isolation-supervision.md)), with network egress limited to the
-  registry hosts already in the project policy. No other host is reachable during
-  install.
+- The install runs inside the install gate's own sandbox, separate from the
+  task sandbox (which has no registry egress), with network egress limited to
+  the registry hosts already in the project policy. No other host is reachable
+  during install.
 - Lifecycle and install scripts are disabled by default (`--ignore-scripts` or
   the ecosystem equivalent). If a package cannot work without them, the script
   body is shown and approved separately, then run in the sandbox with no

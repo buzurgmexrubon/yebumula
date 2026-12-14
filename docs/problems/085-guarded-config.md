@@ -91,8 +91,15 @@ file, a protected change (§3 below).
   here-string, wrapper nesting too deep, a glob in a directory component — is
   treated as a possible protected write and asks. Unknown is not allowed
   ([013](013-permissions-and-approvals.md) §8).
-- Read-only use stays free: `cat`, `grep`, `jq .`, `shellcheck`, `git diff`,
-  `git add` and the test runner read the files, they do not control them.
+- Read-only use stays free only for commands that cannot execute project code:
+  `cat`, `grep`, `jq .`, `shellcheck`, `git diff`, `git add`. A test runner,
+  build script or interpreter is arbitrary code execution, not a read-only
+  command: it is bounded by the [060](060-capability-envelope.md) sandbox and
+  the read-only mount of the guard paths, not by its name.
+- The shell detection below is advisory, not the boundary: the binding control
+  is the OS sandbox with guard paths mounted read-only for the whole process
+  tree ([060](060-capability-envelope.md) §1). An in-grant shell command that
+  writes a guard path fails at the OS level even when the parse misses it.
 
 ### 3. Response: ask with the exact change, block the disarming
 
@@ -176,7 +183,9 @@ the path level:
 
 v1: the protected-file list, the write surfaces above, the ask/block split,
 before/after hash and approval audit, the post-change and session-start
-integrity check, and fail-closed behaviour. No kernel-level file integrity
+integrity check, and fail-closed behaviour. The guard paths are read-only
+mounts in the [060](060-capability-envelope.md) sandbox (§1); the parser here is
+the readable-error path, not the boundary. No kernel-level file integrity
 against a compromised host (that is [060](060-capability-envelope.md)'s
 sandbox, not this rule), no learned classifier of "weakening" — the test is
 structural: does the file control a gate, and does the change remove or weaken

@@ -40,6 +40,10 @@ edit, not from the first push.
   working.
 - The check runs before the first write, not at commit or push time; a write
   that would land on the default branch fails closed.
+- The control is a read-only mount of the repository working tree (except
+  `.yebumula/`) for the whole process tree while `HEAD` is the default branch
+  ([060](060-capability-envelope.md) §1); a shell, build script or test runner
+  is blocked at the OS level, not by a command-string check.
 - The refusal names the branch and the one action that resolves it: create a
   task branch (§2). It is not a dead end.
 - A configured repository, including a docs repository, has no per-task or

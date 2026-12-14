@@ -71,7 +71,11 @@ may honestly promise.
   text and any message file passed with `-F`/`--file` (or `--body-file` for a
   PR), resolves `git -C <dir>` and `cd <dir> && git ...` operands to the
   repository actually written, and blocks with the named reason "attribution
-  text in commit or PR text".
+  text in commit or PR text". The command-text scan is advisory; the binding
+  check reads the created artifact: the commit object's message in the kernel
+  git service before the object exists, and the PR body through the API before
+  submission ([060](060-capability-envelope.md) §1). A commit created by a child
+  process is still gated because git history operations are kernel-mediated.
 - **The match is line-anchored and measured.** The rule matches an actual
   trailer or footer line — `Co-Authored-By:` with a known agent identity, the
   generation footer, a session link — not any occurrence of the words: a commit

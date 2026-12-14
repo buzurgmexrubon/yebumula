@@ -75,8 +75,10 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 - Output is captured and attached to the task so a command and its result are
   evidence ([031](031-audit-trail.md)), not scrollback the user must copy.
 - Destructive commands pass the destructive gate
-  ([058](058-destructive-shortcuts.md) §1); the pane cannot be used to bypass
-  an approval.
+  ([058](058-destructive-shortcuts.md) §1); the command check is advisory and
+  the pane runs in the task sandbox, which binds
+  ([060](060-capability-envelope.md) §1, [087](087-enforcement-accuracy.md) §8);
+  the pane cannot be used to bypass an approval.
 - The user can take over the pane, but handover and return are explicit and
   recorded; the agent does not type into a shell the user is using.
 

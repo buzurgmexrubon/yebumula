@@ -33,6 +33,14 @@ or on a hook the project may not have installed?
   through the shell tool, so the permission layer routes it through the same
   shared check in every project. A repository hook is a convenience for humans,
   never the control the agent relies on.
+- The shell-tool route is a convenience path, not the control: a build script,
+  test runner or interpreter can create a commit object without being parsed.
+  Binding controls: `.git` is read-only to agent processes and history-changing
+  git operations go through the kernel git service
+  ([060](060-capability-envelope.md) §1), which runs this scan before the
+  commit object exists. Every push the agent performs passes the same scan
+  over the exact objects being pushed; no environment override or hook setting
+  can disable it, and an unverified commit object is refused before push.
 
 ### 2. What is inspected
 

@@ -53,6 +53,36 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
   package scripts, skills and subagents.
 - Default deny. A capability not in the grant does not exist for the process,
   whatever the model or a tool declares.
+- **The OS boundary is the only security control; command inspection is
+  advisory.** No command-string parser, path guess or launch-time check is a
+  security control. Gates that read command text or editor targets
+  ([013](013-permissions-and-approvals.md), [016](016-secret-safe-commits.md),
+  [021](021-slopsquatting.md), [047](047-planning-gate.md),
+  [058](058-destructive-shortcuts.md), [063](063-git-and-log.md),
+  [067](067-stale-context.md), [069](069-wrong-working-directory.md),
+  [084](084-branch-first.md), [085](085-guarded-config.md),
+  [087](087-enforcement-accuracy.md)) are advisory and name this boundary as
+  the binding control.
+- **Protected paths, guard files and `.git` are never writable targets.** The
+  Protected Path layer ([013](013-permissions-and-approvals.md) §1), the guard
+  files ([085](085-guarded-config.md) §1) and `.git` are excluded from every
+  writable grant and mounted read-only (or not mounted) for the whole process
+  tree, so a shell, build script, test runner or interpreter cannot modify
+  them.
+- **Git history changes go through the kernel git service.** Commit, push,
+  branch delete and merge are kernel-mediated: the service applies the secret
+  scan of [016](016-secret-safe-commits.md) §1, the attribution gate of
+  [063](063-git-and-log.md) §2 and the branch rules of
+  [084](084-branch-first.md) §1 before a commit object exists or objects are
+  pushed. Without the service the same holds by making `.git` read-only to
+  agent processes and verifying every new commit object before push.
+- **The sandbox follows task state.** Until the plan is approved
+  ([047](047-planning-gate.md) §2) and while `HEAD` is the default branch
+  ([084](084-branch-first.md) §1), the workspace is read-only (`.yebumula/`
+  excepted) for the whole process tree.
+- **Test runners and interpreters are arbitrary code execution.** They are
+  bounded by the sandbox grant, never by a command-name allowlist; there is no
+  "read-only test runner".
 
 ### 2. Filesystem: paths, not "the workspace"
 
@@ -83,7 +113,9 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
 
 - The network is default-deny; a per-task host allowlist is enforced by the
   sandbox. No raw sockets or tunnels; DNS and proxy go through the controlled
-  path.
+  path. Package-registry egress exists only in the install-gate sandbox/proxy
+  with the approved package set ([021](021-slopsquatting.md) §4); the task
+  sandbox has none.
 - CPU, GPU, memory and wall-clock are quota-limited per task and lane; mining
   or GPU theft degrades or stops.
 - Anomalies — mass file reads, a reverse-tunnel attempt, sustained GPU use
@@ -194,6 +226,12 @@ v1: an OS sandbox for the agent and its children, path grants, role grants with
 runner allowlists, skill manifests and allowlist, default-deny egress, resource
 quotas and a kill switch. No malware detector and no learned intent classifier;
 the control is capability, not prediction.
+
+- **Per-platform capability matrix.** The distribution states, per platform
+  (macOS seatbelt, Linux landlock/namespaces, Windows container or its
+  equivalent), which controls exist for subprocesses, PTYs, filesystem
+  mediation, inherited authority and egress. An operation the platform cannot
+  confine is denied; the design never claims mediation it does not have.
 
 ## Rationale
 

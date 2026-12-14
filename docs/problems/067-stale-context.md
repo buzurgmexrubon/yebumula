@@ -39,6 +39,11 @@ boundary, and invalidated when it changed.
   a hash match ten steps ago proves nothing now.
 - A mismatch invalidates the affected context before the effect, not after the
   damage.
+- For an opaque shell or runner effect the target is not statically known: the
+  kernel pre-checks the plan's declared dependencies and tool-mediated write
+  targets, records before/after workspace hashes around the effect, and reports
+  any overwritten stale read as a conflict (§5). The OS sandbox bounds which
+  paths the effect can reach ([060](060-capability-envelope.md) §1).
 
 ### 3. Invalidate, re-read, then decide
 

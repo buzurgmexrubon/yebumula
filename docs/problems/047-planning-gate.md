@@ -57,9 +57,12 @@ override.
   questions with recommendations ([039](039-clarification-protocol.md)).
 - Until the plan is approved, write tools are disabled and only read-only tools
   are available. The user sees exploration, not a half-finished edit.
-- This is enforced by the tool boundary (hook/permission), so it works whether
-  or not a UI "plan mode" exists and whether or not the model would have chosen
-  it.
+- The binding control is the sandbox, not the tool list: until the plan is
+  approved, the workspace is mounted read-only (`.yebumula/` excepted) for the
+  whole process tree, so a shell or build tool cannot write either
+  ([060](060-capability-envelope.md) §1). The tool boundary (hook/permission)
+  gives the readable error; it works whether or not a UI "plan mode" exists and
+  whether or not the model would have chosen it.
 - The approval binds to the plan version/hash; a change to the plan after
   approval re-opens the gate ([033](033-merge-gate.md) §2).
 
