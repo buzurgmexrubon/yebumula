@@ -40,7 +40,7 @@ same apology, again.
 - **Repeated-failure detector**: the same normalized signature appearing again
   ([020](020-cost-control.md) §4) is a process failure, recorded and escalated.
 - Every record carries the fields of [011](011-learning-from-failures.md) plus
-  task class, module and environment scope.
+  task class ([070](070-tool-selection.md) §2), module and environment scope.
 
 ### 2. Recall is enforced before the task
 

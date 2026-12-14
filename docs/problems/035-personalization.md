@@ -44,7 +44,9 @@ The job looks for measurable signals, for example:
 - recommendations rejected repeatedly in one domain (risk appetite or
   preference);
 - review/fix time growing with report verbosity (a format cost);
-- cost or quota patterns by task class ([022](022-measuring-real-benefit.md)).
+- cost or quota patterns by task class
+  ([022](022-measuring-real-benefit.md); task class:
+  [070](070-tool-selection.md) §2).
 
 Every pattern carries `N` events, the date range, a confidence statement and
 redacted examples. Below a configured minimum N, the result is "insufficient

@@ -28,7 +28,8 @@ unverified, not accepted.
 
 ### 1. Performance is part of the task contract on critical paths
 
-- For task classes that touch a performance-critical path — request handling,
+- For task classes ([070](070-tool-selection.md) §2) that touch a
+  performance-critical path — request handling,
   data processing, startup, queries, UI interaction — the contract names the
   metric (latency p50/p95, memory, throughput, resource cost), the threshold, the
   measurement method (benchmark command, dataset, environment) and the load

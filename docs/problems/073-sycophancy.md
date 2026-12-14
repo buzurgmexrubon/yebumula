@@ -108,7 +108,8 @@ is, when an answer may change, and how the bending is measured.
   of an unchallenged wrong answer
   ([053](053-misalignment-taxonomy.md) §2,
   [022](022-measuring-real-benefit.md)).
-- Reported weekly by task class and decision risk
+- Reported weekly by task class ([070](070-tool-selection.md) §2) and decision
+  risk
   ([014](014-logging-and-weekly-review.md) §4); no composite score.
 
 ### 7. Failure behaviour

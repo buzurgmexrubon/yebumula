@@ -59,7 +59,8 @@ what hardware it needs, and what happens when it is not good enough.
 
 ### 3. Routing only after eval
 
-- A local model serves a task class only after passing that class's eval set
+- A local model serves a task class ([070](070-tool-selection.md) §2) only
+  after passing that class's eval set
   ([076](076-model-upgrades.md) §2). The eval covers acceptance rate,
   correction rate, tool-call validity and structured-output validity, not a
   generic benchmark.

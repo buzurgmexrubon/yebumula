@@ -41,8 +41,8 @@ to collaboration, and what the user is told before work starts.
   whose success check already exists; the kernel still owns "done"
   ([023](023-error-compounding.md) §6).
 
-The level is chosen from the task class, risk and verification feasibility, not
-from the model's confidence. The user can lower a level; raising it above the
+The level is chosen from the task class ([070](070-tool-selection.md) §2), risk
+and verification feasibility, not from the model's confidence. The user can lower a level; raising it above the
 policy maximum requires an explicit decision
 ([010](010-recommendation-and-decision.md) §1).
 

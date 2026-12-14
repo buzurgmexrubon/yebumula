@@ -34,7 +34,8 @@ left routing out of scope. This document is that missing routing policy.
 - Routine, reversible execution runs on one provider; a second provider there
   adds cost and variance without an independence benefit.
 - Diversity is measured, not assumed: compare outcomes per task class against a
-  single-provider baseline ([022](022-measuring-real-benefit.md) §4). If the
+  single-provider baseline ([022](022-measuring-real-benefit.md) §4; task
+  class: [070](070-tool-selection.md) §2). If the
   second provider shows no quality gain for a class, it is not used there.
 - The default is a small number of families, not one provider per role.
 

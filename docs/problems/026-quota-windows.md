@@ -40,7 +40,8 @@ and exhaustion is treated as an error rather than a scheduled event.
 ### 2. Feasibility before start
 
 - Before a task starts, the planner estimates usage from comparable history
-  ([022](022-measuring-real-benefit.md) §4) and compares it with the remaining
+  ([022](022-measuring-real-benefit.md) §4; task class:
+  [070](070-tool-selection.md) §2) and compares it with the remaining
   quota and the time until reset.
 - If the task fits, it proceeds.
 - If it does not fit, there are three honest options: split into slices that fit,

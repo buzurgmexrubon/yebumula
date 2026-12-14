@@ -45,8 +45,9 @@ The default is the user. "The plan did not mention it" means user, not agent.
 
 ### 2. Autonomy is a grant, not a mode
 
-- Autonomy belongs to a task class, is granted explicitly, binds to the plan
-  version and budget, and expires when the plan does.
+- Autonomy belongs to a task class ([070](070-tool-selection.md) §2), is
+  granted explicitly, binds to the plan version and budget, and expires when
+  the plan does.
 - There is no global "full auto" switch: a session-level switch cannot express
   which decisions are delegated.
 - Raising autonomy above the project policy maximum requires an explicit logged

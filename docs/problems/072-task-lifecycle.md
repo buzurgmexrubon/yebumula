@@ -177,7 +177,8 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
 
 v1: one state machine, the transition table, risk-scaled gate sets, checkpoints
 on non-done exits and transition records. No workflow engine or daemon, no
-automatic prioritisation, no separate state machine per task class beyond the
+automatic prioritisation, no separate state machine per task class
+([070](070-tool-selection.md) §2) beyond the
 gate set. The lifecycle is data the kernel enforces, not a scheduler.
 
 ## Rationale

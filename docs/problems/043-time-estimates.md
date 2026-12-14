@@ -42,7 +42,8 @@ A tier 0-1 task gets a one-line estimate or none; the ceremony is proportional
 ### 2. The basis is history, not intuition
 
 - Estimates are derived from actual durations of comparable tasks in the
-  ledger, grouped by task class ([022](022-measuring-real-benefit.md) §4).
+  ledger, grouped by task class ([022](022-measuring-real-benefit.md) §4;
+  taxonomy and assignment: [070](070-tool-selection.md) §2).
 - Complexity factors adjust the base: files touched, risk class, unfamiliar
   code, number of dependencies, verification depth
   ([025](025-review-burden.md)).

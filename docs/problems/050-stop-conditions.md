@@ -33,7 +33,8 @@ early, and how an agent that is already done is stopped.
 
 ### 1. Done is a kernel predicate over the acceptance check list
 
-- The task contract lists the required checks per task class — build, typecheck,
+- The task contract lists the required checks per task class
+  ([070](070-tool-selection.md) §2) — build, typecheck,
   unit tests, functional/e2e tests, a manual step, a migration dry-run, docs —
   each with the command and the expected result
   ([028](028-acceptance-criteria.md)).

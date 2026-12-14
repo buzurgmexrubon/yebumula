@@ -141,7 +141,8 @@ driven.
   or deleting a test to get green is a test-gaming defect, not a fix.
 - The verifier runs the checks itself from a clean checkout
   ([030](030-test-gaming.md) §2, [050](050-stop-conditions.md) §2); done needs
-  every required check of the task class green at the current code state, or a
+  every required check of the task class ([070](070-tool-selection.md) §2)
+  green at the current code state, or a
   live waiver ([050](050-stop-conditions.md) §1).
 - A defect with no deterministic trigger is accepted statistically: the baseline
   rate p is measured over N₀ runs, then the fix runs N₁ = ceil(ln 0.05 / ln(1 −

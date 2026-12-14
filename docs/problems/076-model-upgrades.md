@@ -30,7 +30,8 @@ adoption decision.
 
 ### 1. A model version is a pinned dependency per task class
 
-- Routing configuration names the model and version for each task class, not a
+- Routing configuration names the model and version for each task class
+  ([070](070-tool-selection.md) §2), not a
   global "latest" ([034](034-update-policy.md), [010](010-recommendation-and-decision.md)
   §4 — routing is configuration).
 - Every event already carries the model id and version

@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — task tiers 0–3 fix the process floor and the routing (§2, §8)
+Amended: 2026-12-14 — task class taxonomy and kernel assignment rule (§2)
 
 ## Problem
 
@@ -78,6 +79,45 @@ the task, and how a heavier choice is justified.
   misclassification as a correction ([011](011-learning-from-failures.md),
   [053](053-misalignment-taxonomy.md)); repeated misclassification in the same
   task class is a lesson ([065](065-feedback-learning.md)).
+- **Task class is the shared workload key.** This document is the source of
+  truth for the task class taxonomy and its assignment rule. A task class is a
+  kernel-computed key used to join baselines, estimates, routing pins, eval
+  sets, autonomy levels, budgets and metrics across the corpus — see, for
+  example, [022](022-measuring-real-benefit.md) §4,
+  [026](026-quota-windows.md), [037](037-multi-agent-coordination.md),
+  [043](043-time-estimates.md), [044](044-provider-diversity.md),
+  [046](046-agent-limits.md), [051](051-coordination-overhead.md),
+  [054](054-outcome-metrics.md), [055](055-delegation-cost.md),
+  [057](057-decision-authority.md), [059](059-cost-runaway.md),
+  [076](076-model-upgrades.md), [082](082-local-models.md). It is not a
+  free-form label.
+- **The taxonomy is closed and versioned.** A class is a composite of fixed
+  dimensions — size, area and risk class ([022](022-measuring-real-benefit.md)
+  §4) — whose value sets are closed and defined in config under a taxonomy
+  version. Changing a value set is a new taxonomy version in config, not an
+  in-place edit.
+- **The kernel assigns the class before work starts.** It assigns the class at
+  task creation from observable signals — the same signals as the tier: the
+  declared scope, files and paths, the Protected Path, the effect class
+  ([013](013-permissions-and-approvals.md) §3), and dependency or schema
+  changes. A planner or model may propose declared inputs; it cannot assign or
+  lower a class, and there is no learned classifier
+  ([047](047-planning-gate.md) §1).
+- **Unknown is explicit.** When a dimension's signal is missing or signals
+  disagree, the class carries the explicit `unknown` value for that dimension;
+  it is never silently the smallest class. The higher plausible tier still
+  applies.
+- **Recorded, re-evaluated, never rewritten.** The class and the taxonomy
+  version are stored in the task record. A scope change at plan approval or in
+  the diff produces an append-only reclassification event
+  ([014](014-logging-and-weekly-review.md), [031](031-audit-trail.md)); earlier
+  records keep the class they were written with. The final class is confirmed
+  against the diff at acceptance.
+- **Task class is one axis, not four.** It is distinct from the risk tier
+  above, the tool effect class
+  ([013](013-permissions-and-approvals.md) §1) and the data class
+  ([082](082-local-models.md)); the risk class is one input to the task class,
+  and each axis has its own governing document.
 
 ### 3. Capability match is checked, not assumed
 
@@ -125,7 +165,8 @@ the task, and how a heavier choice is justified.
 
 ### 8. Boundary
 
-v1: the selection policy, task tiers, capability matching, justified
+v1: the selection policy, task tiers, the task-class taxonomy, capability
+matching, justified
 escalation, post-hoc detection and metrics. No learned router and no
 benchmark-based auto-routing — the tiers are deterministic rules in config,
 visible before the work starts, and the catalog is already bounded by

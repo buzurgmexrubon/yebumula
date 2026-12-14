@@ -75,7 +75,9 @@ user's work.
 
 ### 4. Baseline within the user's own work
 
-- Tasks are grouped into classes by size, area and risk. The baseline is the
+- Tasks are grouped into classes by size, area and risk; the taxonomy and the
+  kernel assignment rule are defined in
+  [070](070-tool-selection.md) §2. The baseline is the
   historical median and spread of comparable tasks from the same ledger.
 - A comparison is reported only with a sample size and spread; below a configured
   minimum N the answer is "insufficient evidence", not an estimate

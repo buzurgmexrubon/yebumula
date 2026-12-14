@@ -44,7 +44,8 @@ limited by design instead of observed after the fact.
 - The WIP limit ([038](038-work-in-progress.md)) and a fan-out cap bound
   concurrency: default at most 3-5 concurrent agents, depth at most 2 levels.
 - Raising the cap is a measured decision for a named task class
-  ([022](022-measuring-real-benefit.md)), not a default; when the evidence is
+  ([022](022-measuring-real-benefit.md); [070](070-tool-selection.md) §2), not
+  a default; when the evidence is
   absent, serial execution is the answer ([005](005-parallel-correctness.md)).
 
 ### 3. One integration point, verification once

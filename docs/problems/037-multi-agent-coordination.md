@@ -94,7 +94,8 @@ justified at all, an explicit **arbitration** path for conflicting agents, a
   ([022](022-measuring-real-benefit.md) §4, [014](014-logging-and-weekly-review.md)
   §4).
 - If multi-agent shows no measured benefit over the single-agent baseline for a
-  task class, that class runs with one agent. The comparison is the reason the
+  task class ([070](070-tool-selection.md) §2), that class runs with one
+  agent. The comparison is the reason the
   rule in §1 exists.
 
 ### 6. Failure taxonomy mapped to mechanisms

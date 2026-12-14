@@ -50,7 +50,8 @@ sunk-cost rule, and attribution of avoidable spend.
   each level has a hard cap in config. A task contract may lower a cap, never
   raise the one above it ([020](020-cost-control.md) §2).
 - **Burn rate** — spend per hour or day — is compared with the baseline for the
-  task class. A configured multiple (default: a sustained 2× baseline) pauses the
+  task class ([070](070-tool-selection.md) §2). A configured multiple (default:
+  a sustained 2× baseline) pauses the
   task and raises one alert; it does not wait for the hard cap.
 - Unattended runs default to stricter caps than attended ones; a run with no
   human present cannot spend the project's remaining budget in one night.

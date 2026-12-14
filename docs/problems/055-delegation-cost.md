@@ -26,7 +26,8 @@ rule, and an interface that does not require a perfect prompt.
 
 ### 1. Delegation cost is a measured quantity
 
-- Per task class, record the actuals: specification (turns and time until
+- Per task class ([070](070-tool-selection.md) §2), record the actuals:
+  specification (turns and time until
   execution), waiting, review and correction
   ([043](043-time-estimates.md), [025](025-review-burden.md)) — and the time the
   same class takes done directly, from the user's own baseline

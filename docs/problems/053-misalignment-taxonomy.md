@@ -59,7 +59,8 @@ regressed — exactly the blind spot that benchmark-only evaluation leaves.
   linked artifacts ([014](014-logging-and-weekly-review.md) §2).
 - Pushback is the primary misalignment metric
   ([022](022-measuring-real-benefit.md)): pushback rate per turn and per
-  session, corrections per task class, time from output to correction, and
+  session, corrections per task class ([070](070-tool-selection.md) §2), time
+  from output to correction, and
   repeat corrections after a claimed fix.
 - Pushback is evidence of misalignment, not of truth: it neither verifies nor
   rejects a claim by itself ([024](024-epistemic-status.md) §5). The claim's

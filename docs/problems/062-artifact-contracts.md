@@ -46,7 +46,8 @@ validated, tested description of what crosses the boundary.
   the final result.
 - Compatibility is checked: additive changes are backward compatible; a
   breaking change requires a new major version and a migration path.
-- Contract tests are versioned with the task class and run in CI.
+- Contract tests are versioned with the task class
+  ([070](070-tool-selection.md) §2) and run in CI.
 
 ### 3. One integration point, fail closed
 

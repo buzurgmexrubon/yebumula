@@ -83,7 +83,8 @@ still do not answer "why".
 
 ### 5. Signals that make the question answerable
 
-- Per step, tool and task class: latency, retry rate, error class, ambiguous
+- Per step, tool and task class ([070](070-tool-selection.md) §2): latency,
+  retry rate, error class, ambiguous
   outcomes ([075](075-tool-failures.md)), gate blocks
   ([072](072-task-lifecycle.md) §6) and review rejections
   ([033](033-merge-gate.md)).

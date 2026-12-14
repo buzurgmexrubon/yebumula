@@ -55,8 +55,9 @@ knowledge does not grow with the code, and the project becomes harder to own.
 
 ### 3. Change budget
 
-- Each task class has a diff budget (files and lines), set in config
-  ([025](025-review-burden.md) §1). Exceeding it means the task is split or
+- Each task class ([070](070-tool-selection.md) §2) has a diff budget (files
+  and lines), set in config ([025](025-review-burden.md) §1). Exceeding it
+  means the task is split or
   re-planned, not that the reviewer works harder.
 - A budget breach with no justification is rejected by the verifier; a justified
   breach is visible in the report.

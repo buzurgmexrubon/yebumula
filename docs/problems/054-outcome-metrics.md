@@ -48,7 +48,8 @@ against a human baseline, and reporting per autonomy mode.
   user's commit (the 59% analog), still present after 7 days, after N further
   commits, and at the next release — survived unchanged, survived modified, or
   reverted/removed.
-- Report per task class, per autonomy mode and per surface; a survival number is
+- Report per task class ([070](070-tool-selection.md) §2), per autonomy mode
+  and per surface; a survival number is
   not a quality score: code can survive because it was never touched. It is
   always read together with corrections
   ([053](053-misalignment-taxonomy.md)) and verification evidence
