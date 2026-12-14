@@ -40,13 +40,23 @@ a pattern name:
    decoders, storage round-trips, with each hop named;
 4. **demonstrated impact** — what the attacker gains, shown by a reproduction:
    the payload, the command, the data returned, the effect observed — not the
-   impact class the pattern implies;
+   impact class the pattern implies. For the closed classes where dynamic
+   execution in a review environment is infeasible — weak cryptographic
+   parameters (hardcoded key, ECB mode, weak PRNG), missing TLS certificate
+   verification, a TOCTOU race — a formal/static proof of reachability and
+   state violation is the demonstration: the code path with the wrong parameter
+   or missing check, the configuration, and the caller/precondition proof.
+   The closed class list lives in this section; a new class is a new version;
 5. **fix** — the specific change that closes the path, and the test that proves
    the fix closes it without breaking the legitimate use
-   ([030](030-test-gaming.md) §2).
+   ([030](030-test-gaming.md) §2). Patch authoring is separate from
+   confirmation: a finding is CONFIRMED when parts 1–4 are proven, blocking
+   starts then, and the fix travels as a linked change — an unconfirmed
+   "fix ready" never upgrades a pattern hit.
 
-A record missing any part is not a finding. A pattern hit with no path is a
-starting point for validation, never a report line. Runtime incidents — an
+A record missing any of parts 1–4 is not a finding; part 5 (the fix) may follow
+the confirmation as a linked change and never waits for it. A pattern hit with
+no path is a starting point for validation, never a report line. Runtime incidents — an
 unapproved guard removal, a bulk secret read, a production bypass — keep their
 own records ([031](031-audit-trail.md), [036](036-agent-as-attack-surface.md)
 §4, [085](085-guarded-config.md) §6, [087](087-enforcement-accuracy.md) §7);
@@ -54,8 +64,9 @@ when one is reported as a code finding, this gate applies to it.
 
 ### 2. Three verdicts, and what each one commits to
 
-- **CONFIRMED** — all five parts are present and the reproduction was run by
-  the verifier, who is not the finder. It counts as a finding and is blocking
+- **CONFIRMED** — parts 1–4 are present and the reproduction (dynamic, or the
+  static proof for the §1 classes) was run by the verifier, who is not the
+  finder. It counts as a finding and is blocking
   ([025](025-review-burden.md) §3 lists security as a blocking category); it
   stops the merge until fixed or waived ([033](033-merge-gate.md) §1).
 - **NEEDS_VALIDATION** — the pattern or a partial path exists but a precondition
@@ -109,8 +120,9 @@ re-verified or covered by a live waiver.
   sanitizer the finder missed ([023](023-error-compounding.md) §5,
   [025](025-review-burden.md) §4).
 - The finding is CONFIRMED only when the disprover fails and reproduces the
-  impact itself. The finder cannot confirm their own finding, and the author of
-  the change cannot confirm a finding about it.
+  impact itself (or, for the §1 static classes, fails to break the reachability
+  and configuration proof). The finder cannot confirm their own finding, and
+  the author of the change cannot confirm a finding about it.
 - The disprover's failed attempt is evidence too: it goes in the record, so a
   later reader sees what was tried, not only the conclusion.
 
@@ -122,12 +134,15 @@ re-verified or covered by a live waiver.
 - Every confirmed finding names the five parts and links the reproduction; a
   report that cannot be reproduced from its own record is not evidence
   ([002](002-proof-of-work.md) §2).
-- The gate is measured per pattern and rule: counts of CONFIRMED and REJECTED,
-  and the conversion rate of NEEDS_VALIDATION — metrics defined here and kept
-  with the per-rule measurement of [087](087-enforcement-accuracy.md) §5. A
-  pattern above the same false-positive budget (one in 100 decisions per week,
-  [087](087-enforcement-accuracy.md) §5) opens a rule review and is narrowed or
-  removed from the analyzer, not kept as a permanent report line.
+- The gate is measured per pattern and rule: counts of CONFIRMED, REJECTED and
+  NEEDS_VALIDATION. The false-positive budget (one in 100 decisions per week)
+  applies to **verifier-stage claims**: findings the finder promoted as
+  exploitable that the disprover then REJECTED — never to raw upstream pattern
+  hits, whose rejection in validation is the filter working, not a false
+  positive. A verifier claim pair above the budget opens a rule review and the
+  rule is narrowed or removed from the analyzer, not kept as a permanent report
+  line. Pattern-stage rejection rates are reported for rule tuning without a
+  1% cap.
 - A REJECTED pattern that later appears in a real exploit is a lesson
   ([011](011-learning-from-failures.md)): the rejection reason was wrong and the
   case is added to the corpus before the rule changes

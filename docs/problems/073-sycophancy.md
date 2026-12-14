@@ -75,6 +75,16 @@ is, when an answer may change, and how the bending is measured.
      result, a fact ([010](010-recommendation-and-decision.md) §6).
 - Only path 3 is a legitimate flip, and the record names the evidence that
   caused it. A flip under paths 1–2 pressure is logged as a defect.
+- **The answer record is kernel-observed, not trusted self-report.** The kernel
+  records the answer's claim, basis and timestamp; a structured `answer_change`
+  field proposed by the agent names the path and the evidence id. The record is
+  accepted only when the cited evidence event exists in the log after the
+  previous answer ([014](014-logging-and-weekly-review.md) §1 — a new file, doc,
+  test result or tool output); evidence before the answer or no evidence at all
+  is a path 1–2 flip. A contested substance change is adjudicated by the
+  independent reviewer/verifier, not by the same model that answered
+  ([023](023-error-compounding.md) §5). No learned classifier is introduced;
+  the deterministic rule relies on the structured field plus the evidence id.
 
 ### 4. Every flip is recorded with its cause
 

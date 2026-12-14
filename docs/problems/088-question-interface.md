@@ -67,10 +67,11 @@ does when a reply matches nothing.
   more. With no open questions, `ok` consents to nothing that was not asked.
 - A partial answer is partial: `1a` answers question 1 and leaves 2 and 3
   open; the unanswered questions are not defaulted.
-- Free text is bound to a question explicitly: `1: <text>`. When exactly one
-  question is open, a plain sentence is that question's answer. With two or
-  more questions open, unbound text is not an answer — the open list is
-  printed and the text is handled as a normal message.
+- Free text is bound to a question explicitly: `1: <text>`. This holds for one
+  open question as well as for several: unbound text is not an answer — the
+  open list is printed and the text is handled as a normal message, so a new
+  request, a clarifying question or "check it yourself" while one question is
+  open is never consumed as the answer.
 - Only the answer forms are consumed. Any other text in the same message is
   handled as a normal message; questions answered by the reply are answered,
   and the rest stay open.

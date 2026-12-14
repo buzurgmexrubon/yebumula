@@ -50,8 +50,18 @@ meaningful.
 - Network access and installs are free only within the project's policy file:
   the package registries and hosts the project has allowed. Anything outside it
   is a plan-manifest item.
+- **The policy file is a Protected Path.** A workspace write cannot change the
+  allowed hosts, registries or free scope: writing the policy file is a
+  protected change requiring explicit approval, and the kernel reads the
+  effective policy from a user-trusted copy outside the workspace (or pinned at
+  plan approval), not from a repo-supplied copy an untrusted repository can
+  pre-authorize. A repo-supplied policy is honored only after the user trusts it.
 - The free scope is project policy, not a per-session setting; it is versioned
   with the project.
+- "Free" changes the grant, never the OS boundary: tests, builds and installs
+  run inside the [060](060-capability-envelope.md) §1 sandbox — no host
+  filesystem outside the workspace, no egress beyond the effective policy, no
+  inherited secrets ([008](008-isolation-supervision.md)).
 
 ### 3. Plan grant: exact scope, explicit list, expiry
 

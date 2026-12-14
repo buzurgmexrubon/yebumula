@@ -69,6 +69,17 @@ The default is the user. "The plan did not mention it" means user, not agent.
   authority is not taken: the kernel asks
   ([013](013-permissions-and-approvals.md) §4, [015](015-plan-approval.md) §3)
   and the task waits.
+- **Kernel enforcement attaches to observable signals, not self-classification.**
+  A semantic decision (a schema change, a breaking public API change, a new
+  dependency, an architecture change) is intercepted through concrete,
+  verifiable gates: lockfile changes, migration-directory or AST public-surface
+  diffs, the files and symbols allowlisted in the approved plan
+  ([070](070-tool-selection.md) §2, [060](060-capability-envelope.md) §1). The
+  planner declares the decision in a structured record; the kernel validates it
+  against these signals and the independent verifier confirms it. A decision
+  class with no observable signal stays with planner/reviewer separation and
+  the approval authority above — it is never delegated to the model's own
+  report.
 - The model cannot approve its own plan, mark its own work done, widen its own
   grant, waive its own check or certify its own result
   ([023](023-error-compounding.md), [030](030-test-gaming.md),

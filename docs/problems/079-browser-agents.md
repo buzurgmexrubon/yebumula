@@ -84,13 +84,16 @@ actions require approval.
 
 ### 5. Verifying a web app: baseline, triage, proof
 
-- **Clean tree at the recorded commit.** A run starts at the base commit on a
-  task branch ([084](084-branch-first.md) §2) with no tracked modification and
-  no non-ignored untracked file — `git status --porcelain` is empty; the
-  kernel's state store is exempt ([009](009-local-storage.md) §4,
-  [084](084-branch-first.md) §1). The run records the commit, the working-tree
-  hash and the environment fingerprint
+- **Two isolated worktrees are provisioned before the run.** A verification run
+  compares two builds without git mutations inside the run: the kernel/runner
+  provisions a read-only worktree at the base commit and a read-only worktree
+  with the candidate tree, each clean (`git status --porcelain` empty; the
+  kernel's state store is exempt, [009](009-local-storage.md) §4,
+  [084](084-branch-first.md) §1), and the run records both commits, their
+  working-tree hashes and the environment fingerprint
   ([050](050-stop-conditions.md) §2), so the report reproduces the exact state.
+  A fix-generation run is a separate mode with its own grant; it is not mixed
+  into the verification run.
 - **The run makes no commit, push or branch change.** The role's effective grant
   leaves worktree writes free ([013](013-permissions-and-approvals.md) §2) but
   withholds repository effects — no commit, no push, no branch or tag change

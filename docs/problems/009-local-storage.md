@@ -89,8 +89,16 @@ and the override is recorded in the attempt ledger, not silently applied.
 - Created with mode `0700`; files with `0600`.
 - It is per working copy: two clones of the same repository have separate state.
   The board is a projection of the append-only log
-  ([003](003-progress-board.md)), so losing `.yebumula/` loses history but not
-  correctness.
+  ([003](003-progress-board.md)).
+- **`.yebumula/` is the source of truth, not disposable.** The append-only log,
+  evidence and artifacts are durable data: losing them loses the history and the
+  proof. Only the rebuildable parts — the board projection and worktrees — may
+  be deleted and rebuilt from the log. A whole-directory delete is data loss,
+  not a cache clear.
+- **Backup and export.** The log and evidence have an export path to a
+  user-chosen archive with a manifest and checksums, and a restore verified by
+  hash ([041](041-backup-restore.md)); the policy for backup targets, restore
+  drills and retention is [041](041-backup-restore.md).
 - Sharing or moving state is an explicit command, never an implicit sync.
 
 ### 5. Cache
@@ -112,5 +120,7 @@ remote backend is added only when a concrete requirement appears.
 - Gitignored state keeps the repository clean and portable; global config keeps
   defaults in one place instead of copied per project; the keychain keeps keys
   out of files entirely.
-- The append-only log plus derived board means the fast-changing layer can be
-  deleted without losing what the design promises to keep.
+- The append-only log plus derived board means the derived projections and
+  worktrees can be rebuilt; the log and evidence are the source of truth, so
+  they are backed up ([041](041-backup-restore.md)) and never treated as a
+  disposable cache.

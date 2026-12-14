@@ -96,8 +96,13 @@ Failure and repair edges — the part the linear lists miss:
 - `active → planned` — the uncertainty is about the premise or the contract, not
   the code ([024](024-epistemic-status.md) §3,
   [039](039-clarification-protocol.md)).
-- `planned | active → blocked` — a missing decision, approval or dependency;
-  `blocked → active` only when the named condition is met.
+- `proposed | planned | active | verifying → blocked` — a missing decision,
+  approval or dependency at any state; the transition records the state to
+  return to and the named condition that unblocks it.
+- `blocked → <prior state>` resumes only through the entry conditions of the
+  target state: returning to `active` still requires a current grant and the
+  `planned → active` prerequisites, and returning to `planned` still requires
+  plan approval; `blocked` is never a shortcut across a gate.
 - `active | verifying → parked` — a user switch, a context checkpoint or an
   interrupted session ([038](038-work-in-progress.md) §3,
   [012](012-context-budget-and-clearing.md) §2).

@@ -47,6 +47,19 @@ or reviewer. A model opinion alone never lowers the tier. The user can raise
 the level; lowering below the kernel minimum requires an explicit, logged
 override.
 
+- **Static triggers are checked before the first write; cumulative triggers at
+  every write.** Protected Path, missing project map, high-risk effect class
+  and similar pre-write conditions are static checks. "Several files or
+  modules" is cumulative: the kernel counts distinct files and modules written
+  in the task and opens the gate when the second one is about to be written
+  without an approved plan, so the classifier does not need to predict future
+  intent at the first write.
+- **Semantic triggers are proposed and confirmed, not rule-parsed.** "An
+  architecture change" or "the acceptance check cannot be written yet" is
+  proposed by the planner in a structured field and confirmed by the
+  independent verifier or reviewer ([070](070-tool-selection.md) §2); a model
+  opinion alone never closes the gate.
+
 ### 2. The gate enforces, the UI only shows
 
 - Before the first write, the kernel requires a plan artifact with the
@@ -57,6 +70,11 @@ override.
   questions with recommendations ([039](039-clarification-protocol.md)).
 - Until the plan is approved, write tools are disabled and only read-only tools
   are available. The user sees exploration, not a half-finished edit.
+- **One exemption: writing the plan itself.** A dedicated, schema-validated
+  `submit_plan` tool (or writes to the kernel-owned plan-artifact path only) is
+  allowed while the gate is closed, so the agent can create and revise the plan
+  the verifier hashes; every other workspace write stays blocked and the
+  exemption never covers source files.
 - The binding control is the sandbox, not the tool list: until the plan is
   approved, the workspace is mounted read-only (`.yebumula/` excepted) for the
   whole process tree, so a shell or build tool cannot write either

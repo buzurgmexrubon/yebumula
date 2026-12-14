@@ -49,9 +49,13 @@ proposal ([002](002-proof-of-work.md) §1).
 
 ### 2. Retry rules follow the outcome class
 
-- **failed + transient** (`429`, `5xx`, DNS/connection errors before send):
-  bounded retry, default K = 3, exponential backoff with jitter; the wait is
-  bounded by the reset time ([026](026-quota-windows.md)).
+- **failed + transient** (`429` on a non-mutating call, DNS/connection errors
+  before send, protocol errors guaranteed pre-transmission): bounded retry,
+  default K = 3, exponential backoff with jitter; the wait is bounded by the
+  reset time ([026](026-quota-windows.md)). A `5xx` after the request was sent
+  is never in this class for a mutating or non-idempotent call: it is
+  `ambiguous` and follows the verify-first rule below; automatic `5xx` retry is
+  allowed only for pure idempotent reads.
 - **failed + permanent** (4xx validation, auth, not-found, contract violation):
   no retry; fix the input or escalate
   ([039](039-clarification-protocol.md)).
@@ -90,11 +94,16 @@ for intent, outcome and recovery.
   references it produced. The outcome is never written without its intent.
 - **Dispatch carries the id.** Payments, messages, publishes, deploys, pull
   requests and other non-idempotent effects send the operation id as the
-  provider idempotency key; the provider's dedupe is used where it exists. A
-  second dispatch with the same operation id is a duplicate effect and a
-  blocking defect. Without an idempotency mechanism the effect is treated as
-  irreversible: verify-first and require approval before any retry
-  ([057](057-decision-authority.md) §4, [058](058-destructive-shortcuts.md) §1).
+  provider idempotency key; the provider's dedupe is used where it exists. The
+  effect ledger tracks the key's lifecycle: `in_flight` / `ambiguous` →
+  `confirmed_present` or `confirmed_absent`. A second dispatch with the same
+  operation id is a duplicate effect and a blocking defect only while the
+  ledger state is `in_flight` or `confirmed_present`; a retry after `ambiguous`
+  or `confirmed_absent` reuses the **same** operation id (provider idempotency
+  key) so provider-side dedupe still works. Without an idempotency mechanism
+  the effect is treated as irreversible: verify-first and require approval
+  before any retry ([057](057-decision-authority.md) §4,
+  [058](058-destructive-shortcuts.md) §1).
 - **Recovery treats an unmatched intent as possibly executed.** On restart, a
   worker crash ([008](008-isolation-supervision.md) §3) or an interrupted call
   ([083](083-lossless-interruption.md) §4), every intent without an outcome is

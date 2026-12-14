@@ -68,8 +68,16 @@ boundary, and invalidated when it changed.
 
 - The user, another agent or a background process may write at any time
   ([037](037-multi-agent-coordination.md), [051](051-coordination-overhead.md)).
-- Writes use optimistic concurrency: hash check at write time, conflict on
-  mismatch, then merge or ask — never last-write-wins.
+- A separate hash check followed by a write is not optimistic concurrency: an
+  intervening writer can update the target between the check and the replace.
+  Writes require a storage backend that atomically commits only if the expected
+  version (content hash) still matches — compare-and-swap — or every writer
+  participating in one shared commit protocol. Conflict on mismatch, then merge
+  or ask — never last-write-wins.
+- Where the backend cannot provide atomic compare-and-swap, the change is staged
+  separately (a patch or new file) and applied through the kernel git service
+  ([063](063-git-and-log.md) §2, [060](060-capability-envelope.md) §1); the
+  system does not claim safe in-place direct writes to a shared worktree.
 - Locks are used only for genuinely exclusive resources (a migration, a port);
   locking the whole workspace defeats parallel work.
 
