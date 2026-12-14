@@ -80,9 +80,12 @@ what hardware it needs, and what happens when it is not good enough.
 
 ### 4. Hardware and resource gates
 
-- Each model declares minimum RAM, VRAM and disk; the kernel probes the
-  machine before loading and refuses with a clear reason when the requirement
-  is not met — it does not load and swap until the machine stalls.
+- Each model declares its weights size and memory model; the kernel computes
+  the requirement for the **actual** request: `model_weights + kv_cache_per_token
+  × requested_context_length × parallel_slots`, probed against the currently
+  available allocatable RAM/VRAM (accounting for unified-memory limits on
+  Apple Silicon) before loading, and refuses with a clear reason when it is not
+  met — it does not load and swap until the machine stalls.
 - A context window shorter than the task needs is a refusal, not silent
   truncation ([012](012-context-budget-and-clearing.md) §1); the task is
   re-scoped or routed elsewhere.
@@ -103,7 +106,10 @@ what hardware it needs, and what happens when it is not good enough.
   queued without telling the user.
 - Telemetry and crash reports from the local runtime follow the same egress
   rules ([060](060-capability-envelope.md) §4); a local model that phones home
-  is not local.
+  is not local. Runtime egress is enforced at the sandbox/proxy boundary: for
+  restricted or offline tasks the runtime process has no outbound network
+  access; an independently managed endpoint whose egress cannot be controlled
+  is ineligible for those tasks.
 
 ### 6. Measurement
 

@@ -43,21 +43,30 @@ edit, not from the first push.
 - The control is a read-only mount of the repository working tree (except
   `.yebumula/`) for the whole process tree while `HEAD` is the default branch
   ([060](060-capability-envelope.md) §1); a shell, build script or test runner
-  is blocked at the OS level, not by a command-string check.
+  is blocked at the OS level, not by a command-string check. Build caches,
+  `TMPDIR` and language cache paths are redirected to scratch outside the
+  repository ([060](060-capability-envelope.md) §8), so read/inspect commands
+  do not crash on a read-only tree; the agent switches to a task branch or
+  worktree before running any mutating or non-read-only shell subprocess.
 - The refusal names the branch and the one action that resolves it: create a
   task branch (§2). It is not a dead end.
 - A configured repository, including a docs repository, has no per-task or
-  per-command exemption; the only exception is the audited repository-level
-  declaration of §5.
+  per-command exemption; the only exceptions are the per-incident emergency
+  approval and the audited repository-level declaration of §5.
 
 ### 2. Branch before the first edit
 
 - On task start the kernel creates `type/short-name` from the current `HEAD`
   (`feat/`, `fix/`, `chore/`, `docs/`), records the base commit and the task
-  id, and only then permits writes.
-- Uncommitted changes in the working tree are carried to the new branch with a
-  branch switch, not discarded and not stashed automatically. If carrying them
-  is unsafe, the agent stops and asks.
+  id, and only then permits writes. In an empty repository with an unborn
+  `HEAD`, it records `base_commit: null` and asks the user whether to create an
+  empty initial root commit on the declared default branch before creating the
+  task branch (§6).
+- **Dirty working tree fails closed.** If the tree or index on the default
+  branch is dirty at task start, the kernel asks the user: carry the changes
+  into the task branch, leave them behind by creating a separate clean
+  worktree, or abort. It never silently carries unrelated human edits into the
+  task branch.
 - The agent never commits to the default branch "to save" work and never uses
   a stash as a hiding place for changes that should be on a task branch.
 - A branch created by the user is reused only when it is clearly the task's
@@ -81,10 +90,13 @@ edit, not from the first push.
 - A task branch reaches the default branch only through the merge gate of
   [033](033-merge-gate.md): required checks, independent approval tied to the
   diff hash, an owner and evidence.
-- Direct commits to the default branch and force-push are refused
-  ([063](063-git-and-log.md) §3). A branch-protection change is refused
-  without the explicit, audited approval required by
-  [033](033-merge-gate.md) §1 and [013](013-permissions-and-approvals.md).
+- Direct commits to the default branch and force-push on the default or a
+  protected branch are refused ([063](063-git-and-log.md) §3). On a task branch
+  a rebase after an earlier push is allowed only via `--force-with-lease` with
+  explicit approval and only when the branch is not shared; otherwise use merge.
+  A branch-protection change is refused without the explicit, audited approval
+  required by [033](033-merge-gate.md) §1 and
+  [013](013-permissions-and-approvals.md).
 - The agent does not merge its own branch; approval comes from a different
   actor, as [033](033-merge-gate.md) §1 requires.
 
@@ -92,7 +104,10 @@ edit, not from the first push.
 
 - An emergency change on the default branch needs an explicit, per-incident
   user approval with a stated reason, the exact diff and an audit record; a
-  re-review happens within the fixed window ([033](033-merge-gate.md) §5).
+  re-review happens within the fixed window ([033](033-merge-gate.md) §5). The
+  diff is authored on a temporary branch or worktree first; the emergency
+  applies that exact approved diff. Working-tree writes on the default branch
+  stay blocked — the approval never turns the default branch writable.
 - There is no standing "allow main" setting, no remembered approval and no
   "small change" exception. A bypass is an event, not a mode.
 - A repository whose workflow genuinely requires direct commits (a generated
@@ -104,6 +119,10 @@ edit, not from the first push.
 
 - Detached `HEAD`: create a branch from the current commit; do not write in
   detached state.
+- **Unborn `HEAD` (zero-commit repository):** there is no base SHA; record
+  `base_commit: null` (unborn) and ask whether to create an empty initial root
+  commit on the declared default branch before the task branch, rather than
+  calling `git branch` against a nonexistent commit.
 - Default branch unknown (empty repository, unusual remote): ask once; never
   guess a branch name ([069](069-wrong-working-directory.md)).
 - Non-git workspace: the invariant does not apply, but the agent does not claim
@@ -128,16 +147,22 @@ edit, not from the first push.
 - **`-d` is the second guard, not the proof.** `git branch -d` refuses a branch
   not merged into its upstream or `HEAD`; but a pushed branch has an upstream,
   and git then compares against that upstream, so `-d` can succeed on a branch
-  never merged into the default. The first bullet's check is the gate; the `-d`
-  refusal stops the cleanup and is shown to the user, never worked around by
-  reaching for `-D`.
+  never merged into the default. For a squash/rebase merge where the provider
+  proof and approved diff hash succeed and the remote upstream is gone or
+  non-ancestral, or when `HEAD` is another branch, the kernel detaches/checks
+  out the default branch for the ancestral `-d` or permits an automated `-D`
+  strictly gated on that completed provider-merge proof. The first bullet's
+  check is the gate; a `-d` refusal is shown to the user, never silently worked
+  around by `-D`.
 - **`-D` is never pre-approved.** The unmerged commits are listed first
   (`git log <default>..<branch>`), and that one deletion needs a confirmation
   at that moment — a `-D` cannot be an item in the plan manifest, like backup
   deletion ([058](058-destructive-shortcuts.md) §1,
   [013](013-permissions-and-approvals.md) §3). Before the delete, the head is
-  pinned (`git update-ref refs/keep/<branch> <sha>`) and the branch name, the
-  head SHA and the default-branch SHA are written to the audit log
+  pinned (`git update-ref refs/keep/<task-id>/<branch> <sha>` or
+  `refs/keep/<branch>-<short-sha>`, unique per task so a reused name never
+  overwrites an earlier pin) and the branch name, the head SHA and the
+  default-branch SHA are written to the audit log
   ([031](031-audit-trail.md) §3); without the pin, garbage collection makes the
   recorded SHA unrestorable after the reflog expires. The restore is
   `git branch <name> <sha>`, and the keep ref is removed only when the user
@@ -154,7 +179,9 @@ edit, not from the first push.
   unknown or unreadable state still means no deletion.
 - **Remote deletion is an external effect.** The remote default is fetched and
   containment proven (`git merge-base --is-ancestor <remote-branch-sha>
-  <remote-default-sha>`) under a grant
+  <remote-default-sha>`), or for a squash/rebase merge the same provider
+  merged-state proof plus diff hash from the first bullet — verifying the
+  remote branch SHA is the exact head SHA the provider merged — under a grant
   ([013](013-permissions-and-approvals.md) §3,
   [057](057-decision-authority.md) §2); a timed-out delete is ambiguous and is
   verified with `git ls-remote` and the effect ledger before any retry
@@ -183,7 +210,9 @@ edit, not from the first push.
 - A bypass is refused: the task stays on its branch; it does not fall back to
   committing on the default branch.
 - A push is rejected because the branch is behind: rebase or merge on the task
-  branch, re-run the checks, then retry; never force-push the default branch.
+  branch, re-run the checks, then retry; a pushed task branch that must rebase
+  uses `--force-with-lease` only with explicit approval and only on the task
+  branch; never force-push the default or a protected branch.
 - A branch deletion whose safety cannot be verified — merged state unknown, a
   request or tracking state unreadable: no deletion; the branch is reported
   with what could not be checked.

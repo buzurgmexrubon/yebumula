@@ -104,7 +104,10 @@ and a check that covers every distributed file.
   **installed file** that does not match is drift and is reported, never
   silently repaired.
 - Report the machine-wide inventory: every project and the version it runs, so
-  "who is on the old rules" is one command.
+  "who is on the old rules" is one command. The inventory is a user-level
+  registry updated on install and on session-start `--check`, with automatic
+  pruning or a staleness marker for moved/deleted paths — never a full-disk
+  scan.
 - `--check` is read-only, exits non-zero on drift, and runs at session start
   next to the guard-integrity check ([085](085-guarded-config.md) §4). A check
   that fixes what it finds cannot be used as evidence.
@@ -113,11 +116,14 @@ and a check that covers every distributed file.
 
 - Resolve the pinned target, verify signature and release hashes, take a lock,
   then write. A second installer waits or fails cleanly; it never interleaves.
-- **Backup once.** The first update of a project to a target version backs up
-  the replaced files and the current project settings into one
-  per-project, per-(from-version, target-version) directory. Recovery runs and
-  re-runs of the same target reuse it and never overwrite it; a new target
-  version gets a new directory. This is the configuration backup of
+- **Backup once per epoch.** The first update of a project to a target version
+  backs up the replaced files and the current project settings into one
+  per-project directory keyed by `(from-version, target-version, epoch)` with an
+  active pointer for in-progress recovery. Recovery runs and re-runs of the
+  same target in the same epoch reuse it; a new epoch (an upgrade–rollback–with
+  project edits–upgrade cycle) gets a new directory. A completed rollback that
+  passes `--check` archives the consumed backup directory, so stale backups are
+  never reused. This is the configuration backup of
   [041](041-backup-restore.md) §1-2 at "on every change", with a manifest of
   sizes and checksums; the rollback target is verified by `--check` after a
   restore attempt, which is the drill of [041](041-backup-restore.md) §4.

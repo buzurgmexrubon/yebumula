@@ -92,12 +92,20 @@ commit gate's blocking checks stay the secret scan of
 - Wrappers are unwrapped up to a fixed depth; beyond it the command is opaque
   and denied as unknown. `env`, `sudo`, `timeout`, `xargs`, `sh -c` and
   equivalents keep their inner command visible.
-- Heredocs and here-strings are data passed to a command, not commands to run.
-  Command substitution and backticks make the inner text a command too; if it
-  cannot be resolved statically, the line is unknown.
-- An interpreter one-liner is classified by what it can reach: opening a
-  protected path, writing a guard, spawning a shell. It is not classified by
-  searching its text for a filename.
+- Heredocs and here-strings are data passed to a command, not commands to run —
+  **unless** the target is a shell, interpreter or command-executing wrapper:
+  then the body is unwrapped and parsed under that target's rules, or
+  immediately classified unknown and denied. Command substitution and backticks
+  make the inner text a command too; if it cannot be resolved statically, the
+  line is unknown.
+- **General-purpose interpreters are unknown unless constrained.** Dedicated
+  AST analyzers exist only for a strict allowlist of interpreter forms (a
+  fixed, parsed subset) and anything outside the allowlist — dynamic attribute
+  access, `eval`, obfuscated code — is unknown and denied. All other
+  general-purpose interpreter invocations (`python -c`, `node -e`, `bash -c`)
+  are unknown/deny for semantic reach, bounded only by the OS capability
+  envelope of [060](060-capability-envelope.md) §1; the parser never claims to
+  know what an arbitrary interpreter program will open.
 - An opaque path — built from a variable, or with a glob in a directory
   component — is unknown, not allowed. Path comparison itself is the shared
   protected-path module of [085](085-guarded-config.md) §2, which the parser
@@ -141,7 +149,7 @@ The table is explicit and each row is tested:
 | Command unparseable, wrapper depth exceeded, runtime-computed path | denied as unknown, with the raw line shown |
 | Required hook or guard not installed or broken | effectful work stops ([085](085-guarded-config.md) §4) |
 | Corpus check fails at startup | the ruleset is degraded; effectful work stops, the failing case is named |
-| Read-only query cannot be classified | the write/egress part is denied; the read part is reported |
+| Read-only query cannot be classified | the whole operation is denied by default; a degraded read runs only on an independently enforced read-only, no-egress interface, which names exactly what runs and what is reported |
 | Two rules disagree | the stricter outcome wins; the conflict is recorded as a bug |
 
 There is no fail-open row that permits an effect. "Fail open" is allowed only
@@ -153,9 +161,16 @@ degradation is reported, not hidden.
 - Per rule and period: asks (divergences), denies, approved divergences,
   repeated approvals of the same normalized command, time spent on questions,
   and unknown-rate.
-- **A false-positive budget per rule**: at most one false positive per 100
-  decisions per week, and no repeated approval of the same normalized command
-  more than once. Exceeding it opens a rule review within one release cycle;
+- **A false-positive signal is defined.** A false positive is (a) an Ask that
+  the user approves as in-plan/legitimate, or (b) a Deny later lifted by an
+  out-of-band policy or grant change, each confirmed in review by the rule
+  owner or the user; the exact command, rule id and confirmation go in the
+  record. The user or rule owner labels it; a silent give-up with no label is
+  not counted as a false positive.
+- **A false-positive budget per rule**: at most one confirmed false positive
+  per 100 decisions per week, and the same normalized command approved in two
+  or more tasks triggers a rule review. Exceeding it opens a rule review within
+  one release cycle;
   if the rule cannot be fixed, it is narrowed or removed and
   [060](060-capability-envelope.md) carries the boundary. The rule is never
   widened silently to reduce prompts ([085](085-guarded-config.md) §5).

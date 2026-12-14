@@ -42,9 +42,14 @@ survives and is restorable:
   evidence collected so far, is recoverable;
 - partial artifacts and the workspace state.
 
-The list is the definition; a feature that interrupts work without preserving
-every item is incomplete. The normal path preserves every item; a storage
-failure follows §7, is reported, and never discards a draft silently.
+**Persistence cadence is bounded, not per keystroke/token.** Drafts and
+streaming output are persisted debounced (default every 500 ms) and flushed at
+line/chunk boundaries and on clean pause/quit; clean exits and pauses lose
+nothing. A hard crash can lose at most the last persistence window (default up
+to 1 second of typing or streaming), and that bound is stated rather than
+claiming zero loss up to the exact crash instant. The normal path preserves
+every item; a storage failure follows §7, is reported, and never discards a
+draft silently.
 
 ### 2. Stop means pause
 
@@ -64,12 +69,15 @@ failure follows §7, is reported, and never discards a draft silently.
 ### 3. Accidental input is a design case
 
 - Enter sends only when the composer has focus, the draft is non-empty, the
-  input method is not composing (IME composition is finished), and a short
-  send guard has elapsed. A menu, an approval dialog or a terminal pane does
-  not send.
-- A send is reversible for a short window: the draft remains editable and the
-  agent has not executed anything until the task actually starts. The UI makes
-  the difference between "sent" and "acting" visible.
+  input method is not composing (IME composition is finished), and the send
+  guard has elapsed. The guard starts when the composer gains focus or an
+  overlay/menu closes and lasts 300 ms (configured); it is not measured from
+  the last keystroke, so fast typing then Enter works. A menu, an approval
+  dialog or a terminal pane does not send.
+- A send is reversible until the task enters `acting`: the draft remains
+  editable and the agent has not executed anything before that. The UI makes
+  the difference between "sent" and "acting" visible; after `acting`, edits
+  create a new message, not a silent rewrite.
 - Cmd+Q, window close and app quit ask once when work is running or a draft is
   unsaved. The safe default is to keep running and preserve the draft; quitting
   loses nothing but requires an explicit choice when an irreversible effect is
@@ -130,7 +138,10 @@ failure follows §7, is reported, and never discards a draft silently.
   continue with an unrecorded state.
 - Draft store unavailable: keep the draft in memory, warn, and block quit
   until the user explicitly confirms the loss; the loss and its reason are
-  recorded, never silent.
+  recorded, never silent. When the local store itself cannot accept the record,
+  the loss is written to stderr/OS system log or held in an in-memory queue
+  that flushes if storage recovers before exit — and a hard crash during a
+  storage outage is acknowledged as unrecordable on disk, not claimed recorded.
 - Ambiguous tool outcome: no retry until verified (§4).
 - Quit during an irreversible effect: warn with the exact effect and require an
   explicit choice; the safe default is to wait.

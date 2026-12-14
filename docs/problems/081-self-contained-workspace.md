@@ -44,8 +44,15 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 
 ### 2. What "self-contained" means
 
-- Self-contained means the **user** installs nothing else. The runtime ships
-  its dependencies, and the surfaces in §3 are embedded.
+- Self-contained means the **user** installs no editor, browser, terminal or
+  other workspace surface beyond the one artifact. The runtime ships its
+  dependencies, and the surfaces in §3 are embedded.
+- **Project toolchains are provisioned, not claimed.** Language toolchains,
+  compilers, package managers and databases needed by a task come from a
+  declared sandbox image or are provisioned per task; a toolchain the image
+  lacks is a declared external dependency of that task, named in the contract,
+  and its absence blocks the task — not an unstated promise that the user
+  installs nothing.
 - It does not mean zero third-party code: the operating system, the network
   and the model provider are declared dependencies
   ([060](060-capability-envelope.md) §1, [082](082-local-models.md)), and the
@@ -84,8 +91,11 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 
 ### 5. The browser pane
 
-- An embedded, maintained engine (WebKit or Chromium, chosen per platform),
-  not a remote-control channel to the user's everyday browser.
+- **One bundled, pinned engine across desktop platforms** (Chromium/CEF), not
+  an OS-provided WebView chosen per platform and not a remote-control channel
+  to the user's everyday browser: a system WebView cannot be pinned or rolled
+  back, and mixing engines reintroduces the cross-platform rendering drift this
+  problem exists to remove.
 - The browser runs as the declared capability of
   [079](079-browser-agents.md): ephemeral profile, origin allowlist,
   content-as-data, hidden-text flags, effect-classified actions and
@@ -113,7 +123,11 @@ honestly means, and how embedded surfaces stay on the kernel's path.
   expose the same state and the same gates as the GUI
   ([032](032-severity-ui.md) §6).
 - An external editor or terminal may attach as an optional client, but it is
-  never required and never the place where an approval happens.
+  never required and never the place where an approval happens. Its attachment
+  boundary is defined: it communicates through a kernel-mediated protocol
+  (virtual filesystem, LSP/RPC) or its direct host-filesystem edits are detected
+  against pre/post hashes, passed through the same gates, and recorded in the
+  audit trail — an external editor never edits the workspace invisibly.
 - The local dashboard from the proof-of-work design
   ([002](002-proof-of-work.md)) remains a read-only projection; it is not a
   second control surface.
@@ -123,8 +137,12 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 - An embedded pane crashes: isolate and restart it ([008](008-isolation-supervision.md)),
   keep the task checkpoint ([083](083-lossless-interruption.md)) and report the
   crash; the task does not silently continue without the pane.
-- An engine update breaks rendering: roll back to the pinned version
-  ([034](034-update-policy.md), [076](076-model-upgrades.md)); do not patch
+- An engine update breaks rendering: roll back to the pinned version only when
+  the prior version has no known exploitable CVEs (checked against the
+  engine's advisory feed); a **security update** that breaks rendering fails
+  closed — disable or restrict the browser capability and mark affected tasks
+  blocked rather than re-exposing the workspace to known browser CVEs
+  ([034](034-update-policy.md), [076](076-model-upgrades.md)). Do not patch
   around a browser defect.
 - A headless run cannot render a pane: use the text path; a missing GUI never
   weakens a gate (fail closed).

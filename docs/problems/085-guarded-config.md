@@ -48,7 +48,11 @@ The guard files are a single source-of-truth list
   may be replaced ([086](086-distribution-drift.md) §2);
 - quality gates: lint, format and test config (`eslint`, `prettier`, `biome`,
   `jest`, `vitest`, `ruff`, `flake8`, `mypy`, `pytest`, `golangci`, `rustfmt`,
-  `clippy`, `pre-commit`, `lefthook`, `husky`);
+  `clippy`, `pre-commit`, `lefthook`, `husky`), including the keys inside shared
+  project manifests — `eslintConfig`, `scripts.test`, `[tool.ruff]` and
+  `[tool.pytest]` in `package.json`, `pyproject.toml` and `Cargo.toml` are
+  guarded by key path, while ordinary dependency edits in those files stay
+  allowed;
 - CI config that decides a merge: workflows, required checks, CODEOWNERS and
   branch-protection files ([033](033-merge-gate.md) §1);
 - VCS hooks, and every redirection of them (`core.hooksPath`);
@@ -84,18 +88,24 @@ file, a protected change (§3 below).
   `tee`), `cp`/`mv`/`rm`/`chmod`, `sed -i`, `awk` output, inline interpreters
   (`python -c`, `node -e`), `find -delete`/`-exec`, and git configuration
   writers (`git config`, `git -c`, `GIT_CONFIG_*`).
-- Paths compare by their lexically normalized form (relative, absolute,
-  `.`/`..`, trailing slash, globs), and relative paths are resolved against the
-  command's `cd`/`git -C` where that is visible.
+- Paths compare by canonical `realpath` resolution of the target and all its
+  existing parent directories (relative, absolute, `.`/`..`, trailing slash,
+  globs, symlinks and hard links), and relative paths are resolved against the
+  command's `cd`/`git -C` where that is visible. Creating a link targeting a
+  protected path (`ln -s`/`ln`) is blocked like a write to it.
 - Anything opaque — a path built from a variable, a shell fed by a pipe or
   here-string, wrapper nesting too deep, a glob in a directory component — is
   treated as a possible protected write and asks. Unknown is not allowed
   ([013](013-permissions-and-approvals.md) §8).
-- Read-only use stays free only for commands that cannot execute project code:
-  `cat`, `grep`, `jq .`, `shellcheck`, `git diff`, `git add`. A test runner,
-  build script or interpreter is arbitrary code execution, not a read-only
-  command: it is bounded by the [060](060-capability-envelope.md) sandbox and
-  the read-only mount of the guard paths, not by its name.
+- Read-only use stays free only for commands that cannot execute project code
+  or mutate state: `cat`, `grep`, `jq .`, `shellcheck`, `git diff`. `git add`
+  is not read-only (it mutates `.git/index`); working-tree-mutating git
+  commands (`git checkout`, `git restore`, `git apply`, `git reset --hard`,
+  `git merge`, `git stash`) are write surfaces when they touch protected paths.
+  A test runner, build script or interpreter is arbitrary code execution, not a
+  read-only command: it is bounded by the
+  [060](060-capability-envelope.md) sandbox and the read-only mount of the
+  guard paths, not by its name.
 - The shell detection below is advisory, not the boundary: the binding control
   is the OS sandbox with guard paths mounted read-only for the whole process
   tree ([060](060-capability-envelope.md) §1). An in-grant shell command that
@@ -147,7 +157,12 @@ the path level:
   another write by the guarded to the guard, and it erases the evidence of the
   first one.
 - The check repeats at session start and on resume, so a guard disabled outside
-  the session is detected before the next effectful action.
+  the session is detected before the next effectful action. A legitimate
+  out-of-band user edit is not a lockout: at session start/resume the kernel
+  shows the diff against the last recorded baseline hash and asks the user to
+  attest to the external change; the attested new hash becomes the baseline in
+  an audited baseline-update event ([031](031-audit-trail.md) §3). An
+  unattested mismatch stays fail-closed.
 
 ### 5. Failure behaviour
 
