@@ -47,6 +47,14 @@ may honestly promise.
 
 ### 2. The link is a hash, in both directions
 
+- **Two-phase id, then trailer.** The kernel allocates the event id at the
+  intent record written and fsynced before the commit runs
+  ([075](075-tool-failures.md) §3); that id is placed in the commit trailer.
+  After the commit succeeds the outcome event, referencing the same id, records
+  the resulting commit hash and the blob/tree hashes. A crash between intent
+  and outcome leaves an unmatched intent, reconciled on resume before any new
+  commit ([075](075-tool-failures.md) §3); the log is never given a commit hash
+  before git produces it.
 - Before a file effect the kernel records its intent with the before-image hash
   ([075](075-tool-failures.md) §3); the outcome event records the repository
   state it produced: the commit hash after the effect, or the base commit plus
@@ -132,8 +140,10 @@ may honestly promise.
 - The vector store is a derived, rebuildable index over the log and memory,
   like the searchable archive in [019](019-cross-session-memory.md): deleting
   and rebuilding it loses nothing.
-- The authoritative log is structured records (SQLite/Postgres) plus
-  content-addressed blobs.
+- The authoritative log is structured records (SQLite/Postgres) plus a
+  content-addressed blob store for **non-Git artifacts only** — command
+  outputs, API payloads, recorded evidence. It never stores repository file
+  content: git is the sole owner of that (§1–§2).
 - Vectors serve search, recall and memory only — never state, undo or proof.
 - The derived index inherits the quarantine and promotion rules of
   [052](052-memory-poisoning.md); it cannot promote unverified content into
@@ -157,9 +167,10 @@ may honestly promise.
 
 ### 8. Boundary
 
-v1: an event log, a content-addressed store, git linkage through hashes and
-commit trailers, a commit/PR message gate for agent attribution, and file undo
-within the horizon. No reimplementation of
+v1: an event log, a content-addressed store for non-Git artifacts (never
+repository file content), git linkage through hashes and commit trailers, a
+commit/PR message gate for agent attribution, and file undo within the
+horizon. No reimplementation of
 version control in the log (branches, merges, transport, garbage collection), no
 learned reconstruction of history, no authoritative vector store and no
 automatic compensation of irreversible effects.

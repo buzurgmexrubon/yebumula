@@ -28,14 +28,19 @@ validated, tested description of what crosses the boundary.
 ### 1. Every handoff is a typed, versioned artifact
 
 - An artifact type declares a schema: fields, types, required and optional
-  members, units, identifiers and a semantic version.
-- Artifacts are immutable; a change produces a new version.
+  members, units and identifiers, with a **schema version** (semantic version
+  of the contract itself).
+- Artifacts are immutable; a change to the payload produces a new **artifact
+  revision** under its artifact id. "Schema version" and "artifact revision"
+  are distinct terms throughout.
 - Free-form prose can accompany an artifact but cannot replace it; an agent
   report without the typed artifact is not a handoff
   ([051](051-coordination-overhead.md) §1).
-- The kernel validates the artifact when it is written and again before a
-  consumer reads it. The producer cannot bypass validation and the consumer
-  cannot skip it.
+- The kernel validates the artifact when it is written against the producer's
+  declared output schema and again before a consumer reads it against the
+  consumer's declared input contract (including version upcasting) — the two
+  checks validate different contracts, not the same one twice. The producer
+  cannot bypass validation and the consumer cannot skip it.
 
 ### 2. Consumer-driven contracts
 

@@ -50,7 +50,9 @@ can pass every task check and still be one of the canceled 40%.
 - A value contract without cancellation criteria is incomplete.
 - No baseline means no benefit claim: the project runs as a **pilot** with the
   status "unproven" ([022](022-measuring-real-benefit.md),
-  [024](024-epistemic-status.md)).
+  [024](024-epistemic-status.md)). Even a pilot requires the minimum value
+  contract — owner, cost ceiling, horizon, cancellation criteria; only the
+  baseline field may be omitted.
 - The contract is approved by the owner and recorded; changing it is a decision
   with a reason, not a silent edit ([010](010-recommendation-and-decision.md)).
 
@@ -72,12 +74,20 @@ can pass every task check and still be one of the canceled 40%.
 - Report total cost per accepted outcome: model and compute spend, human
   review and approval time, evaluation cost, and integration and maintenance
   effort ([022](022-measuring-real-benefit.md),
-  [054](054-outcome-metrics.md)).
+  [054](054-outcome-metrics.md)). **Accepted outcome is defined by the value
+  contract's criteria and accepted by the named owner**; the attribution links
+  outcome to project and task evidence.
+- **Enforced runtime budgets and async TCO are separate.** Model, compute and
+  metered in-system review spend are enforced in real time by the budget
+  system — the cost ceiling stops spending; integration and maintenance effort
+  lies outside the runtime and is reported asynchronously as a stated TCO
+  estimate with its basis, not as a real-time brake
+  ([020](020-cost-control.md) §2).
 - Compare against the baseline from the value contract; report measured numbers,
   never projected ones ([059](059-cost-runaway.md) §7).
-- The cost ceiling in the value contract is enforced by the budget system, so
-  overrun stops spending rather than being noticed afterwards
-  ([020](020-cost-control.md) §2).
+- With zero accepted outcomes, report total spend and a count of zero with the
+  ratio **undefined** — never zero cost and never a missing-spend gap; the
+  contract criteria decide whether the project continues.
 
 ### 5. Lifecycle and cancellation
 
@@ -104,7 +114,9 @@ can pass every task check and still be one of the canceled 40%.
 
 ### 7. Failure behaviour
 
-- No value contract: no production; a pilot may run, with no benefit claims.
+- No value contract: no production; a pilot may run only with the minimum
+  value contract (owner, cost ceiling, horizon, cancellation criteria), with no
+  benefit claims and no baseline.
 - No baseline: no benefit claim.
 - A risk gate item missing: production denied.
 - The capability test fails: the product is labeled workflow or chatbot.

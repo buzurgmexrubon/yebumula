@@ -35,11 +35,18 @@ installed API, a convention index and edge-case completeness.
 ### 1. The repository is the context, not the model's memory
 
 - The project has a symbol/AST index: functions, types, exports and call sites.
+- **Index entries are bound to the workspace content.** Each entry carries the
+  file hash/revision it was built from; a change on disk, a commit or another
+  writer invalidates the changed entries and triggers re-index. When freshness
+  cannot be verified, the agent falls back to direct source reads and the stale
+  index is not treated as evidence.
 - Before writing, the agent searches for an existing symbol; a duplicate or
   similar helper is flagged, not silently re-created.
 - The context pack for an edit contains the target symbols, their definitions,
   call sites and the relevant tests — not a blind window of lines
-  ([056](056-architecture-integrity.md)).
+  ([056](056-architecture-integrity.md)). For a high fan-out symbol the pack
+  is bounded: call sites are ranked by relevance, representative sites sampled,
+  the rest summarised with counts, and the edit flagged high-risk.
 - Long files are navigated by symbol, not scrolled; the kernel supplies the
   definitions the edit depends on.
 
@@ -52,8 +59,11 @@ installed API, a convention index and edge-case completeness.
 - Deprecation and removal notices for the installed version are checked. An API
   taken from memory without a resolved definition is an assumption, not a fact
   ([024](024-epistemic-status.md)).
-- For dynamic languages, the nearest equivalent is enforced: import resolution,
-  a runtime smoke check or a stub/type check — not the model's recall.
+- For dynamic languages, the nearest equivalent is enforced: static analysis
+  (for example Pyright/Mypy/Ruff or ESLint) is the primary gate; import
+  resolution and a stub/type check come next. A runtime smoke check or import
+  executes arbitrary code and runs only in an isolated, network-disabled
+  sandbox — never in the working environment.
 
 ### 3. Conventions are indexed, and deviation is a decision
 
@@ -95,7 +105,11 @@ installed API, a convention index and edge-case completeness.
 - The symbol index or type information is unavailable: treat the API as
   unknown; do not write it from memory — check the source or ask
   ([001](001-evidence-and-stopping.md)).
-- The compiler or typecheck fails: stop; there is no delivery.
+- The compiler or typecheck fails: stop; there is no delivery. On a legacy
+  repository with pre-existing failures, compare against a baseline under the
+  same configuration: new failures block; unchanged baseline failures require
+  repair, escalation, or an explicitly qualified delivery, and the gate is never
+  reported as passed.
 - A convention conflict: ask or propose a recorded decision; never pick the
   generic pattern silently.
 - An edge case cannot be checked: mark it as an open gap in the report; it is

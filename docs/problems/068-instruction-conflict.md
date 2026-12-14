@@ -62,6 +62,13 @@ From highest to lowest:
   overlapping scopes where neither contains the other are incomparable and are
   never ordered by file name: different values are a conflict, surfaced and
   asked, like any other.
+- **Each key is classified per-path or per-task.** Per-path rules (naming,
+  style, module boundaries) apply to the matching written files. Per-task keys
+  (branch policy, package manager, test command) apply to task-level actions:
+  when one task touches scopes with different values for a per-task key, that
+  divergence is a conflict asked to the user — never silently resolved by the
+  first or most specific scope; running each scope's command separately is
+  allowed only when the plan names each scope's command explicitly.
 - **The scope is evaluated per file the task touches**, not once at plan time,
   and again when an out-of-scope edit ([040](040-surgical-scope.md) §1) or a
   resume ([072](072-task-lifecycle.md) §3) changes the path set; the rule is
@@ -88,7 +95,10 @@ From highest to lowest:
 - An instruction file is checked against the current repository state; a rule
   that no longer holds (a removed command, a renamed package) is flagged, not
   followed blindly ([045](045-source-trust.md),
-  [067](067-stale-context.md)).
+  [067](067-stale-context.md)). **A stale winning rule blocks the affected
+  action** and asks for a replacement — it never falls back silently to a lower
+  level such as model inference; an explicit fallback rule, if configured, is
+  recorded with both the stale winner and the fallback used.
 - A README is checked as data: it describes the system with a freshness status,
   and a conflict with the code is reported.
 - Changing an instruction source — including gaining, narrowing or dropping a

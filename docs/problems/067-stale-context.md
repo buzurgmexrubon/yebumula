@@ -63,6 +63,13 @@ boundary, and invalidated when it changed.
   ([031](031-audit-trail.md), [056](056-architecture-integrity.md)).
 - Checking only the file being edited misses the dependency that changed
   underneath it.
+- **Dependency scope is defined.** Three classes are tracked: the files
+  explicitly bound as plan inputs (by hash, resolved from the reads the plan
+  relies on), the files currently in the active context pack that the task
+  actually used, and global workspace config/lockfile/schema files. An
+  unrelated session read is not a dependency; a write to a file outside the
+  bound set that turns out to be an undeclared input is caught by the
+  before/after hash comparison of §2 and reported as a conflict.
 
 ### 5. Concurrent writers are expected
 

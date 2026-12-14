@@ -138,12 +138,16 @@ the task, and how a heavier choice is justified.
 
 ### 5. Wrong choices are detected
 
-- Post-hoc checks flag: a shell script where an edit was possible, scraping
-  where a documented API exists, a new dependency duplicating an existing
-  helper, a script longer than the change it makes, and duplicate tool paths.
+- **Deterministic flags and review criteria are separate.** Deterministic
+  post-hoc flags are mechanical: a new dependency added, a shell invocation
+  where a structured edit tool was available, the script-vs-diff line ratio,
+  duplicate tool paths. Judgment-based criteria — whether a documented API
+  exists, whether a helper is truly equivalent — are reviewer findings, not
+  automatic flags.
 - A flagged choice is recorded as a correction
   ([011](011-learning-from-failures.md),
-  [053](053-misalignment-taxonomy.md)) and updates the selection rules.
+  [053](053-misalignment-taxonomy.md)); a heuristic flag updates the selection
+  rules only after human or reviewer confirmation, never automatically.
 
 ### 6. Measurement
 
@@ -168,9 +172,12 @@ the task, and how a heavier choice is justified.
 v1: the selection policy, task tiers, the task-class taxonomy, capability
 matching, justified
 escalation, post-hoc detection and metrics. No learned router and no
-benchmark-based auto-routing — the tiers are deterministic rules in config,
-visible before the work starts, and the catalog is already bounded by
-[029](029-tool-context.md), so selection stays explainable.
+benchmark-based auto-routing — the tier definitions and limits are deterministic
+config rules, while the initial classification is a predicted claim from the
+declared scope and target paths, verified against the plan and diff; the
+semantic parts are planner-proposed and verifier-confirmed (§2), and the
+catalog is already bounded by [029](029-tool-context.md), so selection stays
+explainable.
 
 ## Rationale
 

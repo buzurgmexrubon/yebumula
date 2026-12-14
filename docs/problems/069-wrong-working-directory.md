@@ -24,7 +24,11 @@ is actually in.
 - The task records the project identity: the git root, the remote URL (or a
   project id) and the expected path.
 - The identity is set at session start and shown in the UI: project name, root
-  and remote.
+  and remote. It is validated against prior workspace/project registrations
+  ([007](007-workspace-hierarchy.md)); a session starting in an unrecognized
+  root, or in one of several local clones of the same remote, requires explicit
+  user confirmation before any write — the session never accepts whatever
+  folder it started in as authoritative.
 - A path alone is not identity; two different paths can be the same project and
   one path can be a stale clone.
 
@@ -35,9 +39,12 @@ is actually in.
   re-checks the root's identity (git directory, remote) rather than trusting the
   path string.
 - Target-path extraction from a command string is advisory; the binding control
-  is the sandbox: it mounts only the verified root
-  ([060](060-capability-envelope.md) §1), so a child process writing outside it
-  gets `EPERM`.
+  is the sandbox: it mounts only the verified root and **restricts writes of
+  the command and every descendant to the verified task scope** — capability
+  exceptions stated explicitly — so a child process writing outside it gets
+  `EPERM` ([060](060-capability-envelope.md) §1). Where that enforcement is
+  unavailable, v1 limits itself to mediated writes and says so; it never claims
+  to constrain arbitrary commands.
 - A verification from earlier proves nothing after the working tree or directory
   changed ([067](067-stale-context.md)).
 
@@ -67,9 +74,12 @@ is actually in.
 
 - Record identity checks, blocked mismatches and ambiguous asks, and show them
   in the log and UI ([014](014-logging-and-weekly-review.md)).
-- v1: identity recorded in the task, checked at every write, blocking on
-  mismatch. No automatic discovery of "the right project" when the identity is
-  ambiguous — the user decides.
+- v1: identity recorded in the task, checked at every write **and command
+  launch**, blocking on mismatch; command execution is gated through the
+  sandbox write policy. If command enforcement is deferred on a platform, the
+  boundary lists the command capabilities that remain outside the guarantee;
+  nothing is silently left unchecked. No automatic discovery of "the right
+  project" when the identity is ambiguous — the user decides.
 
 ### 7. Failure behaviour
 
@@ -77,8 +87,12 @@ is actually in.
   explicit identity confirmation from the user.
 - Identity ambiguous: deny writes until resolved.
 - The root changes during the session: re-verify and re-ask.
-- A target path escapes the root through a symlink or `..`: deny; resolve and
-  check the real path.
+- A target path escapes the root through a symlink or `..`: deny. Kernel file
+  writes use directory file descriptors / `O_NOFOLLOW` where possible to avoid
+  a check-then-use race; commands are contained by the OS sandbox, whose path
+  check is not a user-space pre-check. Package-manager store symlinks (for
+  example `pnpm`'s `node_modules`) are allowed only when their resolved target
+  lies inside a granted read path.
 
 ## Rationale
 

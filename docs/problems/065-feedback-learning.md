@@ -48,6 +48,12 @@ same apology, again.
   repository/module, tool and version, and injects the matching lessons into
   the context pack ([006](006-agent-organization.md)) as constraints, not as
   suggestions.
+- **Injection is bounded and ranked.** At most K lessons (or a configured token
+  budget) are injected per task, ranked by severity, recurrence frequency, and
+  recency; overflow is summarised with counts and available on demand. An
+  imported or expired unverified lesson is never in the constraint block: it is
+  placed in a separate visible `hypotheses` section with its status, so it can
+  be considered and verified without acting as a constraint.
 - **Dead ends are blocked**: retrying a recorded failed approach without new
   evidence is denied by the kernel
   ([001](001-evidence-and-stopping.md) §4), not discouraged by a prompt.
@@ -92,13 +98,20 @@ same apology, again.
 
 ### 6. Failure behaviour
 
-- The failure ledger is unavailable at task start: known dead ends stay denied;
-  the task is marked "lesson-blind" and risky effects require approval.
+- The failure ledger is unavailable at task start: known dead ends stay denied
+  from a **materialized active deny-list** kept in the workspace/kernel config
+  independently of the ledger and synced from it, so the block survives an
+  outage; the task is marked "lesson-blind" for the rest and risky effects
+  require approval.
 - Lessons conflict: the scope-matching, most recently verified lesson wins; an
   unresolved conflict is surfaced to the user
   ([039](039-clarification-protocol.md)), never silently resolved.
 - A lesson cannot be verified in the current environment: it is used as a
-  hypothesis with its status visible ([024](024-epistemic-status.md)).
+  hypothesis with its status visible ([024](024-epistemic-status.md)). A
+  negative lesson ("do not run X") is verified safely by checking its trigger
+  condition and guard (the forbidden path is blocked, a regression test exists,
+  a static check confirms the condition) — never by intentionally reproducing
+  the failure.
 
 ### 7. Boundary
 

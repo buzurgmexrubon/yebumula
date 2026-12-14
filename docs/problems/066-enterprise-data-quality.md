@@ -27,12 +27,21 @@ that forbids silent cleaning.
 - A dataset declares: a freshness SLA, completeness and uniqueness rules,
   allowed values and formats, the canonical source and its owner, and the
   schema version.
-- The kernel checks the contract when the data is read — not once at the start
-  of the task.
+- **The read-time outcome is one state machine.** A schema mismatch denies the
+  read outright. A row-level format/value violation quarantines the bad rows
+  and lets the valid rows through, with the dataset marked `unverified`. A
+  dataset-level assertion (uniqueness, completeness, freshness) is checked
+  asynchronously or cached per dataset snapshot/version, not full-scanned on
+  every read. Every read passes through the access layer and is logged with
+  its status; nothing is silently repaired.
 - A contract violation lowers the data's status
-  ([024](024-epistemic-status.md)); it is never silently repaired.
-- All reads go through one data-access layer (the single source of truth for
-  validation); no feature reads a dataset around it.
+  ([024](024-epistemic-status.md)); provisional findings may be built on
+  `unverified` rows only with that status, and never marked verified.
+- **Enforcement, not policy.** The data credentials are issued only to the
+  access layer; the agent sandbox denies direct file and database access to
+  registered dataset paths, and raw reads of those paths are logged or
+  blocked. All reads go through the one data-access layer; no feature reads a
+  dataset around it.
 
 ### 2. Stale and conflicting data are statuses, not choices
 
@@ -41,7 +50,10 @@ that forbids silent cleaning.
   ([024](024-epistemic-status.md)).
 - None of these is truth. Cross-check against the hierarchy of
   [045](045-source-trust.md); if the conflict is not resolved by evidence, ask
-  the user ([039](039-clarification-protocol.md)).
+  the user ([039](039-clarification-protocol.md)). Conflicts are batched by
+  rule or pattern — ask once per pattern, not per row — and an owner-approved
+  resolution policy ("system X wins for field Y") is recorded as an explicit
+  approved rule, not a silent choice.
 - Never pick the newest row, the most popular value or the canonical source
   silently — a silent choice is a fabricated fact.
 
@@ -76,7 +88,10 @@ that forbids silent cleaning.
 
 - The dataset contract is missing: the data is `unverified` and no claim rests
   on it ([024](024-epistemic-status.md)).
-- A contract check fails: quarantine or deny; no coerced read.
+- A contract check fails: schema mismatch denies the read; row-level violations
+  quarantine the bad rows and mark the dataset `unverified`; dataset-level
+  assertion failure marks the dataset `unverified`/`stale` and blocks verified
+  claims. No coerced read.
 - Cleaning is attempted without approval: denied.
 - The source is unavailable: data is `stale` after the SLA, not "current".
 - Two sources disagree: `conflicting`, cross-check, then ask.
@@ -98,4 +113,5 @@ data-quality scoring and no unstructured document parsing.
 - Weakest-link propagation reuses the status model the rest of the system
   already trusts.
 - A single access layer is the only way to guarantee the check cannot be
-  bypassed.
+  bypassed: credentials live only there and the sandbox denies direct access
+  to registered datasets.
