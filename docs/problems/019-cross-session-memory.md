@@ -5,6 +5,7 @@ Date: 2026-12-10
 Amended: 2026-12-11 — canonical file names, the question record, injection order and caps, the git snapshot, data-not-instructions, and a subagent start as not a session start (§1, §4, §5, §6, §7, §8)
 Amended: 2026-12-12 — adopting a repository that already has memory or instruction files: a per-file diff, user-approved, hashes recorded by the audit log, guard targets protected, staleness checked by hash, no silent overwrite (§7, with 015 §9, 085 §1–§5)
 Amended: 2026-12-12 — REMOVED entries carry a cleanup state, verified before `done` (§4)
+Amended: 2026-12-14 — enabling embeddings requires the security contract of [098](098-embedding-index-security.md) (§8)
 
 ## Problem
 
@@ -269,12 +270,14 @@ themselves and a guess is never presented as a fact.
 ### 8. Boundary
 
 v1: local curated memory, local archive index (FTS first; embeddings only if a
-measured gap demands it), the five canonical files, three knowledge states,
-kernel/verifier enforcement, checkpoint and ask/answer writes, the ordered and
-capped injection with the git snapshot and the data label, staleness checks. No
-cloud memory service, no cross-user or cross-workspace sharing, no automatic
-replay of whole transcripts into context, no second memory format, and no
-second copy of the store on one machine.
+measured gap demands it — the security contract for enabling them is
+[098](098-embedding-index-security.md)), the five canonical files, three
+knowledge states, kernel/verifier enforcement, checkpoint and ask/answer
+writes, the ordered and capped injection with the git snapshot and the data
+label, staleness checks. No cloud memory service, no cross-user or
+cross-workspace sharing, no automatic replay of whole transcripts into
+context, no second memory format, and no second copy of the store on one
+machine.
 
 ## Evidence (memory-recall experiment, 2026-12-10)
 

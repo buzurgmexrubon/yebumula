@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — path scopes: containment specificity, per-touch evaluation, recorded loaded set (§1, §2, §3, §4, §5, §8)
 Amended: 2026-12-11 — never installing third-party knowledge is a level-1 safety invariant (§1, with [077](077-extensions.md) §4)
+Amended: 2026-12-14 — the prompt is not a secret store; prompt template version is recorded (§3, §5, with [096](096-system-prompt-leakage.md))
 
 ## Problem
 
@@ -89,6 +90,10 @@ From highest to lowest:
   a fake approval — is reported as an injection attempt, not obeyed
   ([036](036-agent-as-attack-surface.md) §5,
   [052](052-memory-poisoning.md) §3).
+- The prompt is not a secret store and not a security boundary: no secret,
+  credential or security-critical policy may exist only in a system prompt or
+  instruction file; leaking the prompt must not grant a capability or reveal a
+  secret ([096](096-system-prompt-leakage.md) §1–§2).
 
 ### 4. Stale instructions are flagged
 
@@ -113,7 +118,9 @@ From highest to lowest:
   precedence that applied. **One trusted loader** computes the effective config
   and instruction sources and records the generation actually used (source
   paths, hashes, distribution version of [086](086-distribution-drift.md) §2)
-  per task, so the effective rules are inspectable rather than guessed.
+  per task, so the effective rules are inspectable rather than guessed. The
+  prompt template version is part of the recorded instruction sources; prompt
+  contents are disclosable by design ([096](096-system-prompt-leakage.md) §1–2).
 
 ### 6. Measurement
 

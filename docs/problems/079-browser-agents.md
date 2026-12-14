@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — verifying a web app: clean-tree gate, console/network baseline before interaction, triage against the baseline, one reproduction per bug, stop cap, a screenshot alone is not proof (§5)
 Amended: 2026-12-12 — a verification run makes no commit, push or branch change and starts the app only with its documented command (§5)
+Amended: 2026-12-14 — a web-client verification also runs the client-side check pack of [097](097-client-side-security.md) (§5)
 
 ## Problem
 
@@ -100,6 +101,13 @@ actions require approval.
   ([050](050-stop-conditions.md) §2), so the report reproduces the exact state.
   A fix-generation run is a separate mode with its own grant; it is not mixed
   into the verification run.
+- **A rendered page is not a verified client.** A run that touches a web
+  client also runs the client-side check pack of
+  [097](097-client-side-security.md): built-bundle and source-map scan,
+  DOM-sink review, CSP/SRI/header and cookie evidence, dependency origin and
+  hash checks, alongside the browser baseline of this section. The pack's
+  checks enter the same ledger and finding gate; 097 owns the client-side
+  recipes and this section owns the dynamic browser evidence.
 - **The verification run is read-only: no commit, push, branch change or source
   edit.** The role's effective grant withholds repository effects and worktree
   writes — no commit, no push, no branch or tag change, and no fix produced

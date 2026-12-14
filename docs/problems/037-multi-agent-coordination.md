@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-14 — no external agent transport in v1; a future external peer is authenticated, integrity- and replay-protected third-party code (§2, §7)
 
 ## Problem
 
@@ -61,6 +62,14 @@ justified at all, an explicit **arbitration** path for conflicting agents, a
   evidence — not a majority vote and not a stronger model's opinion
   ([001](001-evidence-and-stopping.md) §4). A vote among agents sharing one
   model is agreement, not evidence ([024](024-epistemic-status.md) §2).
+- **No external agent transport in v1.** There is no remote agent-to-agent
+  channel and no peer messaging ([051](051-coordination-overhead.md) §1,
+  [062](062-artifact-contracts.md) §3); the kernel is the only router. Any
+  external agent or remote peer added later is untrusted third-party code
+  under [077](077-extensions.md), reaches the kernel only through a
+  broker-attested identity, and its messages require integrity protection,
+  replay protection and a per-message grant check; introducing one is a new
+  problem document, not a configuration flag.
 
 ### 3. Cascade containment
 
@@ -122,7 +131,8 @@ justified at all, an explicit **arbitration** path for conflicting agents, a
 v1: single/two-level agents, a measured justification for each added agent,
 contract-based arbitration, the circuit breaker, separation of duties and
 coordination metrics. No learned coordination policy, no agent marketplace or
-free negotiation, and no hierarchy deeper than two levels.
+free negotiation, no hierarchy deeper than two levels, and no external agent
+transport or peer authentication (any future one is a new problem document).
 
 ## Rationale
 

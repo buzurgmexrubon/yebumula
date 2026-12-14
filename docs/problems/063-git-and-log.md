@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — commit and PR text carry no agent signature; the kernel scans message files and blocks by name (§2)
+Amended: 2026-12-14 — embedding-specific security controls are owned by [098](098-embedding-index-security.md) (§6)
 
 ## Problem
 
@@ -148,6 +149,10 @@ may honestly promise.
 - The derived index inherits the quarantine and promotion rules of
   [052](052-memory-poisoning.md); it cannot promote unverified content into
   authority by embedding it.
+- Embedding-specific controls — workspace/access partitioning, derivative-data
+  handling, provider data class, pinned generations and poisoning evaluation —
+  are [098](098-embedding-index-security.md) §1–§5; this section remains the
+  derived-index rule.
 
 ### 7. Failure behaviour
 

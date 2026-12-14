@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6); import rule cites 077 §4; write-time warnings are advisory, deduped and never a gate (§3)
 Amended: 2026-12-12 — the eval protocol and its record are owned by [022](022-measuring-real-benefit.md) §5 (§4)
+Amended: 2026-12-14 — security domain packs required by [095](095-security-framework-coverage.md) are subject to the accepted-check contract (§3)
 
 ## Problem
 
@@ -100,6 +101,10 @@ check, and how a skill is proven, updated and retired.
   [092](092-security-finding-gate.md)). An item with no check of an accepted
   kind is marked **advisory**, excluded from coverage, and cannot satisfy an
   item that blocks a merge.
+- Security domain packs required by the framework crosswalk
+  ([095](095-security-framework-coverage.md) §3–§5) are subject to the same
+  contract: every row has a check of an accepted kind, no advisory-only row
+  counts, and the pack version is pinned to the framework edition it covers.
 - The checklist and the pack's item registry are cross-checked in CI: a skill
   without checklist rows or a row without a skill fails the check, and so does
   a concrete item not linked to a check of an accepted kind — the

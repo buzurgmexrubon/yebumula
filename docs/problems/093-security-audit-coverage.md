@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-12
+Amended: 2026-12-14 — classset v2 adds the client-side and application classes of [097](097-client-side-security.md) §3–§4; framework coverage claims follow [095](095-security-framework-coverage.md) (§2, §4, §7)
 
 ## Problem
 
@@ -62,7 +63,7 @@ stable fingerprint, and a provenance rule for a diff audit.
   records the extraction before classifying. The **boundary** is the trust
   boundary the surface crosses, taken from the same map's SOT modules for auth
   and validation ([046](046-agent-limits.md) §4). The **class** comes from the
-  closed class vocabulary of §4 (classset v1), not from a scanner's rule list;
+  closed class vocabulary of §4 (classset v2), not from a scanner's rule list;
   the security pack ([089](089-domain-knowledge-packs.md) §1) uses that list.
   A small change has a small ledger. No project map yet: the audit builds one
   first and says so.
@@ -140,15 +141,24 @@ stable fingerprint, and a provenance rule for a diff audit.
 
 ### 4. A stable fingerprint
 
-- **classset v1** is the closed class list: injection (SQL, command, template),
-  cross-site scripting, authorization (missing check, IDOR), authentication and
-  session, secrets and credentials, deserialization, SSRF, path traversal, file
-  upload, cryptographic misuse, race condition. This document owns the list; a
-  security domain pack ([089](089-domain-knowledge-packs.md) §1) references it,
-  and a new class is a new classset version (`classset v2`), never a free-text
-  label.
-- The fingerprint is **`fp1:cs1:<class>:<path>:<sink>:<sink-detail>`**:
-  - **class** — one entry of classset v1;
+- **classset v2** is the current closed class list. The v1 tokens are
+  `injection`, `cross-site-scripting`, `authorization`,
+  `authentication-and-session`, `secrets-and-credentials`, `deserialization`,
+  `ssrf`, `path-traversal`, `file-upload`, `cryptographic-misuse`,
+  `race-condition`. The v2 additions of
+  [097](097-client-side-security.md) §3–§4 are `dom-based-xss`,
+  `client-side-access-control`, `client-side-data-exposure`,
+  `third-party-script-integrity`, `proprietary-client-information`,
+  `security-misconfiguration`, `security-logging-failure`,
+  `exceptional-condition-handling`, `over-exposure`, `resource-exhaustion`,
+  `unsafe-api-consumption`, `insecure-communication`, `privacy-data-flow`,
+  `vulnerable-component`. This document owns the list; a security domain pack
+  ([089](089-domain-knowledge-packs.md) §1) references it, and a new class is
+  a new classset version (`classset v3`), never a free-text label. `classset
+  v1` stays readable for old records; a v2 class token is new and never
+  collides with a v1 token.
+- The fingerprint is **`fp1:cs2:<class>:<path>:<sink>:<sink-detail>`**:
+  - **class** — one entry of the current classset (§4);
   - **path** — the repository-relative POSIX path from the repository root,
     symlinks resolved, no `./` segment, no line numbers, case as on disk;
   - **sink** — the enclosing symbol (function, method, handler), or the
@@ -161,10 +171,11 @@ stable fingerprint, and a provenance rule for a diff audit.
 - Each component is percent-encoded (RFC 3986), so a `:` inside a path or a
   symbol such as `auth::check` cannot collide with the separators.
 - **`fp<N>` and `cs<M>` version independently.** `fp` versions the fingerprint
-  structure and normalization; `cs` versions the classset. A new classset is
-  `cs2` without forcing `fp2`; fingerprints with the same `fp` version compare
-  across classset versions when the `<class>` token itself is unchanged; a
-  normalization change alone is `fp2` and never compared with `fp1`.
+  structure and normalization; `cs` versions the classset. A later classset is
+  `cs3` without forcing `fp2`; fingerprints with the same `fp` version compare
+  across classset versions (`cs1`, `cs2`, `cs3`) when the `<class>` token
+  itself is unchanged; a normalization change alone is `fp2` and never
+  compared with `fp1`.
 - The same defect keeps its fingerprint across edits and reformatting; a
   changed sink or path is a new fingerprint that names what changed.
 - **Identity rules:** the record **id** is scoped to one report and must be
@@ -243,6 +254,12 @@ stable fingerprint, and a provenance rule for a diff audit.
   remediation state (`open → fixed → verified → closed`) and the resulting
   merge/launch disposition. An incomplete investigation and a confirmed blocker
   are distinct fields, never collapsed into one "security status".
+- **Framework-level coverage uses the same states.** A claim about an OWASP
+  item ([095](095-security-framework-coverage.md) §2) is `examined` only with
+  a conformance case and is `not_applicable` only under a live waiver; this
+  section owns the audit's units and finding classes, while 095 owns the
+  framework claim, its pinned edition and its conformance corpus. A framework
+  claim does not replace this ledger, and this ledger is not a framework claim.
 
 ### 8. Failure behaviour
 

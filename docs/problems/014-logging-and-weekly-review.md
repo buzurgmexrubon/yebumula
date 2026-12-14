@@ -5,6 +5,7 @@ Date: 2026-12-10
 Amended: 2026-12-11 — use events for real-use proof (§2, with [022](022-measuring-real-benefit.md) §8)
 Amended: 2026-12-12 — eval events for the eval protocol (§2, with [022](022-measuring-real-benefit.md) §5)
 Amended: 2026-12-12 — the weekly report covers open cleanup debts (§4, with [019](019-cross-session-memory.md) §4)
+Amended: 2026-12-14 — the weekly report includes framework coverage state, conformance failures and edition review (§4, with [095](095-security-framework-coverage.md) §5–§7)
 
 ## Problem
 
@@ -96,7 +97,9 @@ lessons, and what happens when logging itself fails.
   ([011](011-learning-from-failures.md)); repeating patterns; cost and duration;
   plan defects (effects outside the manifest, [013](013-permissions-and-approvals.md));
   approval and denial events; open cleanup debts
-  ([019](019-cross-session-memory.md) §4); and lesson candidates.
+  ([019](019-cross-session-memory.md) §4); framework coverage state,
+  conformance failures and framework edition review
+  ([095](095-security-framework-coverage.md) §5–§7); and lesson candidates.
 - Every lesson candidate links to the events that justify it — no evidence, no
   lesson.
 
