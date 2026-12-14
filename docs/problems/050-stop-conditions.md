@@ -38,6 +38,12 @@ early, and how an agent that is already done is stopped.
   unit tests, functional/e2e tests, a manual step, a migration dry-run, docs —
   each with the command and the expected result
   ([028](028-acceptance-criteria.md)).
+- **Automated checks and human-attested checks are distinct.** An automated
+  command check is run by the verifier itself (§2). A manual step or a doc
+  review the verifier cannot execute transitions the task to `blocked` waiting
+  for a signed user attestation matching the current working-tree hash, recorded
+  in the ledger as an evidence envelope with purpose `manual`; the verifier
+  validates the attestation's hash and signer, never pretends to run it.
 - A task is done only when every required check is green **at the current code
   state**, or has an explicit waiver: reason, approver, expiry, recorded in the
   ledger. Build exit 0 is one check; it is never the task.
@@ -70,8 +76,9 @@ early, and how an agent that is already done is stopped.
   real environment ([038](038-work-in-progress.md) verify-before-next). The
   agent's recollection of a run is not evidence
   ([046](046-agent-limits.md) §3).
-- The verifier runs the check itself; it does not accept a pasted output as
-  proof.
+- The verifier runs every automated check itself; it does not accept a pasted
+  output as proof. A manual step is accepted only as a signed user attestation
+  bound to the current working-tree hash (§1), not as a text claim.
 
 ### 3. Premature stopping is blocked, not detected afterwards
 

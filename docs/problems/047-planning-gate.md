@@ -89,10 +89,12 @@ override.
 - The verifier checks the plan against the goal and acceptance criteria: every
   task has a verification step, the risk list is complete, and no requirement is
   unaddressed ([015](015-plan-approval.md),
-  [023](023-error-compounding.md) §5). A project instruction file is checked
+  [023](023-error-compounding.md) §5). The project instruction file is checked
   for the fixed sections and the count of [015](015-plan-approval.md) §9 before
-  the user sees it; an adopted file missing a section is grandfathered at
-  adoption ([019](019-cross-session-memory.md) §7).
+  the user sees it **only when the plan proposes creating or modifying that
+  file**; for other plans the existing file is read, not revalidated. An
+  adopted file missing a section is grandfathered at adoption
+  ([019](019-cross-session-memory.md) §7).
 - A vague plan — "refactor the module", "various files" — is rejected, not
   approved ([013](013-permissions-and-approvals.md) §3).
 - Readiness is reported as counts of checks and open questions, never as a

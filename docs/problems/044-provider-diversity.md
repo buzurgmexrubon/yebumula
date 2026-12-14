@@ -45,9 +45,9 @@ left routing out of scope. This document is that missing routing policy.
 | --- | --- |
 | planner | the strongest model that fits the task risk and budget |
 | implementer | cost-efficient model that meets the quality bar for the class |
-| verifier / test author | a different provider family from the implementer, fresh context |
+| verifier / test author | a different provider family from the implementer **and** planner for high-risk work, fresh context; test author and code verifier run in separate contexts |
 | researcher | web-capable model with source rigor |
-| red-team / adversarial check | a third family where available, or the verifier with an adversarial brief |
+| red-team / adversarial check | a third family where available, or the verifier with an adversarial brief — labelled non-independent from the verifier pass and weaker |
 
 The map is configuration, not code: the user can override a role for a task, and
 the override is recorded as a decision
@@ -62,7 +62,10 @@ model.
 - A different temperature, a different prompt prefix or a "be critical"
   instruction is not independence; it is the same model with a costume.
 - A same-provider verifier is still better than self-review, but it is labelled
-  as a weaker check.
+  as a weaker check and is never sufficient for high-risk work. Red-team checking
+  the implementer is distinct from red-team checking the verifier; a verifier
+  with an adversarial brief is not independent of the verifier/test-author pass
+  and its output is marked non-independent.
 - Disagreement is resolved by evidence — tests, specs, primary sources, an
   experiment — not by "the stronger model said so"
   ([024](024-epistemic-status.md) §2). A majority of models is not evidence
@@ -93,8 +96,11 @@ model.
 
 ### 6. Failure behaviour
 
-- The cross-provider verifier is unavailable: use the same-provider verifier and
-  label the result weaker, or stop; never claim an independent pass.
+- The cross-provider verifier is unavailable: for high-risk or ambiguous work
+  where cross-provider verification is required, halt or defer execution unless
+  a human explicitly approves the weaker same-provider check; for other work,
+  use the same-provider verifier labelled weaker, or stop. Never claim an
+  independent pass.
 - Providers disagree on a critical fact: escalate with the evidence from both;
   do not average or vote.
 - A provider is not approved for the data class: the call is denied, not

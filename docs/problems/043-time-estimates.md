@@ -44,6 +44,14 @@ A tier 0-1 task gets a one-line estimate or none; the ceremony is proportional
 - Estimates are derived from actual durations of comparable tasks in the
   ledger, grouped by task class ([022](022-measuring-real-benefit.md) §4;
   taxonomy and assignment: [070](070-tool-selection.md) §2).
+- **One representation and one formula.** Use P50/P80 percentiles throughout;
+  three-point ranges are converted to the same percentiles. The class base is
+  the historical P50/P80 for the task class; complexity factors scale that base
+  once (a multiplicative factor per factor, recorded with the estimate); the
+  weekly calibration multiplier scales the class base only, not the
+  complexity-adjusted figure. A plan total aggregates task variances — the
+  root-sum-of-squares of standard deviations (or a log-normal approximation),
+  never a linear sum of P80 values, so a multi-task upper bound does not explode.
 - Complexity factors adjust the base: files touched, risk class, unfamiliar
   code, number of dependencies, verification depth
   ([025](025-review-burden.md)).
@@ -57,8 +65,11 @@ A tier 0-1 task gets a one-line estimate or none; the ceremony is proportional
 - At task completion, record actual agent wall-clock, human active time, review
   and fix time, and elapsed calendar time.
 - The weekly review compares estimate with actual per task class: error, bias
-  (over/under), and variance. Multipliers for the next estimates are updated
-  from these numbers.
+  (over/under), and variance. A calibration multiplier for the next estimates is
+  updated only with a minimum sample size per class (configurable, default
+  N ≥ 5) or by exponential smoothing over weeks, so one outlier week does not
+  skew future estimates; below the minimum, the multiplier stays unchanged and
+  the class is marked low-confidence.
 - Estimates improve only through this loop; a missing actual is a data gap that
   is reported, not filled by memory.
 - The trend is shown over weeks; a class whose estimates stay wrong is either
@@ -69,10 +80,16 @@ A tier 0-1 task gets a one-line estimate or none; the ceremony is proportional
 
 - A commitment or deadline uses the pessimistic/P80 bound, not the likely
   value; internal planning may use the likely value.
-- The task budget likewise uses the upper bound
-  ([001](001-evidence-and-stopping.md) §6). If actual time exceeds the range,
-  the stop/re-plan rules apply; the estimate is not silently stretched
-  ([020](020-cost-control.md) §5).
+- **P80 is a commitment target, not a hard circuit breaker.** Automated
+  stop/re-plan triggers fire at P95 or 1.5 × P80 (configurable); P80 crossing
+  raises a scheduling alert and review, not an automatic stop, so a healthy
+  overrun on one task in five does not become an interrupt. For low-confidence
+  or zero-history tasks the fallback budget is the wide range's P80 with an
+  explicit early checkpoint review.
+- The task budget uses the upper bound
+  ([001](001-evidence-and-stopping.md) §6); if actual time exceeds the
+  hard-stop threshold, the stop/re-plan rules apply; the estimate is not
+  silently stretched ([020](020-cost-control.md) §5).
 
 ### 5. Re-estimate when the world changes
 

@@ -57,10 +57,16 @@ restore, and are reviewed in the weekly report
 
 ### 3. 3-2-1 and encryption
 
-- Three copies, on two media or locations, one offsite or immutable
-  (write-once/object-lock where available).
-- Backups are versioned; an older version is kept long enough to recover from a
-  slow corruption, not only from the latest mistake.
+- Three copies, on two media or locations, and **at least one copy in an
+  independent offsite failure domain**; an immutable copy on the same machine
+  does not survive disk death or theft. Immutability is a separate property
+  (write-once/object-lock where available): it protects against modification or
+  deletion, not against loss of the site.
+- Backups are versioned with concrete retention tiers, configurable per data
+  class: default 7 daily, 4 weekly and 6 monthly snapshots, kept long enough to
+  recover from a slow corruption, not only from the latest mistake. Pruning
+  starts before the storage quota is reached; a legal hold from
+  [031](031-audit-trail.md) suspends pruning for the held scope.
 - Encryption at rest and in transit; access is restricted and audited like any
   other sensitive read ([031](031-audit-trail.md) §4).
 - Retention follows [031](031-audit-trail.md): the audit archive is kept; a

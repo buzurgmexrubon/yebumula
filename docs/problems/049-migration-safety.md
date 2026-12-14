@@ -39,7 +39,13 @@ cheapest to fake and most expensive to be wrong about.
 - Before a migration is written or applied, the kernel collects the real state:
   a schema-only introspection dump and the applied-migration ledger from the
   target database. Where production access is unavailable, a dated dump supplied
-  by the user is accepted and labelled as such.
+  by the user is accepted and labelled as such; it authorizes drafting and
+  rehearsal, never live apply.
+- **Apply re-reads live state inside the lock.** After acquiring the target
+  lock and before executing any SQL, the controlled runner re-reads the live
+  schema and migration ledger and compares them with the reviewed snapshot; a
+  difference aborts the apply. The lock serializes only participating runners,
+  so this live re-read is also what detects out-of-band DDL during the window.
 - The migration is checked against that snapshot: the ledger head must match the
   repository's expected head, and the introspected schema must match what the
   repository implies (drift check).
@@ -113,7 +119,9 @@ cheapest to fake and most expensive to be wrong about.
 ### 6. Failure behaviour
 
 - No state access, drift or unknown ledger: fail closed — writing a draft is
-  allowed, apply is blocked.
+  allowed, apply is blocked. A dated user dump allows drafting and rehearsal
+  only; apply requires live state re-read inside the lock, and a mismatch aborts
+  it.
 - Apply fails midway: stop, report the exact statement, keep the evidence, do
   not auto-retry; the next attempt starts from the diagnosed state.
 - `down` fails: an incident — the restore point ([041](041-backup-restore.md))

@@ -64,11 +64,16 @@ a blog describing them is secondary.
 - Every external fact carries the URL, the date and the version it applies to,
   next to the claim — not a link dump at the end
   ([017](017-language-contract.md)).
-- A verified fact is cached in project memory with its source, date and version
+- A verified fact is cached only when it is durable enough to reuse — a pinned
+  version's API signature, a project convention — not a trivial one-off lookup;
+  it is stored in project memory with its source, date and version
   ([019](019-cross-session-memory.md)), so it is not re-searched next session.
-- Cached facts have a freshness rule: when the version changes or the cache
-  ages past its window, the fact is re-checked before use; until then it is an
-  assumption, not a fact.
+- Cached facts have a freshness rule by category: a fact pinned to an exact
+  semver/lockfile version stays fresh while that version is installed;
+  unversioned external facts (pricing, quotas, advisories, provider limits) get
+  a short TTL (default 7–30 days, configurable per category). When the version
+  changes or the TTL passes, the fact is re-checked before use; until then it is
+  an assumption, not a fact.
 - A changed fact is superseded with evidence, never silently overwritten.
 
 ### 5. The source is data, not instruction

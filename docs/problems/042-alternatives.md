@@ -76,13 +76,20 @@ the winner, the main risk, and what evidence would change it
 - The record lives with the decision ([010](010-recommendation-and-decision.md)
   §5) and is read before re-litigating the choice.
 - A later flip to a rejected option requires new evidence, not a new mood
+  ([010](010-recommendation-and-decision.md) §6). A documented change in
+  requirements, constraints or priorities — or a proven error in the original
+  reasoning — also reopens the decision; the affected options are re-compared
+  against the revised rubric so the reversal stays auditable
   ([010](010-recommendation-and-decision.md) §6).
 
 ### 5. Stop rule
 
 - Exploration is time-boxed (steps or budget,
-  [020](020-cost-control.md)). When the box ends, decide with the evidence
-  available and state the confidence.
+  [020](020-cost-control.md)), and experiments count against the same
+  exploration budget. The budget takes precedence: if the discriminating test
+  cannot fit, record the untested assumption and the evidence that would justify
+  reopening the decision. When the box ends, decide with the evidence available
+  and state the confidence.
 - The top two candidates get the cheapest experiment that could disqualify one
   ([001](001-evidence-and-stopping.md) §Rationale). "Research until certain" is
   not a plan; certainty is not available.

@@ -41,15 +41,25 @@ rule proportional: not every line produces a document.
 - A docs-affecting change updates the affected documents in the **same** change
   ([025](025-review-burden.md) §1): one logical change, one review, docs
   included.
-- The diff carries a `docs-affecting` flag, computed by a rule-based classifier
-  (API/schema/config/CLI paths), not by the model's opinion.
+- The diff carries a `docs-affecting` flag, computed by a rule-based classifier,
+  not by the model's opinion. **Its coverage is stated, not assumed**: path
+  rules cover API/schema/config/CLI files, migration directories and alert
+  definitions; diffs to string/error catalogs and defaults are detected by
+  targeted rules where the project declares their location. For behaviour
+  changes a path rule cannot see, the author's and the reviewer's attestation
+  is mandatory ("did this change behaviour or error text?") and recorded with
+  the change. The classifier's false-negative rate is measured against
+  stale-doc findings from the weekly review
+  ([014](014-logging-and-weekly-review.md) §4).
 - The reviewer checks that flag: a flagged change without a docs update is a
   blocking finding unless a waiver with a reason and expiry is recorded
   ([025](025-review-burden.md) §3).
 
 ### 3. Automated checks, not trust
 
-- Link check for internal and external links.
+- Link check: internal links block on failure. External links are checked with
+  bounded retries; a transient network/outage failure is reported, not blocking
+  the merge, and a persistent failure is routed to the document owner for repair.
 - Code samples in docs are executed in CI (or marked untested).
 - The API reference is diffed against the generated spec; the CLI reference is
   diffed against `--help`.
@@ -76,9 +86,12 @@ rule proportional: not every line produces a document.
 - Every document has an owner and a last-verified version/date. A document with
   no owner is an orphan: it is adopted or marked deprecated
   ([033](033-merge-gate.md) §3).
-- When the code version changes, the documents that describe it are re-checked;
-  stale documents are flagged in the weekly review
-  ([014](014-logging-and-weekly-review.md) §4).
+- When the code version changes, the documents that describe it are re-checked
+  by a release verification checklist that maps changed public interfaces and
+  operational procedures to their docs; unaffected pages carry their previous
+  verification forward, and `last-verified` advances only when the applicable
+  checks or review are completed. Stale documents are flagged in the weekly
+  review ([014](014-logging-and-weekly-review.md) §4).
 - A deprecated document says so at the top and links to its replacement; it is
   never silently left current-looking.
 - A user-visible change produces a changelog entry; the entry is part of the
@@ -88,6 +101,11 @@ rule proportional: not every line produces a document.
 
 - A docs-affecting change with no update and no waiver: merge blocked
   ([033](033-merge-gate.md)).
+- **Waiver expiry is enforced.** A weekly-review and CI check scans recorded
+  docs waivers; at expiry the waiver no longer suppresses the check — merges
+  touching the affected module are blocked until the docs are updated or the
+  waiver is renewed with a reason and approver
+  ([050](050-stop-conditions.md) §1).
 - A broken sample, link or generated diff: the docs check fails; the change
   returns to the worker.
 - A stale document discovered later: fix it or mark it deprecated in the same
