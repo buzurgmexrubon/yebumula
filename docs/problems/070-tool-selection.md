@@ -51,6 +51,18 @@ the task, and how a heavier choice is justified.
 - **The tier fixes the floor, not the ceiling.** A task may run more checks
   than its floor; it never runs fewer. The tier is what the small-step rule
   ([004](004-small-steps.md) §2) looks like in the process.
+- **The tier is computed from observable signals first.** The kernel computes
+  it from what it can observe or read from declarations: the files and paths
+  in the approved plan and in the diff, the Protected Path, the tool effect
+  classes and capability manifest
+  ([013](013-permissions-and-approvals.md) §3), and dependency or schema
+  changes. When signals disagree or one is missing, the higher plausible tier
+  applies.
+- **A semantic property is a proposal plus independent confirmation.** A
+  property that signals cannot read — "an architecture change", "an
+  unfamiliar codebase" — is proposed by the planner in the plan and confirmed
+  by the independent verifier or reviewer. A model opinion alone never lowers
+  the tier; an unconfirmed property keeps the higher tier.
 - **A task that touches more files than its tier allows, or becomes a module,
   architecture or Protected Path change, is misclassified.** It stops and
   continues under the higher tier; when the size is unknown, the higher

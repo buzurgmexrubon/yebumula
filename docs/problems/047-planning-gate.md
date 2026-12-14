@@ -39,8 +39,11 @@ Planning is mandatory when any of these is true:
 - the acceptance check cannot be written yet
   ([028](028-acceptance-criteria.md)).
 
-Tier 2 gets a short plan in chat; tier 0-1 skips it. The classifier is rule-based
-(paths, files, effect class, risk flags), not a model opinion. The user can raise
+Tier 2 gets a short plan in chat; tier 0-1 skips it. The classifier follows the
+classification rule in [070](070-tool-selection.md) §2: observable signals
+first; semantic properties such as an architecture change or an unfamiliar
+codebase are proposed by the planner and confirmed by the independent verifier
+or reviewer. A model opinion alone never lowers the tier. The user can raise
 the level; lowering below the kernel minimum requires an explicit, logged
 override.
 
