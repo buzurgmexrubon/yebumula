@@ -43,8 +43,13 @@ meaningful.
 
 - Read-only operations are always free.
 - Writes inside the workspace are free. Before any destructive write the kernel
-  takes a git checkpoint (auto-commit or snapshot), so the change is undoable.
-- Deletions go to trash rather than unlink where the platform allows it.
+  takes a checkpoint: a filesystem snapshot or a separate ref/stash that is
+  never pushed — never an auto-commit on a pushable branch. Gitignored and
+  untracked files that the change could destroy are copied into the snapshot
+  too, since git does not track them.
+- Deletions go to trash rather than unlink where the platform allows it. Where
+  neither trash nor a snapshot is available, the deletion is classified as
+  destructive and enters the plan manifest ([013] §3); it is never free.
 - Commits on the plan's own feature branch, tests, builds and local formatting
   are free.
 - Network access and installs are free only within the project's policy file:
@@ -124,6 +129,12 @@ meaningful.
   attenuation (D22, D24; [008](008-isolation-supervision.md)).
 - Parallel workers share the parent's grant split by scope; overlapping
   destructive targets are serialized or rejected.
+- **Quantitative grants are partitioned or reserved atomically.** A spend
+  ceiling or an action count (for example "send 1 message", "spend up to $5")
+  is either statically partitioned among parallel subagents at spawn time or
+  metered through one centralized kernel counter with pre-execution reservation
+  ([020](020-cost-control.md) §2); concurrent workers can never race past the
+  ceiling.
 
 ### 8. Failure behaviour
 

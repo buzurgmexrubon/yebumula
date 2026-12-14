@@ -31,10 +31,15 @@ translation.
   language of the user's first message), artifact language (default: English
   for code, docs, commit messages and log field names), and terminology source
   (the glossary; §4).
+- **Shared and personal fields are separate.** Artifact language and glossary
+  live in the committed workspace configuration; conversation language is a
+  personal setting in the user-scoped local override
+  ([009](009-local-storage.md) §2), so two teammates with different languages
+  sharing a repository do not overwrite each other's conversation contract.
 - The contract is confirmed once, stored in the workspace configuration
   ([007](007-workspace-hierarchy.md)) and reused by every task, role and session
-  in that workspace. It is not re-inferred per message and not retyped into each
-  prompt.
+  in that workspace. The stored contract is not re-inferred per message and
+  not retyped into each prompt.
 - A workspace may override the defaults (for example an Uzbek-only
   documentation project); the override is explicit and visible in the workspace
   settings, not hidden in one session.
@@ -43,8 +48,10 @@ translation.
 
 - The goal contract ([015](015-plan-approval.md)) and acceptance criteria
   ([001](001-evidence-and-stopping.md)) are captured in the user's own words; an
-  English restatement is added next to them when precision matters, never
-  instead of them.
+  English restatement is added next to them as a separate structured field when
+  precision matters, never instead of them. This bilingual goal record is a
+  stored task field, not conversation output: the English restatement is shown
+  on the plan card, and it is never a second prose wall in a report (§7).
 - The agent does not silently translate the user's words. If it paraphrases or
   translates, the original stays visible.
 - When the two disagree, the user's words win; the English restatement is
@@ -56,11 +63,16 @@ translation.
   log event fields ([014](014-logging-and-weekly-review.md)) and files under
   `docs/` are English, regardless of the conversation language, because the
   repository is shared with tools, diffs and future contributors.
+- **What "mixed" means.** The single-language rule applies to prose authored by
+  the agent: commit messages, doc prose, comments. It exempts string literals,
+  i18n/localization resource files, test fixtures and quoted user text — a
+  project with Uzbek user-facing strings is not a defect, and the agent must
+  not "correct" required content.
 - User-facing output — the plan card, progress reports, explanations, questions
   — is in the user's language. Errors and blockers are reported in the user's
   language with the English technical detail attached.
-- A mixed artifact is a defect: a commit message or a doc written in two
-  languages is corrected before it is committed.
+- A mixed agent-authored artifact is a defect: a commit message or a doc
+  written in two languages is corrected before it is committed.
 
 ### 4. A glossary instead of repeated translation
 
@@ -87,9 +99,12 @@ translation.
 
 ### 6. Switching is explicit
 
-- If the user switches language mid-conversation, the conversation follows
-  immediately; the stored contract is updated only if the switch is meant to
-  persist.
+- Conversation replies follow the language of the current user message (a
+  pasted English log or stack trace does not change the stored contract); the
+  **stored contract** changes only on an explicit user command or a confirmed
+  prompt ("Keep using English for this workspace?"). §1's "not re-inferred"
+  applies to the stored contract, not to a reply mirroring the message it
+  answers.
 - Artifacts keep the project's artifact language; a switch in conversation does
   not rewrite existing docs or commit messages.
 - Switching language does not reset the glossary or the goal contract.

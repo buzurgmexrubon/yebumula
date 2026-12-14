@@ -61,7 +61,10 @@ accident.
 
 ### 5. Where it lives
 
-- Project lessons: `.claude/LESSONS.md`, append-only.
+- Project lessons: `.claude/LESSONS.md`, append-only. Each lesson carries a
+  unique id (`L<n>`); a status change is a new appended record referencing the
+  id — `stale L12 — <reason>` or `superseded L12 → L19` — and readers resolve
+  the latest state per id on load. Earlier entries are never edited.
 - Environment and tool lessons that cross projects: the personal lessons file.
 - The rule "do not do this again" goes to `REMOVED.md`; the story and the
   evidence go to `LESSONS.md`. They are linked, never duplicated.
@@ -77,7 +80,8 @@ accident.
 - Before planning: read `REMOVED.md` and direction lessons.
 - Scope must match. A lesson outside its version or environment is a hypothesis,
   not a fact; verify it before use.
-- A changed lesson is superseded, never deleted; a stale lesson is marked stale.
+- A changed lesson is superseded, never deleted; a stale lesson is marked stale
+  by an appended status record (§5), never by an in-place edit.
 
 ### 7. What must not happen
 

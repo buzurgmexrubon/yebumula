@@ -22,6 +22,13 @@ reset, what must be saved first, and who owns the budget?
 - Output space is reserved: the checkpoint starts at ~60% of the window and the
   hard stop is ~70%, configurable per model.
 - Usage is measured from real token counts, not from turn count or elapsed time.
+- **Emergency checkpoint reserve.** A single tool result or checkpoint write can
+  jump the context past 70%. At 70% normal task turns stop, but one bounded
+  checkpoint-only turn (writing the memory files; no task tools) is allowed up
+  to 85% (configurable); past 85% the kernel writes the deterministic
+  checkpoint from existing structured state without a model call. Oversized
+  tool results are truncated before being appended to the transcript, with a
+  pointer to the artifact holding the full output.
 
 ### 2. Checkpoint, then clear
 
@@ -36,7 +43,10 @@ reset, what must be saved first, and who owns the budget?
 1. The fraction of the window (primary).
 2. A task or milestone boundary — the cheapest and safest point.
 3. Quality signals: repeated questions, a forgotten constraint, the same file or
-   error revisited, a decision re-litigated.
+   error revisited, a decision re-litigated. In v1 the kernel detects the
+   deterministic ones (the same file read or the same error repeated N times,
+   identical tool calls); a human may report the rest in interactive sessions.
+   General semantic quality detection is not in v1 (§7).
 
 On top of these, one measured guard for interactive sessions:
 
@@ -67,12 +77,21 @@ On top of these, one measured guard for interactive sessions:
   transition: the kernel's forced checkpoint and restart remain the worker
   behaviour.
 - **It re-arms on growth, not on a checkpoint.** One nudge per crossing; a
-  further one only after the count grows by another half-threshold (default
-  75,000), whether or not a checkpoint was written — an ignored nudge is not a
-  reason to stay silent while the context keeps growing. When the fraction
-  trigger fires in the same turn, the stronger warning is emitted and recorded
-  once in the event log ([014](014-logging-and-weekly-review.md) §3), so the
-  dedupe has a durable record.
+  further one only after the count grows by another `0.5 × effective`
+  threshold (so 75,000 when the effective threshold is 150,000), whether or not
+  a checkpoint was written — an ignored nudge is not a reason to stay silent
+  while the context keeps growing. Re-arming applies only while usage stays
+  below the §1 fraction triggers (60% / 70%); at or above them the primary
+  fraction triggers own the decision. When the fraction trigger fires in the
+  same turn, the stronger warning is emitted and recorded once in the event log
+  ([014](014-logging-and-weekly-review.md) §3), so the dedupe has a durable
+  record.
+- **Interactive session enforcement.** In an interactive session the session
+  hook computes the §1 fraction from provider usage or the transcript token
+  sum; at 60% it emits the checkpoint instruction, and at 70% it emits the
+  hard-stop warning and blocks further task turns until the checkpoint is
+  written and the user clears (or explicitly raises the configured limit). The
+  clear stays the user's command (§5).
 - **A missing measurement is visible.** If neither provider usage nor the
   transcript can be read, the size is shown as unknown in one info-level line,
   once per task and without the checkpoint instruction — there is nothing to
@@ -102,15 +121,18 @@ On top of these, one measured guard for interactive sessions:
 ### 6. What must not enter the checkpoint
 
 - Secrets, tokens and credentials: redacted before writing
-  ([009](009-local-storage.md) §3).
+  ([009](009-local-storage.md) §3). Redaction is enforced deterministically by
+  the file-write tool/kernel hook on the bytes written — never left to the
+  model's prompt instructions.
 - Raw transcripts and large tool output: reference the artifact, do not copy it.
 
 ### 7. Boundary
 
 v1: token accounting, thresholds per model, the transcript token-sum nudge
 (info-level, interactive sessions), a checkpoint on trigger, and a worker
-restart. No learned summarizer; compaction is a written summary with the same
-fields as the checkpoint.
+restart. Deterministic quality signals (repeated reads/errors, identical tool
+calls) are in; semantic quality-signal detection is not. No learned summarizer;
+compaction is a written summary with the same fields as the checkpoint.
 
 ## Rationale
 

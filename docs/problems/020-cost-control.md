@@ -33,7 +33,10 @@ away or ignore a cap.
   its own price; it is never counted at the full rate.
 - Tool calls are recorded separately with their declared cost. A tool that can
   spend money or quota must declare a cost class; a tool with no declaration is
-  treated as unmetered only if it is a local, read-only operation.
+  treated as unmetered only if it is on the kernel-maintained allowlist of
+  local, read-only tools — never because the tool declares itself so. Any
+  undeclared tool not on that list is rejected at registration (or requires a
+  declaration before use).
 - The price table is versioned config, updated when a provider changes prices. A
   price is never guessed at runtime. An unknown model price is a configuration
   error surfaced at task start, not a zero.
@@ -56,6 +59,13 @@ away or ignore a cap.
 - Soft threshold (default 80%): the kernel warns once with spend, rate and
   projected overrun. Hard cap (100%): the task stops at a safe point. There is no
   silent extension.
+- **Admission reserves atomically.** Before an attempt starts, the kernel
+  reserves the maximum enforceable charge against every applicable ancestor
+  and the shared session/day/project account in one atomic operation; actual
+  usage settles against the reservation afterward, and unresolved commitments
+  stay held until reconciled ([075](075-tool-failures.md) §3). Concurrent
+  attempts cannot each see the same remaining budget and overspend; when the
+  authoritative accounting is unavailable, new spending is refused.
 
 ### 3. Stop is a checkpoint, not a crash
 
@@ -64,7 +74,11 @@ On a hard cap the kernel:
 1. stops before the next action, not inside one;
 2. writes the checkpoint — goal, done, in progress, next step, open questions
    with options — the same durable state as
-   [012](012-context-budget-and-clearing.md) §2;
+   [012](012-context-budget-and-clearing.md) §2. A pre-cap checkpoint trigger
+   (default 95%, configurable) starts the checkpoint while budget remains, and
+   at the hard cap the kernel constructs the checkpoint **deterministically
+   from existing structured state without a model call**, so checkpointing can
+   never breach the cap;
 3. reports the partial result, spend by level, and what remains;
 4. asks the user once whether to raise the cap and continue. No answer means
    stop; the task stays resumable.

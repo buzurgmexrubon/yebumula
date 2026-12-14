@@ -57,6 +57,10 @@ out to be the wrong runtime.
 
 - Prefer Node built-ins: `node:sqlite` covers storage ([009](009-local-storage.md))
   on LTS; `node:http`, `node:fs`, `node:child_process` cover the rest.
+- **File locking is an adapter built from Node built-ins**: an atomic lockfile
+  created with `O_CREAT | O_EXCL` plus stale-PID detection, or SQLite
+  exclusive transactions where the store is SQLite; it is included in the
+  adapter smoke tests and `doctor`.
 - A runtime dependency is added only for a stated requirement (for example
   PTY, which Node does not provide). Each addition is pinned and justified in
   the change that introduces it; dev dependencies do not need the same bar.
@@ -67,12 +71,21 @@ out to be the wrong runtime.
 
 - Native modules are allowed only behind adapters and only with a prebuilt
   binary for supported platforms: `node-pty` for PTY, `better-sqlite3` only if
-  `node:sqlite` falls short on a measured need; keychain access goes through
-  the OS tool (`security` on macOS) rather than a native binding.
+  `node:sqlite` falls short on a measured need.
+- **Keychain secrets are never passed on argv.** On macOS the `security` tool
+  receives the value interactively or via stdin, never `-w <secret>` (visible
+  in the process table and audit logs). Linux uses the Secret Service D-Bus
+  API (libsecret) with a documented fallback; Windows reads and writes
+  Credential Manager through its API, not `cmdkey` (which cannot read back a
+  secret). When no keychain backend is available (headless CI, no unlocked
+  keyring), `doctor` requires an explicit, user-acknowledged alternative
+  ([009](009-local-storage.md) §3) — never a silent plaintext fallback.
 - `yebumula doctor` verifies the environment before work starts: PTY smoke
-  test, SQLite read/write, keychain round-trip, Node version. It reports the
-  module, platform and exact fix, and exits non-zero; the agent does not
-  silently degrade to a fake adapter in production.
+  test, SQLite read/write, keychain round-trip, file lock, Node version. It
+  reports the module, platform and exact fix, and exits non-zero; the agent
+  does not silently degrade to a fake adapter in production. Native addon
+  helper binaries (such as `spawn-helper`) are verified executable at install
+  and in smoke tests.
 - The macOS spike exposed exactly the class of failure this guards against:
   `npm install node-pty` left the prebuilt `spawn-helper` at mode 0644, and
   `pty.spawn` failed with `posix_spawnp failed` until the execute bit was
@@ -91,9 +104,20 @@ out to be the wrong runtime.
 
 ### 6. Processes, cancellation, supervision
 
+- **Each unit has its own deadline and cancellation scope.** A PTY session, a
+  model request/stream, an individual MCP call, and an MCP server process are
+  distinct units: cancelling an MCP call aborts only that call, not the shared
+  server; a server process has its own deadline and shutdown; a model stream
+  cancels via its SDK abort signal. Transport-specific tests show what stops
+  when each deadline expires.
 - Every child process — shell under the PTY, model request, MCP server — gets
   an `AbortController` and a timeout; no fire-and-forget promise and no
   unbounded wait.
+- **Kill the whole process tree, not just the child PID.** On POSIX the
+  supervisor starts workers detached and signals the process group
+  (negative PID); on Windows it uses a Job Object or closes the ConPTY
+  pseudo-console and terminates the tree (`taskkill /T`). A bare `SIGTERM` to
+  the immediate child leaves grandchildren running.
 - The supervisor tree ([008](008-isolation-supervision.md)) is built on
   `child_process` and `AbortController`; v1 adds no queue or runtime
   supervisor.
@@ -105,8 +129,14 @@ out to be the wrong runtime.
 
 - Primary distribution is the npm package with a `bin` entry; the spike
   verified `npm pack`, consumer install and `npx <tarball>` end to end.
-- A standalone binary is verified through `bun build --compile`; Node SEA
-  remains the alternative if Bun is not shipped. The binary is packaging, not
+- **The standalone path keeps the Node runtime**: Node SEA (single executable
+  application) is the shipped standalone build, because `bun build --compile`
+  embeds Bun's JavaScriptCore runtime and violates §1's Node LTS rule. Bun stays
+  a spike/alternative only; shipping it would require declaring Bun a supported
+  runtime with its own CI lane and is a separate recorded decision.
+- CI smoke-tests the compiled binary per platform (PTY, SQLite, keychain, file
+  lock) and verifies how native addons and helper binaries are shipped beside
+  it (for example the `spawn-helper` execute bit). The binary is packaging, not
   a second runtime for the core.
 - `yebumula version` reports kernel version, Node version and OS, so a bug
   report names the exact combination.
@@ -115,8 +145,12 @@ out to be the wrong runtime.
 
 - Missing or broken native module: refuse to start with an actionable message;
   never fall back silently.
-- Node outside the pinned range: refuse to start; the message names the
-  supported LTS line and the upgrade command.
+- **Node version check runs before core modules load.** The `bin` entry is a
+  small, syntax-compatible script that reads `process.versions.node` first, so
+  an old Node fails with a clear message instead of a syntax error importing
+  core. Node below the supported LTS line refuses to start; a newer LTS line
+  is allowed with a visible warning unless a required native ABI prebuild is
+  missing, in which case it is a hard refusal naming the supported matrix.
 - Adapter failure mid-task: the task moves to blocked ([002](002-proof-of-work.md))
   with evidence; the worker is escalated, not killed silently
   ([008](008-isolation-supervision.md)).

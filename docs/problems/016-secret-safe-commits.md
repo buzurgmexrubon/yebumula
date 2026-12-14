@@ -75,22 +75,31 @@ or on a hook the project may not have installed?
 - If the check cannot complete — git error, unreadable staged blob, rule engine
   failure, timeout — the commit is refused with the reason. "Could not verify"
   never means "probably fine".
-- The block names the path and the rule, never the matched value. The value is
-  not written to the event log, the transcript, the model context or any
-  artifact; logs record the path, the rule and the decision
-  ([014](014-logging-and-weekly-review.md)).
+- The block names the path and the rule, never the matched value. **The gate's
+  block output and audit-log entry** do not emit or repeat the matched value;
+  logs record the path, the rule and the decision
+  ([014](014-logging-and-weekly-review.md)). If the value entered the model
+  context earlier — written by an edit tool or read by a shell tool — the
+  commit gate cannot undo that: the transcript and log redaction of
+  [009](009-local-storage.md) §3 and [014](014-logging-and-weekly-review.md)
+  handle what already entered context, and this gate is a last checkpoint, not
+  a claim of containment.
 - The agent reports the block to the user and stops. It does not delete the
   file, rewrite the value, unstage silently, or commit a "cleaned" variant
   without telling the user what it did.
 
 ### 5. A block after a leak is a rotation event
 
-- If a blocked path was already committed earlier — in this branch, another
-  local branch or the remote — the block escalates: the secret is treated as
-  exposed. The kernel revokes any local token or handle for it, stops work on
-  that repository, and raises an urgent rotation alert to the user; the kernel
-  cannot rotate a third-party credential and does not claim to. Work resumes
-  after the user confirms the credential was rotated
+- If the blocked secret was already committed earlier, the block escalates:
+  the secret is treated as exposed. Prior exposure is decided by searching
+  reachable history for the **matched value or its fingerprint** (for example
+  `git log -S` on the fingerprint), across local refs and remote-tracking refs,
+  not by whether the file path existed before — a new secret pasted into an
+  old file is new exposure. Offline or the search cannot complete: treat as
+  possibly exposed. The kernel revokes any local token or handle for it, stops
+  work on that repository, and raises an urgent rotation alert to the user; the
+  kernel cannot rotate a third-party credential and does not claim to. Work
+  resumes after the user confirms the credential was rotated
   ([009](009-local-storage.md) §3).
 - The agent never rewrites history automatically. Squashing, filter-repo and
   force-push are irreversible, shared-state actions and require explicit user

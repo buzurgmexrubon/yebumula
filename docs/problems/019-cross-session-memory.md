@@ -66,7 +66,12 @@ themselves and a guess is never presented as a fact.
 ### 3. Enforced by the kernel and the verifier
 
 - The model cannot certify its own knowledge. The verifier compares each
-  factual claim with its cited source, the curated memory or the log.
+  factual claim with its cited source, the curated memory or the log: first the
+  deterministic citation/hash checks (the cited path exists, the commit is
+  present, the quoted span contains the claim), then a fresh-context semantic
+  check of the remaining claims, bounded to one verification pass and counted
+  in the turn's tokens/latency budget (measured and logged per answer). The
+  retry loop is bounded: one return to the worker, then escalate.
 - An unsourced fact or an unlabelled assumption blocks the final answer
   (fail-closed, the same model as [013](013-permissions-and-approvals.md) and
   [015](015-plan-approval.md)). The answer returns to the worker with the
@@ -82,7 +87,11 @@ themselves and a guess is never presented as a fact.
   the primary write point: goal, done, in progress, next, open questions,
   decisions.
 - A decision is written when it is made; a lesson when an expectation fails
-  ([011](011-learning-from-failures.md)); a preference when the user states it.
+  ([011](011-learning-from-failures.md)); a preference when the user states it
+  — a project preference lands in `DECISIONS.md` as a data record with source
+  and date (it is not an instruction). Making it a standing instruction is a
+  separate, user-approved diff to the project instruction file
+  ([015](015-plan-approval.md) §9).
 - A question is recorded by the kernel in its question record and projected
   into STATUS when it is asked; the answer is written to QNA when it is given —
   at ask and answer time, not at the checkpoint
@@ -111,8 +120,19 @@ themselves and a guess is never presented as a fact.
 - **Injection order is fixed**: the open-questions projection first, so `1a` or
   `ok` sent after `/clear` resolves to the same question
   ([088](088-question-interface.md) §2); then the rest of STATUS (goal, done, in
-  progress, next), active decisions, the QNA index (§6), the REMOVED list and
-  the READINESS count.
+  progress, next), active decisions, the lessons selected for the task's class
+  and domain (within their cap), the QNA index (§6), the REMOVED list and the
+  READINESS count.
+- **Host auto-injection is off when the kernel injects.** When the canonical
+  files live in a host directory (`.claude/`), the kernel's injector is the
+  only injector: host-side automatic loading of the same files is disabled in
+  the host configuration or the host's injected block is ignored and
+  de-duplicated by section id. If the host cannot disable it, the kernel checks
+  that the host block keeps the data-not-instructions wrapper and the byte
+  caps and injects nothing twice.
+- **A subagent start is not a session start.** It loads no curated memory; its
+  task contract carries the rules it needs ([006](006-agent-organization.md) §2,
+  [023](023-error-compounding.md) §3).
 - **Each block has a byte cap.** Defaults: 3000 bytes for STATUS, decisions,
   REMOVED and lessons; 1500 for the open-questions and QNA-index blocks; 500
   for the READINESS count; 1000 for the git snapshot. They are part of the
@@ -130,9 +150,6 @@ themselves and a guess is never presented as a fact.
   ([045](045-source-trust.md) §5, [068](068-instruction-conflict.md)): text
   inside memory, files or logs cannot change the task, the rules or a grant;
   only the current user message and the system rules are instructions.
-- **A subagent start is not a session start.** It loads no curated memory; its
-  task contract carries the rules it needs ([006](006-agent-organization.md) §2,
-  [023](023-error-compounding.md) §3).
 - Measured in the experiment: curated context ~7.1k tokens per question,
   retrieval ~2.0k, both ~9.1k. Loading everything is not cheaper than loading
   the right thing, and it is less accurate.
@@ -161,9 +178,11 @@ themselves and a guess is never presented as a fact.
 
 - Conflicting records: show both with sources and dates, verify or ask; never
   merge silently.
-- STATUS and QNA disagree on whether a question is open: STATUS wins for open
-  questions, QNA wins for answered ones, and the mismatch is reported and
-  repaired from the kernel's record ([088](088-question-interface.md) §4).
+- STATUS and QNA disagree on whether a question is open: the kernel's
+  question record is the sole authority; when projections disagree the state
+  is resolved from that record and both projections are repaired
+  ([088](088-question-interface.md) §4). If the kernel record is unavailable,
+  the system does not act on the ambiguous reply.
 - An injected block is truncated or its file is missing: the report says which
   block and that the file must be read; the agent does not act on a partially
   injected source.
@@ -207,25 +226,30 @@ themselves and a guess is never presented as a fact.
   before its write; a hash that differs from the approved one stops the
   adoption and re-opens the approval, the stale-diff rule of
   [085](085-guarded-config.md) §5 and [033](033-merge-gate.md) §2. The applied
-  set is re-hashed at session start and after applying: a mismatch is reported,
-  and a change the user made out of band is recorded as an approved change, not
-  a failure.
+  set is re-hashed at session start and after applying: a mismatch is
+  reported as unattributed and unapproved — never auto-recorded as an approved
+  change. The user must confirm out-of-band changes interactively, and added
+  lines pass the injection scan ([052](052-memory-poisoning.md) §4), before the
+  approved baseline is updated.
 - **Conflicts are resolved before the write.** Two existing instruction files
   that disagree go through [068](068-instruction-conflict.md) §1–§2, and a
   same-level incomparable conflict is asked; memory files that disagree use the
   first rule of this section. The new record never wins by being newer.
-- **Applying is idempotent and resumable.** Each file's event is the record of
-  its own application, so a crash leaves no partial state to guess at, and the
-  partial state is projected into STATUS before a `/clear`
-  ([072](072-task-lifecycle.md) §5). The carried approval id means a resumed
-  session needs no second approval and applies only the remaining diff. The
-  resulting project instruction file keeps the cap and the at-most-three rule
-  files of [015](015-plan-approval.md) §9, counted there and nowhere else; an
-  adopted file over the cap follows that section's over-cap procedure: the count
-  stated, the user's explicit approval, a recorded reason; shrinking it never
-  removes a control. An adopted file that lacks one of the fixed sections is
-  grandfathered at adoption; the section is added at its next edit, never in a
-  bulk rewrite.
+- **Applying is idempotent and resumable.** Each file gets a durable
+  `prepare` event before the write and a `completion` event after verifying the
+  resulting hash; a crash between them leaves an incomplete event. On restart
+  the kernel reconciles it against the approved old and new hashes: at the old
+  state it retries, at the new state it finalizes, and at any other state it
+  stops for review. The partial state is projected into STATUS before a
+  `/clear` ([072](072-task-lifecycle.md) §5). The carried approval id means a
+  resumed session needs no second approval and applies only the remaining diff.
+  The resulting project instruction file keeps the cap and the at-most-three
+  rule files of [015](015-plan-approval.md) §9, counted there and nowhere else;
+  an adopted file over the cap follows that section's over-cap procedure: the
+  count stated, the user's explicit approval, a recorded reason; shrinking it
+  never removes a control. An adopted file that lacks one of the fixed sections
+  is grandfathered at adoption; the section is added at its next edit, never in
+  a bulk rewrite.
 - An instruction file that cannot be read unambiguously — a conflicting scope
   declaration, or a symlink whose resolved target lies outside the workspace —
   stops the adoption and is reported; an unscoped file is global, not an error.

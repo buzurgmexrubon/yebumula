@@ -145,9 +145,13 @@ unreachable scores.
   evidence or the failure it prevents; the comment loads with the file, so it
   counts toward the cap like any other non-blank line, and it is a trace, not
   extra room. The 40 lines are counted as non-blank lines, headings, bullets and
-  comments included; the proposal states the count, and exceeding the cap
-  requires the user's explicit approval and a recorded reason, checked before
-  the user sees the plan ([047](047-planning-gate.md) §3). Because this file
+  comments included; the proposal states the count. Exceeding the cap requires
+  the user's explicit approval and a recorded reason: the planner asks for that
+  cap-extension at the goal-contract stage, or bundles the justification into
+  the decision card, and the pre-display gate verifies the justification is
+  present and flags the overrun for the user to approve in the card — the user
+  never has to approve something they were not shown
+  ([047](047-planning-gate.md) §3). Because this file
   governs every later task, the user approves its content, not just the plan
   that produced it (§3).
 - **Path-scoped rules.** Added only where subdirectories genuinely have

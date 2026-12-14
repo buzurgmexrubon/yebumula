@@ -61,14 +61,20 @@ lessons, and what happens when logging itself fails.
 
 ### 3. One event log is the source of truth
 
-- The event log is the single append-only source. The board
-  ([002](002-proof-of-work.md), D18), the attempt ledger (D16), weekly reports
-  and lessons are projections rebuilt from it.
+- The event log is the single append-only source **within its retention
+  window**, backed by signed snapshots. The board ([002](002-proof-of-work.md),
+  D18), the attempt ledger (D16), weekly reports and lessons are projections
+  rebuilt from it and from the snapshots.
 - Format: append-only JSONL — one event per line — in daily files under
   `.yebumula/logs/`. A SQLite index is derived from the log and rebuildable; it
   is never authoritative.
 - Retention: raw events for a bounded window (default 90 days, configurable);
-  weekly reports are kept indefinitely. Rotation and a size cap are part of the
+  weekly reports are kept indefinitely. Expiry is a separate, audited
+  **compaction**, not a delete path: before raw events leave the window the
+  kernel writes a compacted signed snapshot of the projections (board, attempt
+  ledger, metrics) and keeps permanently the event classes that lessons, use
+  events and eval events reference ([022](022-measuring-real-benefit.md) §5,
+  §8), so evidence links do not dangle. Rotation and a size cap are part of the
   log module.
 
 ### 4. Weekly review is a scheduled job with an owner
