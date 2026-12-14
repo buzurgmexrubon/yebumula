@@ -43,7 +43,7 @@ lessons, and what happens when logging itself fails.
   and cost; error kind ([011](011-learning-from-failures.md));
   artifact/evidence references; and the grant or approval it ran under.
 - File contents are not logged; artifact references or hashes are. Secrets are
-  redacted at write time ([009](009-local-storage.md)).
+  redacted at write time ([009](009-local-storage.md) §3).
 - Use events for real-use proof ([022](022-measuring-real-benefit.md) §8): one
   per attempt and feature, with feature id and version, project identity,
   outcome (`success`/`failed`/`defect`), the element ids the accepted change

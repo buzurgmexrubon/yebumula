@@ -57,9 +57,11 @@ in what sandbox, and how such an invocation is detected.
 ### 3. Every invocation is attributable and observed
 
 - Every CLI invocation is logged with: parent process and its executable, the
-  user session, the agent role, a hash of the arguments (not the raw prompt if
-  it may contain secrets), the model, the effect classes and the result
-  ([031](031-audit-trail.md)).
+  user session, the agent role, a hash of the arguments after the redaction
+  boundary ([009](009-local-storage.md) §3), the model, the effect classes and
+  the result ([031](031-audit-trail.md)). Secrets are never passed as CLI
+  arguments; they go through the broker handle ([009](009-local-storage.md) §3,
+  [060](060-capability-envelope.md) §5).
 - An invocation whose parent is not the agent supervisor is an anomaly: it is
   blocked by the sandbox and reported. A burst of secret-file reads or a scan
   of the home directory raises an alert.

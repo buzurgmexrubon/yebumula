@@ -82,7 +82,7 @@ accident.
 ### 7. What must not happen
 
 - "Known issue" as an excuse to skip a fix or a verification.
-- Secrets in an error record: redact before writing.
+- Secrets in an error record: redact before writing ([009](009-local-storage.md) §3).
 - Recording every trivial error: record only costly, recurring or non-obvious
   failures; a cheap one-off decision is already covered by the decision record.
 

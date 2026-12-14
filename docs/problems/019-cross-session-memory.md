@@ -143,7 +143,7 @@ themselves and a guess is never presented as a fact.
   `## Q<n> | YYYY-MM-DD | topic => one-line answer`, followed by
   **Question (verbatim)**, **Answer (verbatim)** and **Applied**. The question
   and the full answer are never shortened or paraphrased — except secret
-  redaction at write time ([009](009-local-storage.md),
+  redaction at write time ([009](009-local-storage.md) §3,
   [016](016-secret-safe-commits.md)), marked visibly as `[redacted]`. A changed
   answer is a new entry whose heading ends `supersedes Q<n>`, and old entries
   are never edited.

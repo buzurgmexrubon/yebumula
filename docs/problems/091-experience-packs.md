@@ -81,10 +81,10 @@ lesson stays quarantined until it is adopted here and re-verified.
   a draft; it never publishes ([077](077-extensions.md) §4,
   [013](013-permissions-and-approvals.md)).
 - **The redaction gate runs in the kernel on the exact export bytes**, not on a
-  model summary ([016](016-secret-safe-commits.md) §1, §4): secrets never leave
-  ([009](009-local-storage.md), [016](016-secret-safe-commits.md)), and a check
-  that cannot complete refuses the export. The block records the path and the
-  rule, never the matched value.
+  model summary ([009](009-local-storage.md) §3,
+  [016](016-secret-safe-commits.md) §1, §2, §4): secrets never leave, and a
+  check that cannot complete refuses the export. The block records the path and
+  the rule, never the matched value.
 - Paths, hostnames, account names and customer data are replaced with
   placeholders in the draft. PII cannot be detected reliably, so the user
   reviews the redacted draft; an uncertain redaction blocks the export.
@@ -96,9 +96,9 @@ lesson stays quarantined until it is adopted here and re-verified.
 - Sharing is opt-in per record; the default is private. The export is an
   audited event ([031](031-audit-trail.md) §1).
 - A published pack cannot be recalled. A redaction miss after export is a
-  rotation event ([016](016-secret-safe-commits.md) §5): the secret is rotated,
-  the local pack version is revoked, the user is notified and the finding is
-  audited and counted.
+  rotation event ([016](016-secret-safe-commits.md) §5): local tokens or
+  handles are revoked, the user is alerted to rotate the external credential,
+  the local pack version is revoked and the finding is audited and counted.
 
 ### 4. Import: quarantine and per-lesson adoption
 

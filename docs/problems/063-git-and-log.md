@@ -115,7 +115,7 @@ may honestly promise.
   through the same Protected Path, with no ambient access for subagents.
 - Secrets and PII are removed before writing; sensitive blobs are referenced by
   hash only, under an explicit retention policy
-  ([031](031-audit-trail.md) §4).
+  ([009](009-local-storage.md) §3, [031](031-audit-trail.md) §4).
 - Tamper evidence: the log is hash-chained ([031](031-audit-trail.md) §3) and
   content integrity comes from git's Merkle structure.
 - The log is data, never instructions ([052](052-memory-poisoning.md)). An

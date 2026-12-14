@@ -74,8 +74,12 @@ speech is processed, and what is never sent automatically.
   and a provider approved for the data class
   ([044](044-provider-diversity.md) §4, [060](060-capability-envelope.md) §4).
 - Audio is not retained by default; a transcript follows the retention and
-  redaction rules of [009](009-local-storage.md) and
-  [031](031-audit-trail.md) §4. Redaction happens before any upload, not after.
+  redaction rules of [009](009-local-storage.md) §3 and
+  [031](031-audit-trail.md) §4. Raw audio cannot be redacted before upload:
+  cloud speech sends the audio itself, before any transcript exists, so cloud
+  upload is allowed only with explicit per-use consent for the audio data
+  class, or after local transcription and redaction; otherwise local processing
+  is used.
 - The provider and model used for a transcription are recorded; a silent swap
   is the failure [076](076-model-upgrades.md) forbids.
 

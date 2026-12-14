@@ -88,8 +88,9 @@ A rule-based scan runs at write and at load:
 A detected entry is quarantined or superseded, its dependents are re-checked
 through the provenance DAG ([024](024-epistemic-status.md) §4), the user is
 notified, and the event is written to the audit log
-([031](031-audit-trail.md)). If a secret was captured, it is rotated
-([036](036-agent-as-attack-surface.md)).
+([031](031-audit-trail.md)). If a secret was captured, it is removed through
+the audited exception ([009](009-local-storage.md) §3) and triggers a rotation
+event ([016](016-secret-safe-commits.md) §5).
 
 ### 5. Repair, propagation and measurement
 

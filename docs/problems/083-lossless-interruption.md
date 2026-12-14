@@ -99,7 +99,9 @@ failure follows §7, is reported, and never discards a draft silently.
 
 - Drafts are persisted per task in the restricted local state store
   ([009](009-local-storage.md) §4); secrets never enter a draft, and a secret
-  that does is rotated ([009](009-local-storage.md) §3). Drafts survive quit
+  that does is removed through the audited exception and triggers a rotation
+  event ([009](009-local-storage.md) §3,
+  [016](016-secret-safe-commits.md) §5). Drafts survive quit
   and crash.
 - On restart after an unclean shutdown, the agent detects the missing clean
   exit, shows the last checkpoint and any unverified effects, and resumes only

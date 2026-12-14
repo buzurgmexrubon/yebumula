@@ -102,7 +102,7 @@ On top of these, one measured guard for interactive sessions:
 ### 6. What must not enter the checkpoint
 
 - Secrets, tokens and credentials: redacted before writing
-  ([009](009-local-storage.md)).
+  ([009](009-local-storage.md) §3).
 - Raw transcripts and large tool output: reference the artifact, do not copy it.
 
 ### 7. Boundary

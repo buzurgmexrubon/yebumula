@@ -93,7 +93,8 @@ or limits what the server process can actually do. Three holes remain:
 - Untrusted output combined with a secret or a network call escalates to a
   denial or a user question, never to silent execution.
 - Outputs are logged by hash and summary, not full content by default; secrets
-  are redacted at write time ([014](014-logging-and-weekly-review.md) §2).
+  are redacted at write time ([009](009-local-storage.md) §3,
+  [014](014-logging-and-weekly-review.md) §2).
 
 ### 6. Lifecycle, observation, revocation
 

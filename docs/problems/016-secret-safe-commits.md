@@ -78,8 +78,12 @@ or on a hook the project may not have installed?
 ### 5. A block after a leak is a rotation event
 
 - If a blocked path was already committed earlier — in this branch, another
-  local branch or the remote — the block escalates: the secret must be treated
-  as exposed and rotated before any further work on that repository.
+  local branch or the remote — the block escalates: the secret is treated as
+  exposed. The kernel revokes any local token or handle for it, stops work on
+  that repository, and raises an urgent rotation alert to the user; the kernel
+  cannot rotate a third-party credential and does not claim to. Work resumes
+  after the user confirms the credential was rotated
+  ([009](009-local-storage.md) §3).
 - The agent never rewrites history automatically. Squashing, filter-repo and
   force-push are irreversible, shared-state actions and require explicit user
   approval ([013](013-permissions-and-approvals.md)).
@@ -105,7 +109,7 @@ or on a hook the project may not have installed?
 
 v1: staged filename and content scanning for the categories above, fail-closed
 behaviour, value-free reporting, event-log entry, project allowlist with user
-approval, rotation advice, and the same rules used by the kernel gate and the
+approval, rotation alerts, and the same rules used by the kernel gate and the
 repository hook. No automatic history rewriting, no secret-manager integration,
 no scanning of the whole filesystem, and no claim that a clean scan makes a
 repository secret-free — a CI scan on push remains the backstop for commits made

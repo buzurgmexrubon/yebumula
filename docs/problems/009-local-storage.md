@@ -42,13 +42,45 @@ and the override is recorded in the attempt ledger, not silently applied.
   Windows Credential Manager.
 - Config and state hold only a **handle** (a name such as `anthropic`), never the
   value.
-- Secrets are never written to logs, evidence, artifacts, error messages, chat
-  transcripts or tool output; the redaction happens at write time.
-- If a secret does reach a transcript, the key is rotated first: clearing the
-  session does not erase the stored transcript or what the provider already
-  received.
 - A machine without a keychain (headless CI) reads secrets from environment
   variables; the same rule applies — the value never reaches disk.
+- **Managed secrets stay out of model context.** The secrets broker injects
+  the value at the egress boundary through an opaque handle
+  ([013](013-permissions-and-approvals.md) §6,
+  [036](036-agent-as-attack-surface.md) §2,
+  [060](060-capability-envelope.md) §5). A managed value never appears in the
+  model context, tool output, a child process environment or argv.
+- **Redaction boundary.** One shared redaction module in the kernel is the
+  source of truth for every store and every egress: logs, evidence, artifacts,
+  transcripts, drafts, QNA and memory, tool output, audit metadata (paths,
+  URLs, command lines, query filters, evidence references), exported packs and
+  speech output. No feature implements its own redaction.
+- **Rule set.** The redactor is deterministic: secret patterns (provider and
+  key formats, connection strings — the shared rule list of
+  [016](016-secret-safe-commits.md) §2 and §6), high-entropy strings, and exact
+  matching of known secret values (keychain values and values seen in the
+  session). A match is replaced with `[redacted]`. No model judges whether a
+  value is a secret.
+- **Where it runs.** Before any disk write, log append, evidence write, upload,
+  export or speech output — at the persistence and egress boundary, on the
+  exact bytes being written, not on a model summary.
+- **Fail closed.** If the redactor cannot run, cannot complete, or cannot
+  classify a value, the write, upload or speech is refused with the path and
+  rule (never the matched value), or the segment is dropped and reported
+  ([016](016-secret-safe-commits.md) §4,
+  [080](080-input-modality.md) §7, [091](091-experience-packs.md) §3).
+- **A leak is a rotation event.** If a secret does reach a store, upload or
+  transcript, the kernel revokes the local token or handle, stops the affected
+  task, and raises an urgent rotation alert to the user (the credential owner);
+  the kernel cannot rotate a third-party credential and does not claim to. The
+  procedure is [016](016-secret-safe-commits.md) §5; clearing the session does
+  not erase a stored transcript or what a provider already received.
+- **Append-only stores.** When a secret is found in an append-only store (log,
+  evidence, lessons, memory, QNA), the kernel removes it through one audited
+  exception: the affected record is rewritten or tombstoned, an audit record
+  names the path and rule (never the value), and derived indexes are rebuilt.
+  The append-only guarantee otherwise stands; the leak triggers a rotation
+  event ([016](016-secret-safe-commits.md) §5).
 
 ### 4. State
 

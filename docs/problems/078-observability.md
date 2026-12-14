@@ -76,8 +76,8 @@ still do not answer "why".
 - Retention and size caps apply to traces as to the log
   ([014](014-logging-and-weekly-review.md) §3); traces do not become a second
   archive.
-- Secrets never enter a span ([009](009-local-storage.md)); access to traces is
-  audited as access to the log ([031](031-audit-trail.md) §4).
+- Secrets never enter a span ([009](009-local-storage.md) §3); access to traces
+  is audited as access to the log ([031](031-audit-trail.md) §4).
 
 ### 5. Signals that make the question answerable
 

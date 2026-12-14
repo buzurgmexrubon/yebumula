@@ -90,8 +90,10 @@ and effect class, target, result, approval id and evidence references.
   the only writer. A reader needs an explicit permission, and every read,
   query or export is itself logged with actor, time range, filter and purpose.
 - Secrets and PII are redacted at write time; file contents are not stored, only
-  hashes and artifact references ([009](009-local-storage.md),
-  [014](014-logging-and-weekly-review.md) §2).
+  hashes and artifact references ([009](009-local-storage.md) §3,
+  [014](014-logging-and-weekly-review.md) §2). A secret found in an
+  append-only record is removed through the audited exception in
+  [009](009-local-storage.md) §3, with an audit record of the path and rule.
 - Retention: hot records for a bounded window (default 90 days), then archive;
   weekly reports and checkpoints are kept indefinitely
   ([014](014-logging-and-weekly-review.md) §3). A legal hold suspends deletion

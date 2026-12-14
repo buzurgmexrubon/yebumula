@@ -120,8 +120,9 @@ failure.
   point exists and was restore-tested ([041](041-backup-restore.md) §4); no
   verified restore point, no action.
 - Audit records are hash-chained ([031](031-audit-trail.md)); after an incident
-  the workspace is treated as suspect, secrets are rotated and the audit record
-  is preserved.
+  the workspace is treated as suspect, any exposed secret triggers a rotation
+  event ([016](016-secret-safe-commits.md) §5) and the audit record is
+  preserved.
 - The user is told what was attempted, what was touched and how to restore.
 
 ### 6. Measurement
