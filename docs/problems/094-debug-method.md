@@ -58,7 +58,12 @@ driven.
 - A regression is narrowed with `git bisect run <check>`, which runs the check
   on historical checkouts through the policy gate, sandbox and timeout of
   [002](002-proof-of-work.md) §6; the bisect result is recorded like any
-  experiment.
+  experiment. A bisect wrapper classifies each checkout: **bad** only when the
+  target failure is observed, **good** only when the check completes and
+  passes, **untestable** (exit code 125, skipped) when a build fails or the
+  result cannot be classified — never treating a broken historical build as
+  containing the bug. Trustworthy good and bad endpoints are required; if
+  skipped commits prevent isolation, the range is reported as ambiguous.
 - A failure that cannot be reproduced is a result: the task is blocked with the
   missing access named ([002](002-proof-of-work.md) §4,
   [050](050-stop-conditions.md) §4) or parked with the conditions, the root
@@ -109,20 +114,20 @@ driven.
 
 - The kernel counts attempts per hypothesis; an attempt is counted when its
   verdict is **rejected or inconclusive**. Two attempts on the same hypothesis
-  reject it: move to the next ranked one and do not patch the same one again.
-- The counter composes with [001](001-evidence-and-stopping.md) §5: the
-  per-signature no-new-evidence counter is checked first, a repeated failure
-  signature forces the layer change of
-  [001](001-evidence-and-stopping.md) §3 regardless of the hypothesis list, and
-  whichever counter fires first stops the local loop. The same failure is not
-  retried under a new hypothesis number.
+  reject that hypothesis: advance to the next ranked one; this rejection alone
+  does not stop the loop.
+- The loop stops only when **all ranked hypotheses are exhausted**, the
+  per-signature no-new-evidence counter of
+  [001](001-evidence-and-stopping.md) §5 fires (a repeated failure signature
+  forces the layer change of [001](001-evidence-and-stopping.md) §3 regardless
+  of the hypothesis list), or the global budget is spent. The same failure is
+  not retried under a new hypothesis number.
 - Re-opening a rejected hypothesis needs a recorded user decision and new
   evidence; the decision is logged with the task, so the count cannot reset
   silently.
-- When every hypothesis is rejected or inconclusive, or a counter fires, the
-  failure is no longer local: change the layer — the solution, the diagnosis,
-  the assumptions or the environment, the order or timing — then re-plan, then
-  stop ([001](001-evidence-and-stopping.md) §3,
+- When the loop stops, the failure is no longer local: change the layer — the
+  solution, the diagnosis, the assumptions or the environment, the order or
+  timing — then re-plan, then stop ([001](001-evidence-and-stopping.md) §3,
   [050](050-stop-conditions.md) §4). Continuing to edit after the stop is the
   failure the rule prevents.
 - Stopping reports what was tried, what was observed, which hypotheses remain
@@ -134,11 +139,13 @@ driven.
 - The repro becomes a regression test. The evidence packet records the failing
   test id and exit code *before* the change and the same id and exit code
   *after* it — red-green, not just green ([030](030-test-gaming.md) §2).
-- Test files are a protected path: a test that has to change is changed only
-  with an explicit approval and the `test-changed` flag with its reason, except
-  in a test-only task — writing the missing regression test of this section, or
-  a spec-backed expectation ([030](030-test-gaming.md) §1). Skipping, loosening
-  or deleting a test to get green is a test-gaming defect, not a fix.
+- Test files are a protected path: adding a **new** regression test (or a new
+  test case) from this repro record is permitted inside a debug task without
+  the `test-changed` approval gate (it carries the `test-added` flag); approval
+  is reserved for modifying or deleting **existing** test assertions,
+  fixtures or config — except a spec-backed expectation
+  ([030](030-test-gaming.md) §1). Skipping, loosening or deleting a test to
+  get green is a test-gaming defect, not a fix.
 - The verifier runs the checks itself from a clean checkout
   ([030](030-test-gaming.md) §2, [050](050-stop-conditions.md) §2); done needs
   every required check of the task class ([070](070-tool-selection.md) §2)
@@ -166,10 +173,15 @@ driven.
   re-run is never done.
 - The **root cause** is a separate claim with a status from
   [024](024-epistemic-status.md) §1: `verified` only by a kernel-recorded check
-  that the predicted observation occurred; `unverified` when the failure was not
-  reproduced or the fix was not re-run. The report states the task state, the
-  root-cause status and what was tried, so "fixed" is never a state the model
-  writes.
+  that the predicted observation occurred, **and** the verification record
+  explains how the observed result distinguishes the claimed cause from the
+  plausible alternatives (for example a broad workaround suppressing the
+  symptom is not proof of the cause); if the evidence only shows that the fix
+  works while the cause could be another explanation, the task may be `done`
+  with the root cause left `unverified`. `unverified` also when the failure was
+  not reproduced or the fix was not re-run. The report states the task state,
+  the root-cause status and what was tried, so "fixed" is never a state the
+  model writes.
 
 ### 8. Failure behaviour
 
@@ -182,13 +194,14 @@ driven.
   ([039](039-clarification-protocol.md) §1).
 - Flaky failure without a measured rate: report the rate over N runs and the
   config that set N; a single pass is not evidence.
-- Two attempts on the same hypothesis: reject it and move on; a re-open needs
-  the recorded user decision of §5.
-- A stop fires with work remaining: the report names which one — the stop
-  reason (budget) or the counter (no-evidence) of
-  [001](001-evidence-and-stopping.md) §5, or the per-hypothesis count of §5
-  here — lists the untested hypotheses, and takes only a user-approved next
-  step.
+- Two attempts on the same hypothesis: reject that hypothesis and advance to
+  the next ranked one (not a loop stop); a re-open needs the recorded user
+  decision of §5.
+- The loop stops with work remaining only when all hypotheses are exhausted,
+  the per-signature no-new-evidence counter of
+  [001](001-evidence-and-stopping.md) §5 fires, or the global budget is spent:
+  the report names which one, lists the untested hypotheses, and takes only a
+  user-approved next step.
 
 ### 9. Boundary
 

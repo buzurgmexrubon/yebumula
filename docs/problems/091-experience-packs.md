@@ -49,7 +49,9 @@ lesson stays quarantined until it is adopted here and re-verified.
   [052](052-memory-poisoning.md) §3, [077](077-extensions.md) §4).
 - **Not a skill.** A skill is a procedure the model invokes and that carries
   effects ([077](077-extensions.md) §1); a pack carries only a record of what
-  failed.
+  failed. **No executable test code travels in a pack**: the record carries the
+  verification specification (what to reproduce and what proves the fix); a
+  local regression test or guard is authored here from that specification.
 - **Not a domain knowledge pack.** A domain pack is domain-scoped, owned,
   eval-backed, and the one source for its domain
   ([089](089-domain-knowledge-packs.md) §1); its failure-mode catalogue says
@@ -125,10 +127,14 @@ lesson stays quarantined until it is adopted here and re-verified.
 - **Idempotent and atomic**: adoption is keyed by pack id, lesson id and
   digest, re-importing the same pack is a no-op, and each lesson is appended
   atomically — a crash leaves no partial record.
-- A guard is never imported as trusted code: an imported regression test enters
-  the normal review and merge gate ([030](030-test-gaming.md),
-  [033](033-merge-gate.md)), and a guard that cannot run in this environment
-  leaves the lesson advisory ([065](065-feedback-learning.md) §2).
+- A guard is never imported as trusted code: a locally authored regression test
+  from the imported verification specification enters the normal review and
+  merge gate ([030](030-test-gaming.md), [033](033-merge-gate.md)), and a guard
+  that cannot run in this environment leaves the lesson advisory
+  ([065](065-feedback-learning.md) §2).
+- A record past its `expiry` is imported only into quarantine/retired state: it
+  is not adopted as an active constraint until re-verified here; the expired
+  status is visible and a re-verification is required before use.
 - **Behaviour lives in typed fields** (a dead-end id, a guard id); free-text
   `fix` and `dead ends` remain data. The [052](052-memory-poisoning.md) §4 scan
   runs at import and at load, and imperative or override-shaped text never
@@ -160,7 +166,8 @@ lesson stays quarantined until it is adopted here and re-verified.
   unresolved conflict. Reported in the weekly review
   ([014](014-logging-and-weekly-review.md) §4), next to the lesson candidates
   and repeating patterns it already covers.
-- A lesson that does not reduce recurrence is revised or removed
+- A lesson that does not reduce recurrence is revised or retired/deactivated
+  (kept in the append-only ledger, excluded from active recall) — never deleted
   ([014](014-logging-and-weekly-review.md) §5,
   [065](065-feedback-learning.md) §5).
 

@@ -67,16 +67,23 @@ stable fingerprint, and a provenance rule for a diff audit.
   A small change has a small ledger. No project map yet: the audit builds one
   first and says so.
 - Each unit has a stable id, `<surface>:<boundary>:<class>`, and one state:
-  **examined** with its evidence (the entries of §3); **not_applicable** under
-  a waiver — reason, owner and expiry, and an expired waiver counts as not
-  examined; **deferred** with the reason, owner and expiry, and an expired
-  deferral reopens as not examined; **blocked** with the **blocker** named — a
-  condition outside the auditor's control (missing access, environment or
-  credentials) that prevents examining the unit. The states adapt
-  [090](090-production-readiness-audit.md) §2: its `found` is examined, its
-  `unknown` is blocked, its `N/A` is not_applicable; 090 reopens an expired
-  waiver as missing, here it counts as not examined. A unit with none of these
-  states is not examined, whatever the report says.
+  **examined** with its evidence; **not_applicable** under
+  a waiver — reason, owner, approver and expiry, and an expired waiver counts
+  as not examined; **deferred** with the reason, owner and expiry, and an
+  expired deferral reopens as not examined; **blocked** with the **blocker**
+  named — a condition outside the auditor's control (missing access,
+  environment or credentials) that prevents examining the unit. The states
+  adapt [090](090-production-readiness-audit.md) §2: its `found` is examined,
+  its `unknown` is blocked, its `N/A` is not_applicable; 090 reopens an expired
+  waiver by running the check, here it counts as not examined until re-run. A
+  unit with none of these states is not examined, whatever the report says.
+- **Ledger entry schema and clean-unit evidence.** A ledger entry is not a
+  finding record: a clean `examined` unit attaches typed evidence directly to
+  the ledger entry (the §3 types: `location`, `command`, `test`, `repro`) and
+  does not emit a REJECTED finding record. The minimum evidence for `examined`
+  is at least a `location` citing the inspected entry point and boundary
+  enforcement code, or a command/test output that proves the boundary holds;
+  "grepped for a pattern and found none" is not `examined`.
 - The ledger is written before findings are reported, and its scope is shown
   when the audit starts; a unit added later names what revealed it. The ledger
   is the audit's claim, and [092](092-security-finding-gate.md) §5's report is
@@ -140,18 +147,24 @@ stable fingerprint, and a provenance rule for a diff audit.
   security domain pack ([089](089-domain-knowledge-packs.md) §1) references it,
   and a new class is a new classset version (`classset v2`), never a free-text
   label.
-- The fingerprint is **`fp1:cs1:<class>:<path>:<sink>`**:
+- The fingerprint is **`fp1:cs1:<class>:<path>:<sink>:<sink-detail>`**:
   - **class** — one entry of classset v1;
   - **path** — the repository-relative POSIX path from the repository root,
     symlinks resolved, no `./` segment, no line numbers, case as on disk;
   - **sink** — the enclosing symbol (function, method, handler), or the
-    declaration name when there is none.
+    declaration name when there is none;
+  - **sink-detail** — the sink differentiator: the target callee/API symbol or
+    normalized sink expression (for example `db.query`, `res.send`, `eval`),
+    disambiguating two defects of the same class inside one function. If two
+    distinct sinks still normalize identically, an explicit discriminator
+    suffix is required rather than sharing a fingerprint.
 - Each component is percent-encoded (RFC 3986), so a `:` inside a path or a
   symbol such as `auth::check` cannot collide with the separators.
-- The scheme is versioned by its `fp` number, which is the classset version. A
-  new classset or a change to the normalization is a new scheme (`fp2`), the
-  audit states which version it used, and fingerprints of different versions
-  are never compared.
+- **`fp<N>` and `cs<M>` version independently.** `fp` versions the fingerprint
+  structure and normalization; `cs` versions the classset. A new classset is
+  `cs2` without forcing `fp2`; fingerprints with the same `fp` version compare
+  across classset versions when the `<class>` token itself is unchanged; a
+  normalization change alone is `fp2` and never compared with `fp1`.
 - The same defect keeps its fingerprint across edits and reformatting; a
   changed sink or path is a new fingerprint that names what changed.
 - **Identity rules:** the record **id** is scoped to one report and must be

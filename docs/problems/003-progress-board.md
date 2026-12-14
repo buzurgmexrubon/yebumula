@@ -87,7 +87,8 @@ details only in logs.
   frees, so nothing is silently omitted. Each question states its basis, its
   main risk and what would change the recommendation
   ([010](010-recommendation-and-decision.md) §2). `ok` accepts every
-  recommended option among the questions shown in the current round; unshown
+  recommended option among the questions shown in the current round, except
+  irreversible questions, which always need an explicit `1a`/`1b`; unshown
   questions stay open. `1a` or `2b` resolves; a reply that matches no open
   question prints the open list and is never guessed into an answer
   ([088](088-question-interface.md) §2). `Qoldi: yo'q` is written only when

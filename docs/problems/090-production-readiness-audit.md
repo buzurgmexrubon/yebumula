@@ -38,13 +38,18 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
 
 - A project declares one **profile** for its shape — API, WEB, BOT, APP, STATIC
   — and any **flags** for its risk: PAY (money moves), AI (model calls, cost,
-  untrusted output), PII (personal data). The pair selects the audit set; a
-  profile with no declared flags is audited for the base set only, and the
-  report says so.
+  untrusted output), PII (personal data). The pair selects the audit set; an
+  explicit empty flag set (`flags: []` / `flags: none`) is audited for the base
+  set only, and the report says so — it is not the same as an omitted flags
+  field.
 - **Feature mode** runs the items for the areas a change touches, as part of
   the merge-gate review ([033](033-merge-gate.md) §1): the reviewer records the
   result, and a touched area with no record is not merged. A gap is a finding
-  in the diff, not a note in a document.
+  in the diff, not a note in a document. Areas are mapped to items by declared
+  path-glob rules and item tags; behavioral checks that need a live environment
+  (query plans on production volumes, restore drills) belong to audit mode or
+  post-deploy verification and are `unknown` with that reason in pre-merge
+  feature mode, not silently green.
 - **Audit mode** runs the full set for the profile and flags, on demand or on a
   schedule. Its access to the audited project is read-only — it never edits
   code, config or data. Its only writes are the audit record: the append-only
@@ -72,21 +77,28 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   credentials. Unknown is never reported as found, and it is listed with the
   reason ([049](049-migration-safety.md) §1 labels a user-supplied dump the
   same way).
-- **N/A needs a waiver**: the reason, the approver and an expiry
-  ([050](050-stop-conditions.md) §1). An expired
-  waiver reopens the item as missing until renewed — a waiver is a dated
-  finding, not a checkbox. The waiver is recorded as a decision line in the
-  project memory — date, item, reason, owner, expiry — so it survives sessions
-  and is struck through when superseded, never deleted
+- **N/A needs a waiver**: reason, **owner** (accountable for renewal/
+  remediation) and **approver** (who grants the waiver), and an expiry
+  ([050](050-stop-conditions.md) §1; the same person only when stated). An expired
+  waiver does not fabricate `missing`: the scanner immediately runs the item's
+  check to determine its true state (`found`, `missing` or `unknown` with
+  output/reason); until that check runs the item is `unknown` with reason
+  `waiver-expired, check pending` — a waiver is a dated finding, not a
+  checkbox. The waiver is recorded as a decision line in the project memory —
+  date, item, reason, owner, approver, expiry — so it survives sessions and is
+  struck through when superseded, never deleted
   ([010](010-recommendation-and-decision.md) §5,
   [019](019-cross-session-memory.md) §4). The decision id **is** the waiver id;
-  the waiver's shape is [050](050-stop-conditions.md) §1's — reason, approver,
-  expiry. READINESS.md and the finding record store that id and the expiry,
-  looked up by id; the reason and approver stay in the decision line.
+  READINESS.md and the finding record store that id and the expiry, looked up
+  by id; the reason, owner and approver stay in the decision line.
 - The record for a finding carries the item id, the state, the evidence
   reference, the time, the profile and flags and the waiver if any
   ([031](031-audit-trail.md) §3). A record with state `found` and an empty
-  evidence field is invalid and rejected at write time.
+  evidence field is invalid and rejected at write time. READINESS.md in the
+  repository stores redacted summaries, hashes and pointers to the
+  access-controlled artifact log — never raw command output, schemas, query
+  plans or PII ([009](009-local-storage.md) §3); raw evidence stays in the
+  redacted artifact store.
 
 ### 3. Ranking: consequence first, mechanically
 
@@ -94,7 +106,7 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   **security/privacy**, then **money**, then **outage**, then **polish**.
 - Flags do not reorder classes; they add items and mark their class as
   **launch-blocking**: PAY adds money items and blocks a launch while one is
-  open, PII does the same for security items, AI for cost and outage items. A
+  open, PII does the same for security items, AI for money and outage items. A
   flag never lowers a class.
 - Ties break by blast radius ([058](058-destructive-shortcuts.md) §2) and
   expected load, not by the agent's taste.
@@ -137,8 +149,9 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   re-run, output attached) `→ closed`. A closed item reopens on any trigger
   that touches it.
 - READINESS.md is append-only per audit: date, profile, flags, item states,
-  evidence references, waiver decision ids and their expiry. An audit is not
-  edited after the fact; a new audit supersedes it.
+  sanitized evidence summaries/hashes and pointers, waiver decision ids and
+  their expiry. Raw outputs never enter the repository file (§2). An audit is
+  not edited after the fact; a new audit supersedes it.
 - A waiver is renewed with a reason and an approver, never copied forward
   silently.
 
@@ -148,9 +161,13 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   inferred from the repository alone.
 - A check errors: `unknown`, not `missing` — the item is not failed without
   evidence.
-- An expired waiver: the item reopens as `missing`; the report names the waiver
-  and its owner.
-- No declared profile or flag: the audit stops and asks; it does not pick one.
+- An expired waiver: the scanner runs the item's check immediately to determine
+  `found`/`missing`/`unknown` (until then `unknown` with reason
+  `waiver-expired, check pending`); the report names the waiver, its owner and
+  approver.
+- No declared profile, or the flags field is omitted: the audit stops and asks;
+  it does not pick one. An explicit empty flag set (`flags: []`/`none`) proceeds
+  with the base set.
 - A record that claims `found` or `missing` with no evidence is malformed and
   rejected at write time; an item with no check defined is `unknown`, not a
   rejected record.
@@ -161,11 +178,14 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
 
 ### 7. Measurement and boundary
 
-- Metrics: items by state per audit, evidence coverage (found with evidence /
-  found), waiver count and expiry, time to fix by consequence class, false
-  positives per profile, re-audits by trigger, and incidents on waived items
+- Metrics: items by state per audit, verified-behaviour coverage
+  (`(found + missing) / total items`, tracking how much escapes `unknown`),
+  count of malformed records rejected at write time, waiver count and expiry,
+  time to fix by consequence class, false positives per profile, re-audits by
+  trigger, and incidents on waived items
   ([014](014-logging-and-weekly-review.md) §4,
-  [022](022-measuring-real-benefit.md) §1).
+  [022](022-measuring-real-benefit.md) §1). `found with evidence / found` is
+  not used: write-time validation makes it always 1.
 - Targets: no `found` without evidence; no `N/A` without a live waiver; every
   asked question carries a check and a failure sentence; a profile's audit is
   reproducible from its record.

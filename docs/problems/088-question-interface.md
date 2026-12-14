@@ -63,8 +63,11 @@ does when a reply matches nothing.
 
 - `1a 2b` answers question 1 with option a and question 2 with option b.
   Case-insensitive: `1A` is valid.
-- `ok` means **every recommended option in the current open list**, nothing
-  more. With no open questions, `ok` consents to nothing that was not asked.
+- `ok` means **every recommended option among the questions shown in the
+  current round**, nothing more, and matches only when `ok` is the entire
+  trimmed message. With no open questions, `ok` consents to nothing that was
+  not asked. **Irreversible questions are excluded from bulk `ok`** — they
+  require an explicit `<number><letter>` answer even when recommended.
 - A partial answer is partial: `1a` answers question 1 and leaves 2 and 3
   open; the unanswered questions are not defaulted.
 - Free text is bound to a question explicitly: `1: <text>`. This holds for one
@@ -102,8 +105,10 @@ does when a reply matches nothing.
   log: the question verbatim, the answer verbatim, and what was applied. A
   changed answer is a new entry that supersedes the old one; old entries are
   never edited.
-- The open list is capped at ten items. A round end that leaves more open than
-  that is consolidated before further work.
+- The open list is capped at ten items in the injected view; beyond ten, the
+  overflow is kept in STATUS.md with the same numbers and shown in the next
+  round as capacity frees — never silently omitted. A round end that leaves
+  more open than that is consolidated before further work.
 - **Ownership split with the planned 019 amendment:** 088 defines the question
   shape, the reply grammar and the parser; the 019 amendment defines storage
   and injection order (curated memory, open questions first, the answer-log

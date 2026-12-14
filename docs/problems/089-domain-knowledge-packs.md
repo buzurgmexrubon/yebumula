@@ -94,15 +94,18 @@ check, and how a skill is proven, updated and retired.
 
 ### 3. A checklist maps to checks, or it is advisory
 
-- Every checklist item names a concrete check: a test, an analyzer rule, a
-  review question, or a runtime assertion. An item with no check is marked
-  **advisory**, excluded from coverage, and cannot satisfy an item that blocks
-  a merge.
+- Every checklist item names a concrete check of an accepted kind:
+  **executable** (test, analyzer rule, runtime assertion, command) or
+  **recorded** (a review question with a gate record such as
+  [092](092-security-finding-gate.md)). An item with no check of an accepted
+  kind is marked **advisory**, excluded from coverage, and cannot satisfy an
+  item that blocks a merge.
 - The checklist and the pack's item registry are cross-checked in CI: a skill
   without checklist rows or a row without a skill fails the check, and so does
-  a concrete item not linked to an executable check — the coverage-drift failure
-  the plugin displayed (22 skills, 19 rows) plus the all-advisory checklist it
-  could not catch.
+  a concrete item not linked to a check of an accepted kind — the
+  coverage-drift failure the plugin displayed (22 skills, 19 rows) plus the
+  all-advisory checklist it could not catch. A review-question item counts
+  toward coverage only through its gate record.
 - A review of a change in the domain runs the pack's checklist; a skipped item
   is an explicit waiver with a reason and its own record
   ([033](033-merge-gate.md) §2).
@@ -138,9 +141,11 @@ check, and how a skill is proven, updated and retired.
   predicate
   and the automatic evidence are defined in
   [022](022-measuring-real-benefit.md) §8. A new version inherits proven only
-  when none of the fact ids its proof rested on changed — computed from the
-  use events, not declared; otherwise it starts at `tried`, and the earlier
-  proof stays attached to its own version.
+  when there is zero semantic change in both the referenced fact ids and the
+  checklist/pattern rules exercised during those uses — computed from the use
+  events, not declared; otherwise it starts at `untested` (not `tried`) until
+  its first actual run, and the earlier proof stays attached to its own
+  version.
 - A pack that no eval can measure — process only — is proved or not by the
   real-use state alone ([022](022-measuring-real-benefit.md) §8) and is never
   presented as eval-proven; with no real use it stays `untested` and cannot be
@@ -157,8 +162,11 @@ check, and how a skill is proven, updated and retired.
 - A scheduled weekly freshness check, owned by the pack owner
   ([014](014-logging-and-weekly-review.md) §4), re-reads each source when its
   window passes or the upstream version changes; a change opens an update, not
-  a silent edit. An unreachable source is reported as a gap and the fact drops
-  to **unverified**, never silently kept ([045](045-source-trust.md) §6).
+  a silent edit. An unreachable source is retried with backoff and a grace
+  period (unreachable across N consecutive checks or 72 hours, configurable)
+  before the fact drops to **unverified**; during the transient outage the
+  recorded source snapshot is relied on and the fact is reported as
+  unverified-source-available rather than blocked
 - A fact contradicted in practice becomes a failure mode and a regression case
   in the pack, not a quiet correction ([011](011-learning-from-failures.md)).
 - A pack for an unsupported version is marked **superseded** with its
@@ -182,10 +190,13 @@ check, and how a skill is proven, updated and retired.
 - A pack contains an instruction (change a rule, grant, install something):
   treated as injected content, refused and reported
   ([045](045-source-trust.md) §5).
-- A pack with no eval and no real use, or with no owner: `untested`, and the
-  gap is visible in the inventory, not hidden. A missing eval is shown as an
-  eval gap even when real use exists, and such a pack is never called
-  eval-proven ([022](022-measuring-real-benefit.md) §8).
+- A pack with no eval and no real use, or whose owner has become unassigned
+  (for example a team departure), enters a degraded `orphaned`/`untested`
+  state: the gap is visible in the inventory, not hidden, and the pack cannot
+  be updated without a new owner. A missing eval is shown as an eval gap even
+  when real use exists, and such a pack is never called eval-proven
+  ([022](022-measuring-real-benefit.md) §8). Initial creation and new updates
+  without a named owner are blocked in CI (§7).
 
 ### 7. Measurement and boundary
 

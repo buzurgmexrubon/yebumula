@@ -234,11 +234,12 @@ not real use. Transitions are rules, not judgement:
   [014](014-logging-and-weekly-review.md) §5) and only a human approves it.
   There is no override.
 - Each successful use event records the element ids the accepted change relied
-  on — a pack fact, a gate rule, a skill step. A new version inherits **proven**
-  only when none of the element ids the proof rested on changed; the comparison
-  is computed from the events, not declared. Otherwise the new version starts
-  at **tried** and earns proven from its own uses, while the old proof stays
-  attached to the old version.
+  on — a pack fact, a gate rule, a skill step, a checklist/pattern rule. A new
+  version inherits **proven** only when none of the element ids the proof
+  rested on changed; the comparison is computed from the events, not declared.
+  Otherwise the new version starts at **untested** until its first actual run
+  and earns proven from its own uses, while the old proof stays attached to the
+  old version.
 
 Evidence is automatic and the state is derived:
 
