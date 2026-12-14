@@ -50,8 +50,14 @@ For every new dependency the planner or worker must state, as evidence:
 The kernel verifies this mechanically before the card is shown:
 
 - the exact name and version exist in the registry;
-- registry metadata links a repository whose owner and name match what the model
-  claimed;
+- **provenance is checked bidirectionally**: registry metadata links a
+  repository whose owner and name match what the model claimed, and the
+  upstream repository itself evidences the package — a provenance attestation
+  (npm provenance / Sigstore / Trusted Publishers) or the package name in the
+  upstream manifest/releases. Registry metadata is a user-supplied string and
+  is not proof: a registry-declared link to an unrelated repository is flagged
+  as unverified on the card and blocks auto-approval; a mismatch is a hard
+  stop (§5);
 - first-published date, maintainers, download count and deprecation status are
   collected and displayed;
 - presence of lifecycle or install scripts is flagged;
@@ -79,9 +85,12 @@ source, approver, date and reason. Reusing an approved exact version and
 integrity is free: no new prompt. Any change of version, integrity or source is
 a new approval.
 
-All new dependencies of a plan are batched into one manifest section and
-approved once ([013](013-permissions-and-approvals.md) §3) — the policy must not
-reintroduce approval fatigue.
+All new dependencies of a plan are batched into one manifest section
+([013](013-permissions-and-approvals.md) §3) — the policy must not reintroduce
+approval fatigue — but the batch shows **one card per dependency**, each
+individually rejectable; an item flagged for 404 history, lifecycle scripts or
+unverified provenance needs a separate acknowledgement and is never covered by
+a blanket "approve all".
 
 ### 4. Executing the install safely
 
@@ -90,9 +99,14 @@ reintroduce approval fatigue.
   the registry hosts already in the project policy. No other host is reachable
   during install.
 - Lifecycle and install scripts are disabled by default (`--ignore-scripts` or
-  the ecosystem equivalent). If a package cannot work without them, the script
-  body is shown and approved separately, then run in the sandbox with no
-  secrets, no network and no write access outside the dependency directory.
+  the ecosystem equivalent). The adapter interface abstracts "no arbitrary
+  install-time execution", not a specific flag: the pip adapter enforces
+  `--only-binary :all:` (wheels only), because pip has no `--ignore-scripts`
+  and an sdist can execute arbitrary build code; an sdist is inspected only in
+  isolation and built only under separate approval. If a package cannot work
+  without lifecycle scripts, the script body is shown and approved separately,
+  then run in the sandbox with no secrets, no network and no write access
+  outside the dependency directory.
 - The install environment receives no credentials from the secrets broker
   ([009](009-local-storage.md)); a registry auth token is mounted only for an
   explicitly allowed private registry.
@@ -106,10 +120,14 @@ reintroduce approval fatigue.
 - The lockfile is committed. The approved artifact and the executed artifact are
   then byte-identical; a range breaks that link between approval and execution.
 - Updating an approved dependency goes through the gate again when the version,
-  integrity or script set changes; a patch update with identical integrity
-  metadata may be reported rather than prompted, per config.
+  integrity or script set changes: a new version has a new tarball and a new
+  integrity hash, so no update is "identical". A weaker configurable exception
+  (same publisher, same script set, verified provenance) may be reported rather
+  than prompted only when the config enables it; it is off by default.
 - Fail closed: registry unreachable, metadata incomplete, or repository/name
-  mismatch means no install. The system reports the gap and stops.
+  mismatch means no install. A dependency without verified bidirectional
+  provenance is flagged on the card and requires explicit user acknowledgement
+  before install. The system reports the gap and stops.
 
 ### 6. Record and learn
 
@@ -125,7 +143,9 @@ reintroduce approval fatigue.
 ### 7. Boundary
 
 v1: the gate, card, ledger, sandboxed install and lockfile rules, with an npm /
-Node adapter first (D37) and an adapter interface for pip and other ecosystems.
+Node adapter first (D37) and an adapter interface for pip and other ecosystems
+(the interface guarantees no arbitrary install-time execution; pip runs wheels
+only unless an sdist is separately approved).
 No reputation-scoring model, no trust-by-download-count, no learned classifier,
 and no automatic substitution of a "close" name.
 

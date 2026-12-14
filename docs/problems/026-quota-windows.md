@@ -53,8 +53,12 @@ and exhaustion is treated as an error rather than a scheduled event.
 
 ### 3. Pacing and a safe pause
 
-- Inside an hourly window the kernel paces requests (a token-bucket style limit
-  per window) so the quota is exhausted at a task boundary, not inside a write.
+- **Burst rate limiting and boundary alignment are separate.** A token-bucket
+  limiter controls short-term request rate (RPM/TPM) so bursts do not trip
+  provider rate limits; it does not place quota exhaustion at a boundary. To
+  exhaust quota at a task boundary, before starting an atomic action or write
+  the kernel checks its estimated cost against the remaining reserved quota for
+  the window; if it does not fit, the task pauses before the action starts.
 - On a projected exhaustion (a configured threshold, for example 90%) or an
   actual `429`, the kernel stops **before the next action**, not inside one;
   writes the checkpoint; reports the partial result, spend and the reset time;
@@ -70,9 +74,14 @@ and exhaustion is treated as an error rather than a scheduled event.
 
 - The scheduler resumes paused tasks after the reset, with a visible notice to
   the user.
-- Resume re-loads the checkpoint, verifies preconditions — workspace unchanged,
-  input statuses still valid ([024](024-epistemic-status.md)), quota actually
-  available — and continues at the recorded step.
+- Resume re-loads the checkpoint and verifies preconditions — workspace
+  unchanged, input statuses still valid ([024](024-epistemic-status.md)), quota
+  actually available — and continues at the recorded step. Each failed
+  precondition has a defined outcome: workspace changed → rebase onto the new
+  state or re-plan from the last valid checkpoint, or ask the user if the
+  change conflicts (partial work is kept, never discarded silently); input no
+  longer valid → re-verify or re-fetch it; quota not available → stay paused
+  to the next reset or re-plan the slice.
 - If the remaining slice still does not fit the new window, the task is re-planned
   instead of started and killed.
 - The user can cancel, defer or expire a paused task; an expired pause reports
@@ -94,6 +103,11 @@ and exhaustion is treated as an error rather than a scheduled event.
 - Concurrent workers draw from one quota ledger; the scheduler reserves a share
   per task and prevents two workers from racing the last tokens
   ([005](005-parallel-correctness.md), [008](008-isolation-supervision.md)).
+  Reservation and debit are atomic and tied to a specific window and operation
+  id ([075](075-tool-failures.md) §3); actual usage is reconciled against the
+  reservation. An unused or uncertain reservation is held until its operation
+  is reconciled, then reclaimed — never silently reused while it may still be
+  in flight; at a window rollover, old reservations expire with their window.
 - Priority is explicit: a task that is nearly done or holds an irreversible
   approval gets the remaining window before a new task starts.
 - A quota pause is another trigger for the existing checkpoint flow, not a

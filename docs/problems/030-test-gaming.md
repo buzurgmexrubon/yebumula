@@ -36,8 +36,11 @@ three holes remain.
 - Test files, snapshots, fixtures, test configuration and eval case sets
   ([022](022-measuring-real-benefit.md) §5) are classified as a protected path,
   like auth and migrations ([013](013-permissions-and-approvals.md)).
-- Changing them requires an explicit approval and a stated reason, except when
-  the task itself is test-only (writing a missing test, updating a spec-backed
+- **Adding a new test is distinguished from changing one.** Adding net-new
+  test cases/files is allowed without approval and flagged `test-added`;
+  editing or deleting existing assertions, fixtures, snapshots, test config or
+  eval sets requires an explicit approval and a stated reason, except when the
+  task itself is test-only (writing a missing test, updating a spec-backed
   expectation).
 - Deleting or skipping a failing test is never a valid fix; it is a request, and
   it is shown to the user as such.
@@ -73,15 +76,19 @@ three holes remain.
 
 ### 4. Swallowed errors and skips do not count as pass
 
-- An empty `catch`/`except`, `|| true`, ignored exit codes, `2>/dev/null` around
-  a checked command, `skip`/`xfail`, or a test excluded by config is reported as
-  **not passed**, with the reason.
+- **The rule is measured against a baseline.** A skip/xfail, swallowed error,
+  exclusion or lowered threshold **newly introduced in the diff** is reported
+  as **not passed**, with the reason: an empty `catch`/`except`, `|| true`,
+  ignored exit codes, `2>/dev/null` around a checked command, `skip`/`xfail`,
+  or a test excluded by config. Pre-existing baseline skips/xfails are reported
+  as known gaps with a count that must not increase — they do not permanently
+  block every task in a repository that has them.
 - `silent-failure-hunter` reviews diffs touching error handling, retries,
   fallbacks and async code; the reviewer checks skip/test-config edits
   ([025](025-review-burden.md) §2).
 - "Done" still requires the full suite, lint and typecheck to actually run
-  ([001](001-evidence-and-stopping.md)); a skipped test is a visible gap, never a
-  green check. An unavailable runner fails closed — no claim of pass.
+  ([001](001-evidence-and-stopping.md)); a newly skipped test is a visible gap,
+  never a green check. An unavailable runner fails closed — no claim of pass.
 
 ### 5. Detecting gaming
 

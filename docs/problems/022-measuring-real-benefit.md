@@ -46,7 +46,11 @@ Report four things together, never as one weighted number:
 - **Human active time** — time the person actually spent: approvals and
   decisions, manual edits, corrections and interventions, prompt writing. Time
   the agent runs unattended is reported separately as wall-clock, never mixed
-  in.
+  in. It is measured at observable boundaries — terminal/UI focus, keystroke
+  activity windows with an idle timeout, and bounded phases (decision prompt
+  shown to answer; edit session) — never imputed from wall-clock. Gaps beyond
+  the idle timeout are excluded; when activity cannot be observed, the value
+  degrades to `unknown`, not an estimate.
 - **Agent cost** — from the cost ledger ([020](020-cost-control.md) §1), per
   accepted outcome.
 - **Quality** — rework within a fixed window, reverts, defects and review
@@ -135,8 +139,10 @@ eval record for both.
   or `unknown` per case, and the majority decides; a 2–1 split is recorded
   with the vote split and the dissenting reason; a majority of `unknown` —
   two or three — makes the case `unknown` and the claim insufficient
-  evidence. Averaging is forbidden: it hides exactly the case that was hard to
-  judge.
+  evidence; a 1–1–1 split (one pass, one fail, one unknown) has no majority
+  and is `unknown` too, with all three votes and reasons kept, and the
+  insufficient-evidence rule applies. Averaging is forbidden: it hides exactly
+  the case that was hard to judge.
 - **The record names everything that made the result.** It carries the eval
   set id and version; both arm identities (feature id and version, or
   "absent"/the previous version); the metric id and definition; the model id
@@ -194,11 +200,13 @@ models and MCP servers keep their own trust and version records
 twice here. The word is "feature", not "capability": capability names an
 OS-enforced grant ([060](060-capability-envelope.md)). A feature has a
 **recorded use** when the kernel logged its invocation during the attempt — a
-pack loaded, a gate that fired or blocked, a template used — and not when it
-was merely loaded or mentioned. A **successful use** is a recorded use whose
-task reached a verified, accepted outcome ([001](001-evidence-and-stopping.md)
-§1) and whose accepted-change evidence references the invocation; a failed or
-defect use is a recorded use without that success evidence. Only successful
+pack element explicitly read or retrieved through a tool call during
+execution, a gate that fired or blocked, a template used — and not when it was
+passively injected at session start or merely mentioned. A **successful use**
+is a recorded use whose task reached a verified, accepted outcome
+([001](001-evidence-and-stopping.md) §1) and whose accepted-change evidence
+references the invocation; a failed or defect use is a recorded use without
+that success evidence. Only successful
 uses record the element ids they relied on. A successful task therefore cannot
 credit a feature that did not contribute, while a failure still counts against
 the feature that was used.
@@ -208,8 +216,11 @@ States are scoped to id and version:
 - **untested** — no recorded use.
 - **tried** — at least one recorded use, successful or not.
 - **proven** — at least three **consecutive** successful uses since the last
-  failed or defect use, in two or more distinct projects, with the most recent
-  use successful.
+  failed or defect use, in two or more distinct projects (or in two or more
+  distinct bounded sub-areas/packages of a single repository when the user
+  works in one monorepo; a global-portability claim still requires distinct
+  projects), with the most recent use successful. Workspace-local features
+  need no cross-project proof unless global portability is claimed.
 
 "Successful" means the task reached a verified, accepted outcome
 ([001](001-evidence-and-stopping.md) §1); "it ran" is not a use, and a demo is

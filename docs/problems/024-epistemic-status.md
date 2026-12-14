@@ -50,8 +50,15 @@ verification event can. A missing or malformed status is treated as
 
 ### 2. Weakest-link propagation
 
-- The status of a derived result is the weakest status among its inputs, unless
-  an independent check verifies the derivation itself.
+- Rejected and superseded inputs are **inadmissible**, not a rank: a derivation
+  with one cannot be used as input to new work.
+- Among admissible inputs the rule is a total order: `verified` > `assumed` >
+  `unverified` (unverified is weakest). The status of a derived result is the
+  weakest input status, unless an independent check verifies the derivation
+  itself. So `assumed` + `unverified` → `unverified`.
+- An `assumed` result requires an explicit assumption declaration by the worker
+  and a scheduled check; propagation alone never creates `assumed` — a result
+  from assumed inputs without the declaration is `unverified`.
 - A summary, paraphrase or reformat of unverified input remains unverified.
 - Repetition and agreement never upgrade: several agents saying the same thing is
   one unverified claim with several authors, not several pieces of evidence.
@@ -71,6 +78,13 @@ verification event can. A missing or malformed status is treated as
 - If a step requires verified input and receives unverified input, the kernel
   blocks the step until a check runs. Checks go cheapest first: read the file,
   run the test, query the docs, ask the user.
+- **What asking the user confers.** A user's answer about a domain fact is
+  `assumed`, not `verified` — a user statement is not evidence — and it cannot
+  satisfy a `needs verified` step unless the contract explicitly allows
+  assumptions. What *is* verified is an authorized approval: when a user with
+  authority signs off a check or a high-risk effect, the kernel records that
+  approval event with the approver's identity, and that event is the verified
+  evidence of authority, not of the underlying fact.
 - Provisional work is allowed, but its output is marked unverified and cannot
   feed a high-risk effect.
 
@@ -116,7 +130,8 @@ verification event can. A missing or malformed status is treated as
   ([045](045-source-trust.md) §6).
 - Memory entries carry status, source and date; loading a memory keeps its
   status. A derived memory inherits the weakest input status; a stale source
-  becomes an assumption, not a fact.
+  reverts to `unverified` under the same invalidation transition as §5 —
+  `assumed` is assigned only through the explicit assumption flow.
 - Status transitions and provenance edges are logged
   ([014](014-logging-and-weekly-review.md)); a replay can reconstruct why a claim
   was trusted at the time.

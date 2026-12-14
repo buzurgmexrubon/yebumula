@@ -72,6 +72,9 @@ tool catalog" as a v1 pattern, but it has no problem document and no policy.
 - Servers connect lazily on the first approved tool use and disconnect after an
   idle period; a server that is installed but unused costs no context and no
   process.
+- Tool inspection and search are served from the local approved inventory
+  snapshot ([027](027-mcp-trust.md) §6) without spawning the MCP process; the
+  live drift check runs when the lazy connection is made at first execution.
 - Only approved tools appear in the index; the inventory snapshot and drift check
   from [027](027-mcp-trust.md) §6 apply.
 - A slow or hung server cannot block the catalog: connection attempts time out

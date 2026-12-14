@@ -58,9 +58,12 @@ follow:
 - Every merge or milestone runs an integration check before the parent is
   accepted: end-to-end test, build, contract check, migration on a copy. Local
   greens are not proof of composition.
-- Sampling is allowed only for low-risk repetitive leaves, with the sampling rule
-  and rate declared in the plan before execution. Irreversible changes are never
-  sampled.
+- **Every leaf gets its required external check and criterion-to-evidence
+  mapping**; what may be sampled is only the *additional* independent-verifier
+  pass on low-risk repetitive leaves, with the sampling rule and rate declared
+  in the plan before execution. A sampled (unverified-by-verifier) leaf is
+  recorded as `sampled`, never as individually verified; irreversible changes
+  are never sampled.
 
 ### 3. Structured handoff: artifacts, not summaries
 

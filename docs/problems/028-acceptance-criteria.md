@@ -47,9 +47,13 @@ For tier 1 and above, the task contract records:
 
 The contract is written to the task record and survives `/clear`
 ([012](012-context-budget-and-clearing.md)). The user approves it when the work
-is irreversible, expensive or genuinely ambiguous; for reversible low-risk work
-the agent may propose it and proceed, but it is still recorded
-([010](010-recommendation-and-decision.md) §1).
+is irreversible, expensive or genuinely ambiguous; a task arriving through a
+vague verb of §2's table counts as ambiguous and needs the user to confirm the
+translation before work — the agent may propose the contract, but it pauses
+for confirmation rather than proceeding, even when the change looks reversible.
+For other reversible low-risk work the agent may propose the contract and
+proceed, but it is still recorded ([010](010-recommendation-and-decision.md)
+§1).
 
 ### 2. Vague verbs have required translations
 
@@ -83,7 +87,10 @@ not a criterion.
 
 - The contract is fixed before implementation. A change to goal, target or
   guardrails is a new approval or a re-plan, never silent drift
-  ([015](015-plan-approval.md) §4).
+  ([015](015-plan-approval.md) §4). A superseded contract stays in the task
+  record with its evidence; if a target changes after evidence was collected,
+  the original result is reported separately from the outcome under the revised
+  contract — the revision never rewrites the earlier evidence.
 - Each acceptance check maps to evidence from the verifier
   ([023](023-error-compounding.md) §5). A criterion with no evidence is not
   met.
@@ -101,6 +108,11 @@ not a criterion.
 - **Tier 2+**: the contract is the input to the plan
   ([015](015-plan-approval.md)); the plan's tasks each carry their own check
   ([004](004-small-steps.md)).
+- **The tier follows reversal cost and blast radius, not line count**: a
+  one-line config flag, migration or public API rename can be high-risk. The
+  tier definition and its kernel computation are
+  [070](070-tool-selection.md) §2; the chosen tier is stated and visible to the
+  user, and uncertain classification defaults upward.
 - The rule is not "a document for every task"; it is "never start with an
   undefined done". The amount of formality scales with reversal cost.
 

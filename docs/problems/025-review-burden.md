@@ -45,7 +45,10 @@ But none of that bounds the **review** itself. Three holes remain:
   outputs ([024](024-epistemic-status.md)). Each evidence item is identified by
   its envelope ([002](002-proof-of-work.md) §3); a packet whose envelope is
   inapplicable is not evidence ([050](050-stop-conditions.md) §2). The packet
-  is an entry in the gate manifest ([033](033-merge-gate.md) §1).
+  is an entry in the gate manifest ([033](033-merge-gate.md) §1). Its objective
+  fields — diff stats, test results, status labels, links to raw logs — are
+  assembled deterministically by the tooling, not summarised free-form by the
+  worker; the worker's prose is commentary beside them.
 - The packet is written for a non-expert: one screen, no raw transcript.
 
 ### 2. Automation before the human gate
@@ -66,14 +69,20 @@ But none of that bounds the **review** itself. Three holes remain:
 
 - Every finding is classified: **blocking** (correctness, security, requirement),
   **important**, or **nit**. Only blocking findings stop the change; nits are
-  batched or deferred and never reopen a verified change.
+  batched or deferred and never reopen a verified change. **Important**
+  findings do not stop the change on their own: an important finding is fixed
+  in the same round if a blocking finding already returns the change; otherwise
+  it becomes a tracked follow-up task before merge, with an owner — never
+  silently dropped.
 - At most two review rounds per change (configurable): round one returns
   findings, round two verifies the fix. Unresolved findings then go to a
   replan or an escalation with options — never to a third round.
-- If measured review plus fix time exceeds writing time for a task, the approach
-  or the diff size is wrong: the task returns to the planner
+- If measured review plus fix time exceeds a budget tied to the change's diff
+  size or risk class (or the expected human baseline), the approach or the
+  diff size is wrong: the task returns to the planner
   ([001](001-evidence-and-stopping.md) §5, [004](004-small-steps.md)), instead of
-  pushing the same change harder.
+  pushing the same change harder. Review time is compared with the expected
+  human baseline, not with agent writing time.
 - A review budget is part of the task contract ([001](001-evidence-and-stopping.md)
   §6); exhausting it stops the task with a checkpoint and a report
   ([020](020-cost-control.md) §3), not with an unfinished review loop.
@@ -84,8 +93,13 @@ But none of that bounds the **review** itself. Three holes remain:
   [023](023-error-compounding.md) §4): the worker cannot approve its own change,
   and the verifier cannot edit. Findings are structured records with severity and
   evidence, not free-text opinions.
-- A re-review covers only what changed since the last reviewed revision; an
-  unchanged part that was already verified is not re-read.
+- A re-review covers what changed since the last reviewed revision plus its
+  callers and dependents where behaviour can change; an unchanged part that was
+  already verified by every required pass is not re-read. Any part that has not
+  yet passed a required pass is reviewed under that pass in the next round —
+  incremental scope never skips a pass that never ran. Automated gates rerun in
+  full on each revision; the worker's evidence packet lists any unchanged
+  region the diff is expected to affect.
 - A reviewer's approval must map each success criterion to evidence
   ([015](015-plan-approval.md), [023](023-error-compounding.md) §5); a missing
   mapping is a rejection, not a courtesy pass.
@@ -135,9 +149,10 @@ But none of that bounds the **review** itself. Three holes remain:
 ### 7. Boundary
 
 v1: size budget, evidence packet, automated gates before human review, severity
-classes, the two-round limit, incremental re-review, and review-time logging. No
-learned reviewer, no automatic code-review model as the only gate, and no
-enterprise review-queue integration.
+classes, the two-round limit, the two-pass review (spec then code quality), the
+conditional architecture/readiness pass, incremental re-review, and review-time
+logging. No learned reviewer, no automatic code-review model as the only gate,
+and no enterprise review-queue integration.
 
 ## Rationale
 
