@@ -86,20 +86,18 @@ Rules:
 
 Superseded by [072](072-task-lifecycle.md) §1: the lifecycle, its states and its
 transition gates now live there. The states below are kept only for the
-evidence rules in §3.
-
-`todo → in_progress → blocked → verifying → done | failed`
-
-- `blocked`: waiting for approval or an external dependency.
-- `verifying`: evidence has been collected and the kernel is checking it.
-- Only the core performs transitions.
+evidence rules in §3 and are no longer a second state list.
 
 ### 5. Boundaries
 
 - A one-step task gets one success criterion with the full §3 evidence fields
   for that criterion; it does not get a bundle of several criteria.
 - A hard task or a retry gets the full evidence per criterion.
-- The kernel stays small and trusted; checkers are code, not model judgments.
+- The kernel stays small and trusted; acceptance checks are deterministic code,
+  not model judgments. A model-based independent verifier or security finding
+  verifier is a separate semantic check under [023](023-error-compounding.md)
+  §5 and [092](092-security-finding-gate.md), never a deterministic acceptance
+  checker and never the sole evidence for a deterministic criterion.
 
 ### 6. Security
 

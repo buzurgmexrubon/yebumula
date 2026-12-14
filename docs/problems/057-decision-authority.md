@@ -106,7 +106,12 @@ Fixed by the kernel; a project policy may extend it but never shrink it:
 - goal and acceptance changes, breaking API or compatibility changes;
 - legal, compliance and data-retention decisions.
 
-Anything ambiguous maps to the user.
+Anything ambiguous maps to the user. **Hard denials differ from waivable
+checks**: a safety invariant, the never-delegated list, a non-waivable gate
+(correctness/security, [076](076-model-upgrades.md) §4) and a denied
+security/destructive action cannot be waived in-session or by approval; the
+separate, waivable checks (manifest items, docs, budget caps) follow
+[050](050-stop-conditions.md) §1's waiver shape.
 
 ### 5. What happens at the boundary
 

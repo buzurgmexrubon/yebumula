@@ -49,8 +49,10 @@ unverified, not accepted.
 
 - A performance-critical change measures the current state first (baseline) and
   the changed state after, with the same benchmark, dataset and environment.
-- A single run is not a benchmark: repeat, report the distribution (p50/p95) and
-  record the environment fingerprint
+- A single run is not a benchmark: repeat, report the distribution (p50/p95),
+  record the environment fingerprint and predeclare the workload, sampling plan
+  and acceptance threshold before the run — noise or a workload change never
+  decides a pass
   ([050](050-stop-conditions.md) §2,
   [071](071-test-environment-mismatch.md) §3).
 - A claim without a measured benchmark is `unverified`

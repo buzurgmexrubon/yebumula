@@ -52,7 +52,10 @@ left routing out of scope. This document is that missing routing policy.
 The map is configuration, not code: the user can override a role for a task, and
 the override is recorded as a decision
 ([010](010-recommendation-and-decision.md) §4). A role never chooses its own
-model.
+model. The role map and the tier routing of [070](070-tool-selection.md) §2 are
+one policy: the tier sets the process floor and default model cost class, the
+role map sets provider diversity, and a mandatory independence requirement
+overrides the cost default ([037](037-multi-agent-coordination.md) §1).
 
 ### 3. What makes a review independent
 
@@ -80,6 +83,11 @@ model.
 - Every cross-provider call is an egress event and is logged
   ([031](031-audit-trail.md)); the report says which provider saw which data.
 - No silent fallback to a provider that was not approved for the data class.
+- **Per-provider credentials** are separately scoped, stored and rotated (a
+  credential per provider, least privilege, short-lived); the broker's
+  per-provider scope is defined in [009](009-local-storage.md) §3 and
+  [036](036-agent-as-attack-surface.md) §2, so one provider's key never opens
+  another.
 
 ### 5. Cost, versions and failure
 
@@ -89,8 +97,12 @@ model.
 - Model and provider versions are pinned and recorded
   ([034](034-update-policy.md)); an upgrade is a change with its own review.
 - A provider outage: defer or stop, or use a configured and approved fallback
-  ([020](020-cost-control.md) §6). Silent switching changes cost, quality and
-  privacy, and hides the cause of a failure.
+  ([020](020-cost-control.md) §6) only when every eligibility condition holds:
+  quota available, user-approved provider change, data class allowed, offline
+  mode respected, model qualified for the class, and mandatory independence
+  satisfied ([026](026-quota-windows.md) §5, [082](082-local-models.md) §3); if
+  any fails, stop and ask. Silent switching changes cost, quality and privacy,
+  and hides the cause of a failure.
 - The audit record carries the model identity for every author and verifier,
   so a decision can be attributed to a version, not to "the AI".
 

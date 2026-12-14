@@ -94,9 +94,12 @@ out to be the wrong runtime.
 
 ### 5. Platform matrix
 
-- CI runs the suite on the latest Node LTS for ubuntu, macos and windows.
+- The supported host matrix (OS, architecture, runtime and dependency
+  combinations) is declared in the distribution docs; CI runs the suite on the
+  latest Node LTS for ubuntu, macos and windows.
 - The core and its fakes run everywhere; each native adapter has one real
-  smoke test per platform.
+  smoke test per platform, and release artifacts are smoke-tested in a clean
+  consumer environment for each matrix entry ([033](033-merge-gate.md) §1).
 - Windows uses ConPTY through `node-pty`'s prebuilds. If the native stack does
   not hold on Windows, the fallback is a decision with evidence — for example
   a Go or Rust kernel behind the same adapter interfaces — not an unstated

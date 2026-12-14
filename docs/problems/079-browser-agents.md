@@ -72,7 +72,13 @@ actions require approval.
 
 ### 4. Actions are classified before they are taken
 
-- Read and navigation are free within the allowlist.
+- Read-only inspection is free within the allowlist. **Navigation is not
+  categorically free**: loading a destination can issue page-initiated requests
+  (analytics, tracking, background fetches) and change remote state, so
+  navigation is enforced at the request level — every request the page issues
+  (script and background traffic included) goes through the origin allowlist
+  and effect classification, and the engine's unsupported request paths are
+  disabled. Navigation to an effectful endpoint follows its effect class.
 - Effectful actions — click, type, submit, upload, download, purchase, send,
   post, delete — are classified by effect class
   ([058](058-destructive-shortcuts.md) §1) before the action, not after.

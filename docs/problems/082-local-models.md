@@ -97,7 +97,10 @@ what hardware it needs, and what happens when it is not good enough.
 
 - Local inference is the default for data classes that may not leave the
   machine; no prompt, file or embedding goes to a cloud provider without the
-  approval required by [044](044-provider-diversity.md) §4.
+  approval required by [044](044-provider-diversity.md) §4. Locality is
+  verified, not assumed: the outbound payload and destination of every call —
+  including eval, shadow and audio inputs — are checked at the broker/proxy
+  against the task's data class and the provider's approved endpoint.
 - The audit record names the provider, the model and the locality for every
   call ([031](031-audit-trail.md) §1–2), so "where did this data go" is a query,
   not a guess.

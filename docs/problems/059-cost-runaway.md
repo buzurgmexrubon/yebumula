@@ -65,6 +65,11 @@ sunk-cost rule, and attribution of avoidable spend.
   spend from the trailing 24h rate). A project or organization over trajectory
   pauses new task admission and unattended runs, and raises one alert; attended
   work continues within the remaining cap.
+- **Admission is one atomic transaction**: parent/organization budgets, provider
+  quota windows, worker limits, coordination capacity and task eligibility are
+  checked and reserved together; if any fails, none is committed and no partial
+  reservation is stranded ([020](020-cost-control.md) §2,
+  [026](026-quota-windows.md) §6).
 - Unattended runs default to stricter caps than attended ones; a run with no
   human present cannot spend the project's remaining budget in one night.
 - Raising any cap requires an explicit approval that shows spent, remaining and
@@ -74,7 +79,10 @@ sunk-cost rule, and attribution of avoidable spend.
 ### 3. Verified progress is the only progress
 
 - A progress event is a passed acceptance check or a verified step. A new diff,
-  a token, an audit run or a new error signature is **not** progress.
+  a token, an audit run or a new error signature is **not** progress. A
+  diagnostic observation that narrows the hypothesis resets the no-new-evidence
+  counter of [001](001-evidence-and-stopping.md) §5 as experiment evidence, but
+  it is not a verified step and does not count as verified progress here.
 - The verified-progress ledger records, per attempt, its cost and the progress it
   produced; the ratio is the cost per verified step.
 - **Convergence gate**: track blocking findings by count and severity, and the

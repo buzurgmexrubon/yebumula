@@ -83,14 +83,24 @@ same apology, again.
 
 - The ledger is the record ([011](011-learning-from-failures.md)); the curated
   memory is the long-term store ([019](019-cross-session-memory.md)).
+- **One promotion path**: observed failure or imported lesson → lesson record
+  (scope, expiry, evidence) → local verification → scoped approval → guard
+  artifact activation → retirement. Each step is a recorded event; an imported
+  lesson stays quarantined/assumed until locally verified, and only a verified
+  lesson activates a guard. An active guard is bound to the lesson id and
+  version it implements; when the lesson is expired, superseded or retired, the
+  guard is disabled unless an independent justification is recorded.
 - Behaviour changes only through artifacts: a context-pack constraint, a
   regression test, a deny-list entry for a dead end, or a decision rule.
 - A lesson that changes no artifact is a note, and the system says so.
 
 ### 5. Measurement
 
-- Recurrence rate by signature, time to recurrence, lesson hit rate (recalled
-  and applicable), blocked dead-end retries and corrections per task class;
+- Recurrence rate by signature measured against **eligible exposures** (tasks
+  matching the lesson signature and scope after its activation date, not raw
+  counts over a changing task mix), time to recurrence, lesson hit rate
+  (recalled and applicable), blocked dead-end retries and corrections per task
+  class;
   reported in the weekly review
   ([014](014-logging-and-weekly-review.md)).
 - A recurrence after a lesson was marked enforced is a process failure

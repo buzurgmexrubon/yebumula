@@ -61,7 +61,10 @@ The guard files are a single source-of-truth list
   write them;
 - the extension and MCP allowlists and their pinned versions
   ([077](077-extensions.md) §5, [027](027-mcp-trust.md)): written out of band
-  by the user, never by the agent.
+  by the user, never by the agent;
+- the project policy file ([013](013-permissions-and-approvals.md) §2), the
+  audit/log directory and its index/checkpoint files
+  ([031](031-audit-trail.md) §3–§4): never writable by the agent.
 
 A directory that contains these files is protected for move, copy and delete:
 `mv .claude .claude.bak` disables exactly as effectively as editing one file.
@@ -95,8 +98,10 @@ file, a protected change (§3 below).
   protected path (`ln -s`/`ln`) is blocked like a write to it.
 - Anything opaque — a path built from a variable, a shell fed by a pipe or
   here-string, wrapper nesting too deep, a glob in a directory component — is
-  treated as a possible protected write and asks. Unknown is not allowed
-  ([013](013-permissions-and-approvals.md) §8).
+  treated as a possible protected write and **denied as unknown**; the prompt
+  asks for clarification or a concrete patch, not executable approval
+  ([087](087-enforcement-accuracy.md) §4, [013](013-permissions-and-approvals.md)
+  §8). The operation stays denied until its target and change can be evaluated.
 - Read-only use stays free only for commands that cannot execute project code
   or mutate state: `cat`, `grep`, `jq .`, `shellcheck`, `git diff`. `git add`
   is not read-only (it mutates `.git/index`); working-tree-mutating git

@@ -216,6 +216,11 @@ edit, not from the first push.
 - A branch deletion whose safety cannot be verified — merged state unknown, a
   request or tracking state unreadable: no deletion; the branch is reported
   with what could not be checked.
+- A forced rewrite or squash merge after review: the provenance chain records
+  the reviewed diff hash, the provider's merged head SHA and the final default
+  branch commit, linked in the audit log, so a rewritten commit cannot stand
+  in for an unreviewed one ([033](033-merge-gate.md) §2,
+  [063](063-git-and-log.md) §2).
 
 ### 10. Boundary
 

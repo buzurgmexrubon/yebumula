@@ -22,7 +22,8 @@ is actually in.
 ### 1. A project identity, recorded
 
 - The task records the project identity: the git root, the remote URL (or a
-  project id) and the expected path.
+  project id), the checkout/clone path, the linked worktree path if any, and
+  the task's branch; the full mapping is [007](007-workspace-hierarchy.md) §2.
 - The identity is set at session start and shown in the UI: project name, root
   and remote. It is validated against prior workspace/project registrations
   ([007](007-workspace-hierarchy.md)); a session starting in an unrecognized

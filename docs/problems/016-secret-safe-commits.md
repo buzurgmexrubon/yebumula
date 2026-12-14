@@ -40,7 +40,10 @@ or on a hook the project may not have installed?
   ([060](060-capability-envelope.md) §1), which runs this scan before the
   commit object exists. Every push the agent performs passes the same scan
   over the exact objects being pushed; no environment override or hook setting
-  can disable it, and an unverified commit object is refused before push.
+  can disable it, and an unverified commit object is refused before push. The
+  push scan covers the exact final tree/objects being pushed, after all
+  transformations; the same final-artifact validation applies to commit
+  messages and PR/MR bodies (§6).
 
 ### 2. What is inspected
 

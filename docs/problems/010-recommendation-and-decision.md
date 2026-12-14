@@ -25,7 +25,9 @@ carry, and how does it stay stable and correct over time?
 
 ### 2. What every recommendation carries
 
-- The basis: verified fact, reasoned inference, or assumption — stated.
+- The basis: verified fact, reasoned inference, or assumption — stated. A
+  factual premise carries its claim id and status ([024](024-epistemic-status.md)
+  §1), so a missing or unsupported premise is visible, not only the conclusion.
 - The recommended option first, then the alternatives.
 - Why it holds under the quality checks, the main risk, and what evidence would
   change the recommendation.
@@ -67,7 +69,11 @@ gap rather than letting the decision stand. Expiry is checked **whenever the
 waiver is relied on**: at or after the expiry timestamp the gap counts as open
 regardless of any stored status, and a scheduled update is a notification, not
 the thing that invalidates it. A changed decision is struck through and
-superseded, never deleted. This keeps the policy stable across sessions and model changes,
+superseded, never deleted; each decision has a stable id and an applicability
+scope, and reuse resolves its supersession chain. Expiry and re-check dates are
+evaluated deterministically at session start, task planning, the weekly review
+and the merge gate whenever the decision is relied on — no daemon is assumed.
+This keeps the policy stable across sessions and model changes,
 and stops the same question from being asked again.
 
 ### 6. Evidence closes the loop

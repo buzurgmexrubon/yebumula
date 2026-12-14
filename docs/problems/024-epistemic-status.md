@@ -73,6 +73,10 @@ verification event can. A missing or malformed status is treated as
 - Every handoff input and artifact carries: status, provenance edges
   (derived-from), content hash, and the check record when verified
   ([023](023-error-compounding.md) §3).
+- **Downstream eligibility is one rule:** rejected/superseded are inadmissible;
+  quarantined content is never an input; unverified and assumed may feed only
+  provisional work marked unverified (never a high-risk effect); stale reverts
+  to unverified until re-checked; conflicting verified claims block the branch.
 - The task contract declares the required input status for each step — `needs
   verified` or `unverified allowed (provisional)`.
 - If a step requires verified input and receives unverified input, the kernel
@@ -94,7 +98,9 @@ verification event can. A missing or malformed status is treated as
   edges are derivations, and verification events attach evidence to a node.
 - **Fan-out guard:** when one unverified node feeds more than a configured number
   of downstream steps, the kernel requires a check at the fan-out point before
-  dependent work continues. Checking once where a claim becomes load-bearing is
+  dependent work continues; fan-out capacity is reserved atomically so
+  concurrent consumers cannot exceed the limit before the breaker runs.
+  Checking once where a claim becomes load-bearing is
   cheaper than checking every branch and stops amplification early.
 - High-risk effects — delete, publish, spend, production change, security —
   require verified inputs ([013](013-permissions-and-approvals.md) §6). No

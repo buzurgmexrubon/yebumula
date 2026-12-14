@@ -26,10 +26,15 @@ happen. Where does each layer live?
 | --- | --- | --- | --- |
 | Project state | `<project>/.yebumula/` | sessions, log, board projection, evidence, artifacts | ignored |
 | Project config | `<project>/yebumula.toml` | per-project policy and overrides | committed (Protected Path) |
+| Curated team memory | `.claude/` (when the host injects it; else `.yebumula/memory/`) | STATUS, DECISIONS, REMOVED, QNA, LESSONS, READINESS | committed team memory (Protected Path) |
 | Global | `~/.config/yebumula/` (config), `~/.cache/yebumula/` (cache) | defaults, model routing, budgets; disposable cache | no |
 | Secrets | OS keychain | API keys and tokens | never on disk |
 
 The rules are enforced by one storage module; no feature picks its own path.
+Curated memory lives in one place per project ([019](019-cross-session-memory.md)
+§1): `.claude/` when the host injects memory (git-tracked, protected), otherwise
+`.yebumula/memory/`; runtime logs, evidence and worktrees are always gitignored
+under `.yebumula/`.
 
 ### 2. Precedence
 

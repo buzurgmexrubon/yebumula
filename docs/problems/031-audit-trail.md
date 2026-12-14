@@ -88,6 +88,17 @@ order is what the hash chain proves ([075](075-tool-failures.md) §3).
   anchor (a witness, remote append-only store or hardware key) which is out of
   v1 scope. The export and checkpoint let an outside reviewer verify against an
   anchor they hold, not against the machine alone.
+- The canonical JSON encoding and signed/digest bytes are defined (sorted keys,
+  no insignificant whitespace, self-referential hash/signature fields excluded
+  from the digest); checkpoints and manifests use a detached digest over the
+  defined bytes, never over a structure that includes its own digest.
+- **Free-scope actions carry an authorization-basis reference** (policy version
+  and free-scope clause, [013](013-permissions-and-approvals.md) §2) instead of
+  an approval id; effectful actions outside the free scope carry their grant or
+  approval id.
+- **Reads of linked evidence inherit the record's access rules**: a query
+  service checks authorization for the record, its evidence, derived summaries,
+  indexes and archives, not only the initial record.
 - `yebumula audit verify` recomputes the chain and the checkpoints. A broken
   link, a missing sequence number, a truncated tail or a checkpoint mismatch is
   reported as tampering or corruption — never repaired silently, because repair
@@ -110,8 +121,11 @@ order is what the hash chain proves ([075](075-tool-failures.md) §3).
   process is outside this control and is stated as such in the threat model (§3).
 - Secrets and PII are redacted at write time; file contents are not stored, only
   hashes and artifact references ([009](009-local-storage.md) §3,
-  [014](014-logging-and-weekly-review.md) §2). A secret found in an
-  append-only record is removed through the audited exception in
+  [014](014-logging-and-weekly-review.md) §2). **Capture is minimized**: only
+  approved fields are recorded, and raw evidence that must be kept lives in the
+  separately access-controlled artifact store behind restricted references
+  with the source's access rules, not in ordinary audit records. A secret found
+  in an append-only record is removed through the audited exception in
   [009](009-local-storage.md) §3, with an audit record of the path and rule.
 - Retention: hot records for a bounded window (default 90 days), then archive;
   weekly reports and checkpoints are kept indefinitely

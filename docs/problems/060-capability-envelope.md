@@ -119,7 +119,11 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
 
 - The network is default-deny; a per-task host allowlist is enforced by the
   sandbox. No raw sockets or tunnels; DNS and proxy go through the controlled
-  path. Package-registry egress exists only in the install-gate sandbox/proxy
+  path — a local egress proxy (HTTP/TLS, bound to the sandbox) enforces
+  hostname allowlists, request rates and spend limits, and injects opaque
+  secret handles only for their bound hosts
+  ([009](009-local-storage.md) §3, [036](036-agent-as-attack-surface.md) §4).
+  Package-registry egress exists only in the install-gate sandbox/proxy
   with the approved package set ([021](021-slopsquatting.md) §4); the task
   sandbox has none.
 - CPU, GPU, memory and wall-clock are quota-limited per task and lane; mining
@@ -140,7 +144,9 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
   credential-injecting proxy or explicit per-tool manifest — bound to its hosts
   and short-lived. A child cannot mint new tokens or request the agent's broad
   token; only explicitly passed scoped tokens or the proxy work, and only for
-  the granted scopes.
+  the granted scopes. The broker authenticates the caller from the supervisor's
+  host-side attestation of task/attempt/role identity, never from a
+  caller-supplied task or role string.
 - Cloud metadata endpoints and instance roles are not reachable from the
   sandbox.
 
@@ -205,6 +211,13 @@ denied attempt is healthy; a successful escape is an incident.
     children (§1). An allowed runner that tries to write outside scratch gets
     `EPERM`: the tool boundary gives the readable error, the sandbox is the
     truth.
+- **Default role grants (v1)**: planner — read, workspace writes, no egress;
+  worker — read, task-scoped write/scratch, declared hosts, its budget; verifier
+  — read-only paths and private scratch, check commands, no writes to repo, no
+  egress unless a step-scoped amendment grants it; researcher — read plus the
+  declared web-egress hosts, scratch; explorer — read-only, no egress, bounded
+  output. A role grant is defined in the kernel-owned guard file and can be
+  narrowed per task, never widened by a child.
 - Read-only means no effect on project state, not "no work": the role may read
   the repository, run check commands that only read, and write to a
   host-created scratch directory outside the repository and outside every

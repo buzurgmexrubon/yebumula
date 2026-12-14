@@ -116,7 +116,9 @@ or limits what the server process can actually do. Three holes remain:
 
 - The kernel keeps a tool inventory snapshot per server (names, schema hashes,
   version). The weekly review compares it and flags any drift
-  ([014](014-logging-and-weekly-review.md)).
+  ([014](014-logging-and-weekly-review.md)). Dispatch binds to the approved
+  catalog fingerprint for the active connection: a reconnect or catalog change
+  invalidates it and calls are denied until the live definition is revalidated.
 - Every call is logged with server, tool, schema hash, effect class, result,
   duration and cost.
 - A server or a single tool can be revoked instantly, and revocation is

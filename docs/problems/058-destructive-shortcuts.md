@@ -84,7 +84,11 @@ failure.
   ([041](041-backup-restore.md) §3); the agent cannot delete the restore point it
   might need.
 - Staging is the default environment; production is an explicit, marked
-  elevation.
+  elevation. **The production-runner contract binds an operation to its
+  principal**: the identity receiving elevation, the reviewed artifact/revision,
+  current target state, freeze policy, permitted effects and recovery
+  prerequisites are recorded before the runner accepts the operation; any
+  mismatch denies it.
 
 ### 3. Destruction is never a path to done
 

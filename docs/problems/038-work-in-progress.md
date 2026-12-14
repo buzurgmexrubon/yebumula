@@ -24,7 +24,9 @@ nothing stops a new task from starting on top of an unverified one.
 
 ### 1. A task has explicit states
 
-`proposed -> active -> verifying -> done | blocked | parked | abandoned`.
+The single lifecycle is [072](072-task-lifecycle.md) §1–§3; the board's display
+maps onto its states as in [003](003-progress-board.md) §2. The summary below
+is not a second state list.
 
 - Only the kernel moves a task between states; the model cannot declare `done`
   ([023](023-error-compounding.md) §6).
@@ -32,7 +34,8 @@ nothing stops a new task from starting on top of an unverified one.
   is not yet mapped ([028](028-acceptance-criteria.md) §4).
 - `blocked` names the blocker and what would unblock it; `parked` records why
   work stopped and how to resume; `abandoned` records the reason and what
-  partial work remains.
+  partial work remains. Exit, resume and repair edges — including from `blocked`
+  and `parked` — are defined in [072](072-task-lifecycle.md) §3.
 
 ### 2. One active task, by default
 
@@ -45,7 +48,9 @@ nothing stops a new task from starting on top of an unverified one.
   3. **abandon** — state the reason and what partial work is left behind.
 - The kernel refuses to start a new active task while the previous one is
   `active` or `verifying` without one of these decisions. This is the agent-side
-  fix: "almost done" can no longer silently become "next".
+  fix: "almost done" can no longer silently become "next". The WIP slot is held
+  by a leaf task; a parent task is a container awaiting its children and does
+  not itself occupy the active slot ([004](004-small-steps.md) §3).
 - **`blocked` releases the active slot** (WIP applies to `active` and
   `verifying`, not to a task waiting on an external condition); the blocked
   task is listed on the board and keeps its position. Resuming it reacquires
@@ -73,7 +78,9 @@ nothing stops a new task from starting on top of an unverified one.
   ([024](024-epistemic-status.md) §3).
 - If the dependency is genuinely provisional, the new task is marked as working
   on unverified input, and its own output inherits that status
-  ([024](024-epistemic-status.md) §2).
+  ([024](024-epistemic-status.md) §2); this is an explicit, plan-declared
+  exception for provisional work, never allowed for a high-risk effect or for
+  an artifact whose verification is pending.
 - This is what prevents the compounding in
   [023](023-error-compounding.md): a wrong result cannot become the foundation
   of the next step merely because the next step started.

@@ -40,13 +40,19 @@ lessons, and what happens when logging itself fails.
   signal.
 - Read-only calls are aggregated per attempt — which files, how many, what
   result — not logged one by one by default.
-- A record carries: time; workspace, project, task and attempt; actor (role and
-  model); action; effect class and target; result (ok or error); duration; tokens
-  and cost; error kind ([011](011-learning-from-failures.md));
-  artifact/evidence references; and the grant or approval it ran under. For an
-  effect, the intent record carries the operation id, grant and reconciliation
+- **One event schema, owned here.** Every record carries a `schema_version`,
+  immutable `event id`, monotonic sequence number, timestamp (UTC wall-clock;
+  monotonic ordering), workspace/project/task/attempt ids, actor (role and
+  model), action, effect class and target, result, duration, tokens and cost,
+  error kind, artifact/evidence references, and the grant or approval it ran
+  under. A decision event also carries its authority source, policy version and
+  evidence refs; an effect intent carries its decision/grant id. For an effect,
+  the intent record carries the operation id, grant and reconciliation
   information, and the outcome record carries the result and evidence
-  ([075](075-tool-failures.md) §3).
+  ([075](075-tool-failures.md) §3). Clock and interval definitions are fixed
+  here: deadlines and quota windows use absolute UTC timestamps; active
+  durations use the monotonic clock; provider backoff waits count toward
+  wall-clock deadlines but not tokens.
 - File contents are not logged; artifact references or hashes are. Secrets are
   redacted at write time ([009](009-local-storage.md) §3).
 - Use events for real-use proof ([022](022-measuring-real-benefit.md) §8): one
@@ -67,7 +73,11 @@ lessons, and what happens when logging itself fails.
   rebuilt from it and from the snapshots.
 - Format: append-only JSONL — one event per line — in daily files under
   `.yebumula/logs/`. A SQLite index is derived from the log and rebuildable; it
-  is never authoritative.
+  is never authoritative. **One writer protocol**: a single kernel log writer
+  (file lock for any other process) appends with `O_APPEND` + fsync; each
+  record is framed with a checksum; a torn/truncated tail record is quarantined
+  and reported on replay, never parsed as valid; the committed replay cut is
+  the last complete checksummed record.
 - Retention: raw events for a bounded window (default 90 days, configurable);
   weekly reports are kept indefinitely. Expiry is a separate, audited
   **compaction**, not a delete path: before raw events leave the window the
@@ -98,8 +108,10 @@ lessons, and what happens when logging itself fails.
 - Its effect is measured: recurrence of the same failure before and after. A
   lesson that does not reduce recurrence is revised or removed. Lessons are not
   accumulated as decoration.
-- The weekly review ends with one human decision point: approve, revise or
-  reject the proposed lessons.
+- The weekly review deduplicates by event id/episode and records the coverage
+  window (which events were included, exclusions, published window), so a
+  duplicated correction is not counted twice. It ends with one human decision
+  point: approve, revise or reject the proposed lessons.
 
 ### 6. Failure behaviour
 
@@ -111,6 +123,11 @@ lessons, and what happens when logging itself fails.
   ([075](075-tool-failures.md) §3).
 - If a read-only aggregation cannot be written, the task continues with a
   visible warning and a gap record.
+- **Degraded mode when the authoritative ledger fails during a run**: new
+  effectful work stops immediately (no unlogged effect), read-only work may
+  continue, transitions attempted during the outage are refused and reconciled
+  from the last committed cut when the log returns; nothing unrecorded is
+  assumed applied.
 - A log write error is itself recorded once the log is available again.
 
 ### 7. Boundary

@@ -39,7 +39,10 @@ adoption decision.
   unknown version is an attribution gap, never "clean"
   ([034](034-update-policy.md)).
 - There is no silent auto-update and no global "always newest"; a version moves
-  only through the evaluation below.
+  only through the evaluation below. The **serving/runtime revision actually
+  served** (build id or digest, not a mutable alias) is recorded per call and
+  verified at adoption; a route whose approved build identity or rollback
+  target cannot be established is withdrawn.
 
 ### 2. Evaluate on the task class, not on an average
 

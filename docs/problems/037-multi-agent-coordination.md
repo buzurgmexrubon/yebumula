@@ -37,6 +37,12 @@ justified at all, an explicit **arbitration** path for conflicting agents, a
     ([022](022-measuring-real-benefit.md) §4).
 - The plan states the reason, the expected benefit, the coordination cost and
   the risk. "More agents" is not a design; a measured comparison is.
+- **Mandatory independence overrides the measured-benefit fallback.** A
+  mandatory verifier/red-team requirement ([023](023-error-compounding.md) §5,
+  [044](044-provider-diversity.md) §1) is not a discretionary agent; the
+  measured-benefit rule applies only to discretionary agents and checks, and
+  changing a mandatory requirement is a policy revision, never a runtime
+  fallback.
 - The hierarchy is capped at planner plus workers ([006](006-agent-organization.md)
   §5, [008](008-isolation-supervision.md) §6), and the number of concurrent
   agents is bounded by the task DAG and the quota

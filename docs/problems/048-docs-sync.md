@@ -40,7 +40,10 @@ rule proportional: not every line produces a document.
 
 - A docs-affecting change updates the affected documents in the **same** change
   ([025](025-review-burden.md) §1): one logical change, one review, docs
-  included.
+  included. The global "no new `.md` unless asked" rule applies to unrequested
+  documents: a docs-affecting code change may create the document its contract
+  requires as part of the change (with the same review); where a suitable
+  existing document exists, that one is updated instead.
 - The diff carries a `docs-affecting` flag, computed by a rule-based classifier,
   not by the model's opinion. **Its coverage is stated, not assumed**: path
   rules cover API/schema/config/CLI files, migration directories and alert

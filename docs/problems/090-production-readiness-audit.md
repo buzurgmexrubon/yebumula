@@ -64,6 +64,13 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   N/A counts only with a live waiver id (§2); `unknown` blocks.
 - No profile declared: the audit refuses to guess and asks for one
   ([039](039-clarification-protocol.md), [088](088-question-interface.md)).
+- The mapping from surfaces/profiles to required checks and acceptable evidence
+  is a **versioned, reviewed table**; a complete-looking inventory certifies
+  nothing unless the mapping shows which behavioral check establishes each
+  required claim ([089](089-domain-knowledge-packs.md) §3).
+- A **launch decision record** names the deployed revision and environment and
+  the open items; continuing control health is tied to that record — a failed
+  control or expired waiver re-opens the launch authorization ([090] §5).
 
 ### 2. Every item is found, missing, or unknown — with evidence
 
@@ -135,6 +142,9 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   finding is linked to it, and the item is verified by **re-running its check**
   — never by the agent's statement that it is fixed
   ([001](001-evidence-and-stopping.md), [022](022-measuring-real-benefit.md) §5).
+- A waiver decision line carries its authority source and approver per
+  [057](057-decision-authority.md) §3; the item owner is a separate field, and
+  the approver must be an authorized actor ([088](088-question-interface.md)).
 
 ### 5. Re-audit triggers and lifecycle
 

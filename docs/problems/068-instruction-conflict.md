@@ -110,7 +110,10 @@ From highest to lowest:
 
 - When a conflict existed, the agent says which authority it followed and why.
 - The UI shows the active rule set for the task: sources, path scope and the
-  precedence that applied.
+  precedence that applied. **One trusted loader** computes the effective config
+  and instruction sources and records the generation actually used (source
+  paths, hashes, distribution version of [086](086-distribution-drift.md) §2)
+  per task, so the effective rules are inspectable rather than guessed.
 
 ### 6. Measurement
 

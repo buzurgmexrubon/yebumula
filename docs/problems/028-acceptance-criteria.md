@@ -85,7 +85,10 @@ not a criterion.
 
 ### 4. Contract lifecycle
 
-- The contract is fixed before implementation. A change to goal, target or
+- The contract is fixed before implementation; criteria and check commands are
+  approved at the planning gate and pinned — the producer cannot edit the
+  checker or expected result ([030](030-test-gaming.md) §1,
+  [050](050-stop-conditions.md) §1). A change to goal, target or
   guardrails is a new approval or a re-plan, never silent drift
   ([015](015-plan-approval.md) §4). A superseded contract stays in the task
   record with its evidence; if a target changes after evidence was collected,

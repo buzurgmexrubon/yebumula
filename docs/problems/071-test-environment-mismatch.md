@@ -31,6 +31,10 @@ how a mock is allowed.
   provider's interface; not a hand-written mock that can drift.
 - **Pure logic**: mocks and fakes are allowed; they test the logic, not the
   integration.
+- **Data fidelity**: a copy of production data used for testing is sanitized or
+  synthetic — PII/secret values removed while schema, cardinality and
+  distributions are preserved; a production fingerprint export checks parity
+  without carrying values ([049](049-migration-safety.md) §5).
 
 ### 2. A green carries its class
 

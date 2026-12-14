@@ -106,8 +106,10 @@ override.
 - Tier 2: a short chat plan with verification per step, no approval ceremony.
 - Tier 3: the full artifact and one approval.
 - An emergency fix may proceed only with an explicit user override; the override
-  is logged, and a post-hoc plan and review are required within a fixed window
-  ([033](033-merge-gate.md) §5 applies the same pattern to merge bypass).
+  is logged with an owned follow-up record (owner, deadline), and a post-hoc
+  plan and review are required within a fixed window
+  ([033](033-merge-gate.md) §5 applies the same pattern to merge bypass). A
+  missed review deadline escalates and opens a tracked defect.
 
 ### 5. Failure behaviour
 

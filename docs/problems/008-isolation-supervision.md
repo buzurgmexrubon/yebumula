@@ -52,6 +52,13 @@ failure.
   inconsistent.
 - Restarts are bounded by the budget and by the no-new-evidence rule; after the
   limit, escalate.
+- **Every child runs in its own process group / Job Object**; stopping or
+  cancelling kills the whole tree, and stale children are reaped at startup
+  ([018](018-implementation-language.md) §6). Before a replacement is dispatched,
+  the old assignment's publication authority is invalidated: a late result
+  from an interrupted attempt is rejected and recorded as interrupted
+  ([075](075-tool-failures.md) §3). Run and attempt generations are recorded so
+  a resumed task cannot accept a result from a previous generation.
 
 ### 5. Failure report
 

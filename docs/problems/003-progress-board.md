@@ -34,7 +34,10 @@ details only in logs.
 
 ### 2. Columns and cards
 
-- Columns: **To do / In progress / Blocked / Verify / Done**.
+- Columns: **To do / In progress / Blocked / Verify / Done**, a projection of
+  the lifecycle states of [072](072-task-lifecycle.md) §2 (`planned`/`active`
+  show as In progress, `blocked` as Blocked, `verifying` as Verify, `done` as
+  Done; `parked`/`abandoned` are shown separately or filtered).
 - A card shows the title, the state, and one line of evidence (for example
   "3/3 checks passed").
 - Expanding a card shows the evidence records and log links.
@@ -66,8 +69,10 @@ details only in logs.
   if anything remains, the normal three-part report is used, never one line.
 - **The three parts and their grammar are invariant; the presentation is
   not.** Length and verbosity follow the user's personalization
-  ([035](035-personalization.md) §4), and the labels are user-facing text in
-  the user's language ([017](017-language-contract.md) §3). Shortening the
+  ([035](035-personalization.md) §4), and the displayed labels follow the
+  language contract ([017](017-language-contract.md) §3): the Uzbek labels
+  `Qilindi / Tekshirildi / Qoldi` (and `Qoldi: yo'q`) are the localized forms
+  of the three invariant parts in other workspaces' language. Shortening the
   report never drops Tekshirildi.
 - **Tekshirildi names the commands that actually ran** and their result, and
   says plainly when something was not verified. A command that did not actually

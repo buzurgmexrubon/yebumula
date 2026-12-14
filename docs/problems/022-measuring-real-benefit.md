@@ -52,7 +52,9 @@ Report four things together, never as one weighted number:
   the idle timeout are excluded; when activity cannot be observed, the value
   degrades to `unknown`, not an estimate.
 - **Agent cost** — from the cost ledger ([020](020-cost-control.md) §1), per
-  accepted outcome.
+  accepted outcome, including failed/abandoned/retried attempts allocated to
+  it — excluding failed attempts biases the number; reliability metrics record
+  every attempt's disposition.
 - **Quality** — rework within a fixed window, reverts, defects and review
   findings attributable to the change, and failed verification.
 
@@ -84,8 +86,12 @@ user's work.
   [070](070-tool-selection.md) §2. The baseline is the
   historical median and spread of comparable tasks from the same ledger.
 - A comparison is reported only with a sample size and spread; below a configured
-  minimum N the answer is "insufficient evidence", not an estimate
-  ([010](010-recommendation-and-decision.md) §2).
+  minimum N across a stated rolling window the answer is "insufficient
+  evidence" (or `inconclusive`), not an estimate
+  ([010](010-recommendation-and-decision.md) §2), and every metric-driven
+  decision (multi-agent, provider, estimation, personalization) cites that N,
+  window and inconclusive outcome. Cold start below the minimum uses
+  conservative configured defaults and never blocks the task.
 - An optional small A/B — the same task class with and without the agent, or
   against the previous workflow — is allowed only for reversible, comparable
   tasks, with the metric and stop rule declared before the run. This prevents
@@ -121,7 +127,15 @@ eval record for both.
   used; a gate or check runs disabled in the sandbox
   ([060](060-capability-envelope.md)); disabling a guard is an approved change
   with a recorded reason ([085](085-guarded-config.md) §3), never a silent
-  edit. A case the without-arm cannot run is `unknown`, not a pass.
+  edit. A case the without-arm cannot run is `unknown`, not a pass. The two
+  arms run in equivalent isolated snapshots — contexts, fixtures, caches and
+  backend state reset between trials — with starting conditions recorded; if
+  isolation cannot be established the comparison is `inconclusive`. Eval and
+  shadow requests follow the same egress decision as production calls for the
+  full payload and destination ([044](044-provider-diversity.md) §4,
+  [076](076-model-upgrades.md) §3). All adoption decisions (extra agents,
+  provider diversity, model upgrades, local routes, knowledge packs) use this
+  one protocol and record.
 - **Judges are used where no deterministic check exists.** An objective
   criterion is decided by its check directly
   ([028](028-acceptance-criteria.md) §1), not by a vote; a subjective or
@@ -244,7 +258,10 @@ not real use. Transitions are rules, not judgement:
 Evidence is automatic and the state is derived:
 
 - The kernel appends one use event per attempt and feature to the one event log
-  ([014](014-logging-and-weekly-review.md) §2); the fields are owned there. A
+  ([014](014-logging-and-weekly-review.md) §2); the fields are owned there. The
+  element ids a change relied on are the references the accepted evidence
+  packet declares and the verifier confirms against the diff — recorded in the
+  envelope, not inferred afterwards. A
   post-close defect is a new supersede event referencing the original, and the
   derivation reclassifies the earlier use as failed — no event is edited. Task
   close fails closed if its use event cannot be written

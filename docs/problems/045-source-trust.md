@@ -87,8 +87,10 @@ a blog describing them is secondary.
 
 ### 6. Failure behaviour
 
-- No source found: say "not documented" and run the cheapest experiment or ask
-  ([001](001-evidence-and-stopping.md)).
+- No source found: record the searched scope, completion status, stopping
+  reason and unchecked areas, report "no applicable evidence found" — never
+  assert absence from an incomplete search — and run the cheapest experiment or
+  ask ([001](001-evidence-and-stopping.md), [023](023-error-compounding.md) §5).
 - Fetch blocked, paywalled or offline: retry an official mirror; if still
   unavailable, report the gap — never fabricate a citation.
 - Sources disagree on a critical fact: escalate with both, or verify by

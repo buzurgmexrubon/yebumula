@@ -86,6 +86,12 @@ three holes remain.
 - `silent-failure-hunter` reviews diffs touching error handling, retries,
   fallbacks and async code; the reviewer checks skip/test-config edits
   ([025](025-review-burden.md) §2).
+- **Flaky checks have a shared policy.** A flaky result is a distinct verdict
+  from pass and fail: fixed retry count (default 3) with every attempt logged;
+  a still-flaky check is `flaky`, not green; it enters a quarantine list
+  outside the worker's write scope, run in isolation, and is reported; retrying
+  until green is a defect, and a false red triggers the stop rules only after
+  the retry policy ([050](050-stop-conditions.md) §2).
 - "Done" still requires the full suite, lint and typecheck to actually run
   ([001](001-evidence-and-stopping.md)); a newly skipped test is a visible gap,
   never a green check. An unavailable runner fails closed — no claim of pass.

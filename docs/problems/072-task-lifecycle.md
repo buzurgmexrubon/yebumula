@@ -82,10 +82,12 @@ Forward path:
 - `planned → active` — grant issued ([057](057-decision-authority.md) §2),
   prerequisites present ([046](046-agent-limits.md) §2, [059](059-cost-runaway.md)
   §4).
-- `active → verifying` — the model proposes completion; the kernel starts the
-  checks ([050](050-stop-conditions.md) §2).
-- `verifying → done` — every required check is green at the current code state
-  ([050](050-stop-conditions.md) §1).
+- `active → verifying` — the model proposes completion, or the kernel itself
+  moves when the contract's required checks are complete and no item remains
+  open ([050](050-stop-conditions.md) §4); the kernel starts the checks
+  ([050](050-stop-conditions.md) §2).
+- `verifying → done` — every required check is green at the current code state,
+  or holds a live waiver ([050](050-stop-conditions.md) §1).
 
 Failure and repair edges — the part the linear lists miss:
 
@@ -153,7 +155,10 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
   done, pending checks, next step, open questions — is written as a structured
   `checkpoint` event in the log before or as part of the transition event, and
   the checkpoint file is projected from that event, so it is never a second
-  truth.
+  truth. The checkpoint event carries a version/manifest (task, attempt, base
+  commit, last committed log sequence/hash); on resume it is validated against
+  the current state — a stale or mismatched checkpoint is re-read and questioned
+  ([038](038-work-in-progress.md) §6), never resumed silently.
 - Contract-affecting changes update the docs in the same change
   ([048](048-docs-sync.md) §2); memory is updated at task boundaries
   ([019](019-cross-session-memory.md) §4).

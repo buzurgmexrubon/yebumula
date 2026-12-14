@@ -35,7 +35,10 @@ validated, tested description of what crosses the boundary.
   are distinct terms throughout.
 - Free-form prose can accompany an artifact but cannot replace it; an agent
   report without the typed artifact is not a handoff
-  ([051](051-coordination-overhead.md) §1).
+  ([051](051-coordination-overhead.md) §1). Artifact content from another agent
+  is **untrusted data** ([024](024-epistemic-status.md)), framed as data only;
+  prose beside it is non-contractual, and authorship is recorded
+  ([031](031-audit-trail.md) §2).
 - The kernel validates the artifact when it is written against the producer's
   declared output schema and again before a consumer reads it against the
   consumer's declared input contract (including version upcasting) — the two

@@ -80,6 +80,24 @@ meaningful.
 - Approving the plan is the single consent point. It grants exactly the
   manifest, for this plan and its time and budget window only. The grant does
   not carry over to another plan and expires when the plan does.
+- **An approval receipt covers what the approver saw.** It records the reviewed
+  revision/plan version, the effects and targets, preconditions and expiry; it
+  is revalidated immediately before use and a material divergence (changed
+  payload, target, cost or preconditions) requires renewed approval
+  ([015](015-plan-approval.md) §3, [033](033-merge-gate.md) §2). Recording an
+  approval is distinct from applying and verifying the change: approved →
+  prepared → applied → verified are separate states
+  ([019](019-cross-session-memory.md) §7, [031](031-audit-trail.md) §3).
+- **An answer to a question is not an authorization by itself.** Only the
+  explicit mapping recorded here creates authority: plan approval → plan grant,
+  a danger confirmation → that effect's approval, a question answer → a decision
+  record ([057](057-decision-authority.md) §3). Advice, answer and execution
+  permission are distinct types.
+- **All applicable gates compose.** When one operation has several effect
+  classes or a submission contains several operations, every applicable gate
+  applies — the most restrictive wins. A read label, a low tier or an approved
+  component never suppresses a network, destructive, spending or
+  protected-change prerequisite ([072](072-task-lifecycle.md) §4).
 - An action outside the grant is not "covered by approval": the kernel blocks
   it. Approval is a boundary, not a mood.
 - Irreversible items are approved once, at plan time, and execution asks

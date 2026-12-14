@@ -33,6 +33,11 @@ use, and where does each thing live?
   project; it writes its own append-only log under `.yebumula/sessions/` and
   may cover several tasks ([003](003-progress-board.md) §1). A project spans
   sessions; a session never spans projects.
+- **Identity mapping.** A project is identified by workspace + project id +
+  repository root + remote (never a path string alone); a clone path, a linked
+  worktree path, a branch and a task are attributes of an execution of that
+  project ([069](069-wrong-working-directory.md) §1). Two clones of one remote
+  are two checkouts of the same project, and a session names which one it is.
 
 ### 3. Execution axis
 
@@ -47,6 +52,11 @@ use, and where does each thing live?
 
 - Project state lives in `.yebumula/`, global configuration in
   `~/.config/yebumula/`, secrets in the OS keychain.
+- **One supervisor process per project** hosts the kernel, the PTY and the
+  local HTTP/socket server; the GUI, TUI and CLI are clients that talk to it
+  over an authenticated local socket (127.0.0.1 / Unix socket) and hold no
+  business logic. A headless run uses the same supervisor process, so gates and
+  state are identical across surfaces.
 - The full model — precedence, permissions, redaction — is in
   [009](009-local-storage.md).
 

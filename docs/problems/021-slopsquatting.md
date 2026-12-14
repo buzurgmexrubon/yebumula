@@ -119,6 +119,10 @@ a blanket "approve all".
   (`npm ci` and equivalents) and never resolve a fresh version.
 - The lockfile is committed. The approved artifact and the executed artifact are
   then byte-identical; a range breaks that link between approval and execution.
+  Approval binds to the **complete executable dependency set** — exact version,
+  integrity hash and resolved transitive closure from the lockfile — not the
+  package name alone; adding or changing a transitive dependency is part of
+  the approved artifact.
 - Updating an approved dependency goes through the gate again when the version,
   integrity or script set changes: a new version has a new tarball and a new
   integrity hash, so no update is "identical". A weaker configurable exception

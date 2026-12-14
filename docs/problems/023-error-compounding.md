@@ -68,10 +68,14 @@ follow:
 ### 3. Structured handoff: artifacts, not summaries
 
 - The kernel validates a handoff record with fixed fields: task id, goal, success
-  criteria, inputs by path and hash, produced artifacts by path and hash,
-  evidence links, open questions, next step, role and capabilities. The input
-  and artifact manifests are the same fields as the evidence envelope
-  ([002](002-proof-of-work.md) §3).
+  criteria, inputs by path and hash, produced artifacts by path and hash with
+  their artifact id/revision, the consumer's contract version, epistemic status
+  ([024](024-epistemic-status.md)), verification dependencies
+  ([002](002-proof-of-work.md) §3), evidence links, open questions, next step,
+  role and capabilities. The input and artifact manifests are the same fields as
+  the evidence envelope ([002](002-proof-of-work.md) §3). Artifact content from
+  another agent is untrusted data, framed as data only; prose beside it is
+  non-contractual ([062](062-artifact-contracts.md) §1).
 - Free-text notes are allowed but never authoritative. The receiver reads the
   referenced artifacts, not a retelling of them.
 - The receiver verifies hashes and preconditions before starting; a mismatch is a

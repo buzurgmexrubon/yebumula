@@ -238,6 +238,11 @@ stable fingerprint, and a provenance rule for a diff audit.
   check in the gate manifest ([033](033-merge-gate.md) §1): a CONFIRMED finding
   is `failed`, an incomplete or blocked coverage is `unknown`, and both block
   unless a live waiver or §7 of [033](033-merge-gate.md) bypass applies.
+- **One disposition record joins the pieces**: finding verdict
+  ([092](092-security-finding-gate.md) §2), coverage completeness (§2 here),
+  remediation state (`open → fixed → verified → closed`) and the resulting
+  merge/launch disposition. An incomplete investigation and a confirmed blocker
+  are distinct fields, never collapsed into one "security status".
 
 ### 8. Failure behaviour
 

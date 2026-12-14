@@ -40,10 +40,13 @@ Before work starts, record:
 
 Every attempt records: hypothesis, predicted observation, observed result,
 verdict (supported / rejected / inconclusive). Entries go to the append-only
-session log, which is also the source for resume and replay. Each effect the
-attempt dispatches is preceded by its intent record with an operation id
-([075](075-tool-failures.md) §3); an attempt that crashes leaves unmatched
-intents to reconcile before resume.
+session log, which is also the source for resume and replay. The **first
+attempt's minimum record** (hypothesis, predicted observation, observed result,
+verdict) is always captured before deciding whether to retry; the fuller ledger
+fields and per-attempt detail are mandatory from the first retry and for hard
+tasks. Each effect the attempt dispatches is preceded by its intent record with
+an operation id ([075](075-tool-failures.md) §3); an attempt that crashes leaves
+unmatched intents to reconcile before resume.
 
 ### 3. Diagnosis before retry
 
@@ -55,12 +58,18 @@ If the same failure signature appears again, the next attempt must change the
 3. the assumptions or the environment are wrong (version, place, time);
 4. the order or timing is wrong.
 
-After a layer change fails again, the failure is strategic rather than local:
-return to the planner and re-plan instead of continuing local repairs
-([047](047-planning-gate.md)). If re-planning also produces no new evidence,
-stop and report (§5). The escalation ladder — local repair → change the layer →
-re-plan → stop — is the path; repeating the same attempt is not retrying, it is
-repeating the same assumption.
+**Exact counter relationship.** Let `n` be the count of consecutive attempts on
+one failure signature that produced no new external evidence (new evidence
+resets `n` to 0). Every retry after `n ≥ 1` requires a layer change. When
+`n = 2` and `K > 2`, the failure is strategic: return to the planner and
+re-plan instead of continuing local repairs ([047](047-planning-gate.md)). The
+task stops when `n` reaches `K` — the K-th consecutive no-new-evidence attempt
+on that signature (§5). So for `K = 1` the first no-evidence failure stops; for
+`K = 2` the second stops instead of re-planning; for `K = 3` the ladder is
+attempt 1 → layer change (attempt 2) → re-plan (attempt 3) → stop; for `K > 3`
+attempts after re-plan each still require a changed layer/hypothesis and stop at
+`n = K`. Repeating the same attempt is not retrying, it is repeating the same
+assumption.
 
 ### 4. Progress and falsification
 
@@ -98,9 +107,10 @@ Stop when:
 
 The no-new-evidence counter is kept per failure signature; a strategic failure
 (wrong plan or decomposition) escalates to re-planning (§3) before the counter
-runs out. K has a config default (3). A task contract may set a different K for
-that task; the user or a task template sets it before the task starts and
-records the reason. The model never sets, raises or resets K mid-run.
+runs out. The stop fires when `n` (consecutive no-new-evidence attempts on one
+signature, §3) reaches K. K has a config default (3). A task contract may set a
+different K for that task; the user or a task template sets it before the task
+starts and records the reason. The model never sets, raises or resets K mid-run.
 
 On stop, report: the partial result, what was tried, what remains unknown, and
 the available options. Stopping is a feature, not a failure.
@@ -121,10 +131,13 @@ thresholds, caps), not only this section.
 ### Boundaries
 
 The policy applies at task and attempt granularity, not at every token. The one
-per-edit action is the parse check (§4): cheap, outside the ledger and the
-budget. A one-step task only gets the success check; the full ledger is
-populated on retries and hard tasks. Otherwise the system becomes slow and
-expensive.
+per-edit action is the parse check (§4): cheap, outside the attempt ledger and
+attempt count, **but charged to the task budget** — its elapsed time and any
+billable cost count against the task's wall-clock/token/money budget, and each
+check has a timeout bounded by the remaining task budget, so a mandatory parse
+check cannot defeat the stop rules. A one-step task still captures the minimum
+first-attempt record (§2); the full ledger is populated on retries and hard
+tasks. Otherwise the system becomes slow and expensive.
 
 ## Rationale
 

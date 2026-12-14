@@ -62,7 +62,9 @@ does when a reply matches nothing.
 ### 2. The grammar of an answer
 
 - `1a 2b` answers question 1 with option a and question 2 with option b.
-  Case-insensitive: `1A` is valid.
+  Case-insensitive: `1A` is valid. A bulk answer is bound to the exact
+  displayed list revision and option identities; if the list changed after
+  display, the stale acceptance is rejected and the current list is shown.
 - `ok` means **every recommended option among the questions shown in the
   current round**, nothing more, and matches only when `ok` is the entire
   trimmed message. With no open questions, `ok` consents to nothing that was
@@ -109,11 +111,10 @@ does when a reply matches nothing.
   overflow is kept in STATUS.md with the same numbers and shown in the next
   round as capacity frees — never silently omitted. A round end that leaves
   more open than that is consolidated before further work.
-- **Ownership split with the planned 019 amendment:** 088 defines the question
-  shape, the reply grammar and the parser; the 019 amendment defines storage
-  and injection order (curated memory, open questions first, the answer-log
-  format). If the two ever differ, 088 owns the interface and 019 owns the
-  layout.
+- **Ownership split with 019:** 088 defines the question shape, the reply
+  grammar and the parser; 019 §4–§6 defines storage and injection order
+  (curated memory, open questions first, the answer-log format). If the two
+  ever differ, 088 owns the interface and 019 owns the layout.
 
 ### 4. Enforcement: the kernel reads the answer
 

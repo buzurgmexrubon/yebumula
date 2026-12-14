@@ -30,7 +30,11 @@ adaptation must be systematic (fixed inputs, schema and thresholds) and precise
   ([020](020-cost-control.md), [026](026-quota-windows.md)), and tool-usage
   patterns ([029](029-tool-context.md)).
 - Analysis is local, per workspace, and opt-in. No cross-user profile is built;
-  the data does not leave the machine ([009](009-local-storage.md)).
+  raw logs, chat archives and QNA do not leave the machine
+  ([009](009-local-storage.md)). Semantic pattern extraction runs on a local
+  model; if a cloud model is used, only redacted derived features approved for
+  the provider's data class leave, never the raw archive
+  ([044](044-provider-diversity.md) §4).
 - The user can mark any task, file or category as "do not learn from this"; it
   is excluded from the analysis and recorded.
 

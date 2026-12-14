@@ -107,7 +107,10 @@ cheapest to fake and most expensive to be wrong about.
 - The acceptance check for a migration task: apply on a copy of real data, run
   the full test suite and a small data-integrity check (row counts, constraints,
   spot queries), then apply `down` and check the schema and data returned to the
-  previous state.
+  previous state. A copy of real data is sanitized or synthetic — PII/secret
+  values replaced while schema, cardinality and distributions are preserved
+  ([041](041-backup-restore.md) §1); a production fingerprint export contains
+  schema/secret-shape parity without values.
 - The exact SQL that will run is shown to the user before apply; a migration
   task with no verification step is rejected ([047](047-planning-gate.md) §3).
 - After apply, the schema is introspected again and compared with the expected

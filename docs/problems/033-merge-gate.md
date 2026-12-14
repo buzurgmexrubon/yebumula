@@ -100,6 +100,14 @@ branch without an independent approval, an owner and recorded evidence.
 
 ### 4. Risk-based review depth
 
+- **Comprehension is not a canned summary.** The reviewer's explanation must be
+  grounded in the actual diff and answer specific questions about it; an
+  LLM-authored plausible summary is not comprehension evidence
+  ([015](015-plan-approval.md) §4).
+- **The final payload is validated after every transformation.** Commit tree,
+  commit message and PR/MR title and body are checked on their exact final
+  immutable bytes, not on the input file that produced them
+  ([016](016-secret-safe-commits.md) §6).
 - **Low-risk, mechanical** changes (formatting, generated code, a dependency
   bump with green checks) still need a per-change independent approval — the
   verifier from §1. Sampling selects only which of them also get human review;

@@ -33,10 +33,14 @@ not. The record starts with the expectation, not with the error message.
 
 ### 3. Record fields
 
+- `id`, `domain`, `status` (`open`/`confirmed`/`stale`/`superseded`),
+  `supersedes` (id or none), `scope` and `expiry`.
 - `kind`.
 - **expectation** — what we believed would happen.
 - **event** — what happened, the first signal and when it appeared.
-- **cause** — which assumption was false, not only what fixed it.
+- **cause** — which assumption was false, not only what fixed it; when the cause
+  is not yet established, it is recorded `pending`/`unknown` with the
+  observation and evidence, and updated by an appended record later.
 - **fix** — the exact decision, command or diff.
 - **dead ends** — what was tried and must not be retried.
 - **verification** — how we knew it was fixed.

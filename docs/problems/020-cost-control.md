@@ -50,9 +50,10 @@ away or ignore a cap.
 
 ### 2. Caps at every level, hierarchy explicit
 
-- `attempt ≤ task ≤ session/day ≤ project`. Each level has its own cap in config.
-  A task contract may lower a cap, never raise the global one
-  ([001](001-evidence-and-stopping.md) §6).
+- `attempt ≤ task ≤ session/day ≤ project ≤ organization/period` (the
+  organization and period levels are [059](059-cost-runaway.md) §2's). Each
+  level has its own cap in config. A task contract may lower a cap, never raise
+  the global one ([001](001-evidence-and-stopping.md) §6).
 - The task cap is the one from the task contract. The session/day cap catches the
   case of many small tasks that each stay under their own limit — the way a
   per-task-only budget is bypassed.
@@ -98,11 +99,18 @@ A failure signature is what makes "the same error" checkable:
 - **exit code**;
 - **location** — file and line, relative to the project root.
 
-The signature is stored with the attempt. If the next attempt produces the same
-signature, the kernel requires a declared layer change — solution, diagnosis,
-environment, or order ([001](001-evidence-and-stopping.md) §3) — and rejects an
-attempt that repeats the same action or parameters. The model's opinion that
-"this time is different" is not evidence
+The signature is stored with the attempt; line numbers are metadata, not part
+of the identity (error class + file + symbol + normalized message), and only
+fix attempts on the same signature with no new external evidence are counted —
+diagnostic re-runs are not. If the next attempt produces the same signature, the
+kernel requires a declared layer change — solution, diagnosis, environment, or
+order ([001](001-evidence-and-stopping.md) §3) — and rejects an attempt that
+repeats the same action or parameters; the counter composes with the exact K
+rule of [001](001-evidence-and-stopping.md) §3/§5. Automatic bounded retries of
+`failed + transient` calls follow [075](075-tool-failures.md) §2 and are not
+attempts under this counter. Retries are matched by structured action identity
+(tool plus normalized arguments), input state and prior outcome — not by
+wording. The model's opinion that "this time is different" is not evidence
 ([001](001-evidence-and-stopping.md) §4).
 
 The same signature is matched against recorded dead ends

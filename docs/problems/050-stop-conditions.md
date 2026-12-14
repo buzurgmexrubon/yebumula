@@ -37,13 +37,24 @@ early, and how an agent that is already done is stopped.
   ([070](070-tool-selection.md) §2) — build, typecheck,
   unit tests, functional/e2e tests, a manual step, a migration dry-run, docs —
   each with the command and the expected result
-  ([028](028-acceptance-criteria.md)).
+  ([028](028-acceptance-criteria.md)). The criteria and check commands are
+  approved at the planning gate and pinned (immutable definition hash); a
+  producer cannot edit the checker or expected result — a change needs a new
+  approval ([030](030-test-gaming.md) §1). The contract also declares the
+  required environment matrix, dependency fidelity, migration history and
+  performance environment before verification begins; a missing declaration is
+  `unknown`/blocked, not assumed.
+- **A check maps to a precise claim.** Each check states the predicate it
+  establishes and the evidence that counts as a pass; an unsupported behavioral
+  or semantic claim remains `unverified`, never inferred from a passing check.
 - **Automated checks and human-attested checks are distinct.** An automated
   command check is run by the verifier itself (§2). A manual step or a doc
   review the verifier cannot execute transitions the task to `blocked` waiting
   for a signed user attestation matching the current working-tree hash, recorded
-  in the ledger as an evidence envelope with purpose `manual`; the verifier
-  validates the attestation's hash and signer, never pretends to run it.
+  in the ledger as an evidence envelope with purpose `manual`. The attestation
+  contract is: check id, actor identity, the exact code-state hash it refers to,
+  timestamp and statement; the verifier validates the hash and signer, never
+  pretends to run it.
 - A task is done only when every required check is green **at the current code
   state**, or has an explicit waiver: reason, approver, expiry, recorded in the
   ledger. Build exit 0 is one check; it is never the task.
@@ -79,12 +90,21 @@ early, and how an agent that is already done is stopped.
 - The verifier runs every automated check itself; it does not accept a pasted
   output as proof. A manual step is accepted only as a signed user attestation
   bound to the current working-tree hash (§1), not as a text claim.
+- **Pre-existing failures, skips, flaky results and platform exclusions are
+  classified separately against a baseline** ([030](030-test-gaming.md) §4,
+  [061](061-grounding-generated-code.md) §6, [094](094-debug-method.md) §1):
+  newly introduced ones block; pre-existing baseline gaps are reported with
+  their count and never counted as pass unless the contract explicitly
+  qualifies them; a flaky check follows the shared retry/quarantine policy
+  ([030](030-test-gaming.md) §4).
 
 ### 3. Premature stopping is blocked, not detected afterwards
 
 - When the agent proposes done, the kernel compares the acceptance list with the
   evidence ledger and, if anything is missing, rejects the claim and returns the
-  exact missing checks.
+  exact missing checks. Acceptance is the kernel's act; the actor is the kernel
+  (with the independent verifier's evidence), and the parent-level combined
+  evidence is checked at the integration point ([004](004-small-steps.md) §3).
 - The task stays `incomplete`/`parked` with its resume condition; the end of a
   session is a checkpoint, not a completion. A new session resumes from the
   recorded state, not from a chat recap.

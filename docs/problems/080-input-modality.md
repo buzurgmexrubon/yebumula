@@ -30,7 +30,10 @@ speech is processed, and what is never sent automatically.
 ### 1. Text is the authoritative channel
 
 - Every modality — typing, voice, a dropped file, a paste — writes into the
-  same editable draft. Only an explicit send action submits the draft.
+  same editable draft. Only an explicit send action submits the draft; the send
+  action creates an immutable message record (id, exact text, timestamp,
+  language/draft metadata) that question parsing and execution read — a late
+  recognition change is a new message, never a silent edit of the sent one.
 - Voice never sends, submits or approves automatically. A transcript is an
   editable draft with the same status as typed text, not an instruction yet.
 - The agent shows the draft it will act on. A user who cannot see the exact

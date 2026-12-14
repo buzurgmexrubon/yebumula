@@ -117,7 +117,11 @@ the task, and how a heavier choice is justified.
   above, the tool effect class
   ([013](013-permissions-and-approvals.md) §1) and the data class
   ([082](082-local-models.md)); the risk class is one input to the task class,
-  and each axis has its own governing document.
+  and each axis has its own governing document. The unified mapping: the tier
+  sets the process floor, the effect class scales the gates
+  ([072](072-task-lifecycle.md) §4), the autonomy level comes from task class +
+  risk + verification feasibility ([046](046-agent-limits.md) §1), and the DAG
+  leaf is the small-step unit ([004](004-small-steps.md) §2).
 
 ### 3. Capability match is checked, not assumed
 
@@ -153,7 +157,10 @@ the task, and how a heavier choice is justified.
 
 - Wrong-tool rate by task class, escalations and their reasons, avoidable shell
   or script use, duplicate-tool use and selection cost; reported in the weekly
-  review ([014](014-logging-and-weekly-review.md)).
+  review ([014](014-logging-and-weekly-review.md)). The rate is over reviewed
+  calls with review coverage recorded; permission failures and heuristic flags
+  are counted separately and a flagged call is confirmed by a reviewer before
+  it counts as a semantic selection mistake.
 - A repeated wrong choice in the same task class is a lesson, not a one-off
   ([065](065-feedback-learning.md)).
 

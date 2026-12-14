@@ -65,6 +65,11 @@ Score each candidate against the same dimensions
 - team skill and learning time;
 - time to a working version.
 
+**Mandatory constraints first; trade-off priorities declared before the
+comparison.** Any option violating a mandatory constraint is eliminated, not
+scored; the remaining trade-off priorities are written down before options are
+compared so the rubric is not re-weighted after the winner is known.
+
 The score is a comparison tool, not a false precision: the recommendation names
 the winner, the main risk, and what evidence would change it
 ([010](010-recommendation-and-decision.md) §2).

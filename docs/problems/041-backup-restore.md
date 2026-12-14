@@ -80,6 +80,13 @@ restore, and are reviewed in the weekly report
   read-only check against it.
 - A backup is counted as successful only after a restore drill passes; the
   report shows the last successful restore, not the last upload.
+- **Recovery evidence is defined by effect class**: which resources the restore
+  covers, whether they existed before with their metadata, the freshness of the
+  recovery point, reachable retention, and a verified restore drill for that
+  class. A hash or a snapshot reference alone is not recovery evidence; a
+  production operation obtains a verified attestation for its exact resources,
+  recovery point and acceptable loss window ([058](058-destructive-shortcuts.md)
+  §5).
 - A failed drill is an incident: it is investigated, the backup is not trusted,
   and the next run is not marked green until the cause is fixed.
 
@@ -91,6 +98,11 @@ restore, and are reviewed in the weekly report
   RPO is marked at risk.
 - Restore failure: stop relying on that backup set; preserve the evidence;
   escalate; do not overwrite the only remaining copy with a "fixed" one.
+- **Project transfer to a clean host** is a restore: export the compiled state
+  archive (`.yebumula/` log/evidence/artifacts, curated memory, config, signed
+  checkpoints), import it, verify hashes and audit chain, reconcile quarantine
+  and supersession from the log, and locate git objects by clone/remote; a
+  partial transfer is reported missing, never silently reassembled.
 - Backup access failure (credentials/keys): fail closed for the backup job and
   report; never fall back to an unencrypted copy.
 

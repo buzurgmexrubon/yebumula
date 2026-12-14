@@ -85,7 +85,10 @@ with a rollback.
   explicitly named as the fix in the advisory. An update whose diff touches
   install scripts or adds new transitive dependencies is rejected from
   auto-merge and goes to a human. Major/breaking upgrades always need a human
-  decision.
+  decision. Auto-merge is a pre-authorized, recorded waiver in the gate
+  manifest's permitted exceptions — the independent-approval requirement of
+  [033](033-merge-gate.md) §1 is satisfied by that configured waiver, never
+  silently bypassed.
 - The runtime, the agent itself and MCP servers are never silently
   auto-updated; a version change re-enters their approval
   ([018](018-implementation-language.md), [027](027-mcp-trust.md)). A new
@@ -105,7 +108,10 @@ with a rollback.
 
 - Advisory feed unavailable: mark unknown, retry, and say so; no false clean.
 - Update fails its checks or regresses: roll back to the previous pinned
-  version; the failure is recorded and the next attempt needs a different
+  version only if that version has no known exploitable advisory against the
+  current security baseline; otherwise prefer a safe forward fix or isolation
+  and keep the security patch — never roll back into a known vulnerable
+  version. The failure is recorded and the next attempt needs a different
   approach ([001](001-evidence-and-stopping.md) §3).
 - No inventory or no lockfile: the update gate is not satisfied; the project is
   reported as unmanaged, not assumed current.

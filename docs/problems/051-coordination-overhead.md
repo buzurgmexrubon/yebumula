@@ -42,7 +42,10 @@ limited by design instead of observed after the fact.
 - A single planner assigns tasks from the DAG; an agent never picks its own
   work, and agents do not redistribute tasks among themselves.
 - The WIP limit ([038](038-work-in-progress.md)) and a fan-out cap bound
-  concurrency: default at most 3-5 concurrent agents, depth at most 2 levels.
+  concurrency: default at most 3-5 concurrent agents; the hierarchy is two
+  levels total — planner plus leaf instances — as
+  [006](006-agent-organization.md) §5 and [008](008-isolation-supervision.md) §6
+  define, so the cap bounds width, not depth.
 - Raising the cap is a measured decision for a named task class
   ([022](022-measuring-real-benefit.md); [070](070-tool-selection.md) §2), not
   a default; when the evidence is
