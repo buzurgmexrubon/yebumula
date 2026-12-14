@@ -36,8 +36,10 @@ survives and is restorable:
 - the agent's streaming output up to the interruption point;
 - the task checkpoint: what is done, what remains, the next step, the pending
   verification ([038](038-work-in-progress.md) §2);
-- the in-flight tool call's outcome, or its `ambiguous` status and the evidence
-  collected so far ([075](075-tool-failures.md));
+- the in-flight tool call's intent record (operation id and reconciliation
+  information, [075](075-tool-failures.md) §3), so after any interruption —
+  including a hard crash — its outcome, or its `ambiguous` status and the
+  evidence collected so far, is recoverable;
 - partial artifacts and the workspace state.
 
 The list is the definition; a feature that interrupts work without preserving
@@ -104,9 +106,10 @@ failure follows §7, is reported, and never discards a draft silently.
   [016](016-secret-safe-commits.md) §5). Drafts survive quit
   and crash.
 - On restart after an unclean shutdown, the agent detects the missing clean
-  exit, shows the last checkpoint and any unverified effects, and resumes only
-  after the pending verification
-  ([072](072-task-lifecycle.md) §3). It does not claim the task succeeded.
+  exit, shows the last checkpoint and any unverified effects — every unmatched
+  operation intent ([075](075-tool-failures.md) §3) — and resumes only after
+  the pending verification ([072](072-task-lifecycle.md) §3). It does not claim
+  the task succeeded.
 - A restored draft is never auto-sent; the user reviews and sends it.
 - The restore view answers three questions: what was running, what was
   preserved, and what is the next safe action.

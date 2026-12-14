@@ -41,8 +41,10 @@ still do not answer "why".
 ### 2. The log is authoritative; the trace is a projection
 
 - Span start and end are events in the one log
-  ([014](014-logging-and-weekly-review.md) §3); the trace tree and its index are
-  rebuilt from it, never a second source of truth.
+  ([014](014-logging-and-weekly-review.md) §3): for an effectful call the span
+  start is its intent record and the span end its outcome record
+  ([075](075-tool-failures.md) §3). The trace tree and its index are rebuilt
+  from the log, never a second source of truth.
 - Reads stay aggregated ([014](014-logging-and-weekly-review.md) §2); effectful
   calls and their spans are always recorded
   ([031](031-audit-trail.md) §1). Sampling may drop read spans, never effectful

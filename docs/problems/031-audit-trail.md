@@ -69,7 +69,10 @@ effectful action: a missing actor is a denial, not an "unknown" record
 
 Each record contains: event id, UTC timestamp plus a monotonic sequence number,
 previous-record hash, canonical JSON payload, actor chain, task/workspace, action
-and effect class, target, result, approval id and evidence references.
+and effect class, target, result, approval id and evidence references. An
+effectful action has an `intent` record written and fsynced before dispatch and
+an `outcome` record after it that references the intent's operation id; the
+order is what the hash chain proves ([075](075-tool-failures.md) §3).
 
 - Records are chained: `hash = H(previous_hash || canonical_record)`. A
   periodic checkpoint stores the current head hash in a separate file (and may

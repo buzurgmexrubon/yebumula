@@ -65,18 +65,53 @@ proposal ([002](002-proof-of-work.md) §1).
   [001](001-evidence-and-stopping.md) §3 ladder; the retry cap is also a cost cap
   ([020](020-cost-control.md), [059](059-cost-runaway.md)).
 
-### 3. External effects carry an idempotency key
+### 3. Durable operation protocol
 
-- Payments, messages, publishes, deploys, pull requests and other
-  non-idempotent effects send a unique operation id or idempotency key; the
-  provider's dedupe is used where it exists.
-- The kernel records the key and the verified outcome in the effect ledger
-  ([014](014-logging-and-weekly-review.md) §3,
-  [031](031-audit-trail.md)); a second execution with the same key is a
-  duplicate effect and a blocking defect.
-- Without an idempotency mechanism the effect is treated as irreversible:
-  verify-first and require approval before any retry
+One protocol for every effectful operation, external or local; the kernel owns
+it and the model cannot skip or reorder it. It is the single source of truth
+for intent, outcome and recovery.
+
+- **Intent before dispatch.** Before an effect is dispatched the kernel writes
+  and synchronously fsyncs an `intent` record in the event log
+  ([014](014-logging-and-weekly-review.md) §1–2,
+  [031](031-audit-trail.md) §3). It carries a stable logical operation id
+  (independent of the model), task and attempt, the grant or approval id it
+  runs under, effect class, target, and reconciliation information: the
+  provider idempotency key where one exists, the resource identifiers a
+  read-back needs, the before-image hash for a file effect
+  ([063](063-git-and-log.md) §2), and the compensation action for an
+  irreversible effect ([058](058-destructive-shortcuts.md) §5). If the intent
+  cannot be written, the effect is denied — fail closed
+  ([014](014-logging-and-weekly-review.md) §6).
+- **Outcome after execution.** After the call returns, the kernel appends an
+  `outcome` record that references the intent's operation id: outcome state
+  (success / failed / ambiguous, §1), result, duration, tokens and cost
+  ([020](020-cost-control.md) §1), evidence and the commit hash or artifact
+  references it produced. The outcome is never written without its intent.
+- **Dispatch carries the id.** Payments, messages, publishes, deploys, pull
+  requests and other non-idempotent effects send the operation id as the
+  provider idempotency key; the provider's dedupe is used where it exists. A
+  second dispatch with the same operation id is a duplicate effect and a
+  blocking defect. Without an idempotency mechanism the effect is treated as
+  irreversible: verify-first and require approval before any retry
   ([057](057-decision-authority.md) §4, [058](058-destructive-shortcuts.md) §1).
+- **Recovery treats an unmatched intent as possibly executed.** On restart, a
+  worker crash ([008](008-isolation-supervision.md) §3) or an interrupted call
+  ([083](083-lossless-interruption.md) §4), every intent without an outcome is
+  reconciled before any retry: verify by read-back or check the effect ledger,
+  or, for an external effect with an idempotency key, query the same provider
+  with the same key. Verified absent → safe to retry with the same operation
+  id. Verified present → success. Unverifiable → stop and ask
+  ([057](057-decision-authority.md)). An unmatched intent is never assumed
+  absent and never replayed blindly.
+- **The effect ledger is the event log.** The intent and outcome records are
+  the effect ledger: they live in the same append-only event log
+  ([014](014-logging-and-weekly-review.md) §3, [031](031-audit-trail.md) §3),
+  not in a second store.
+- **A failed outcome write is not a retroactive deny.** If the effect ran but
+  its outcome record cannot be written, the task stops before the next effect,
+  the incident is recorded, and the unmatched intent is reconciled on resume;
+  the fail-closed deny applies to the intent write, not after the fact.
 
 ### 4. The tool result is typed
 

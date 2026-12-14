@@ -35,7 +35,10 @@ supervisor chooses one of:
 2. re-plan — the task tree is wrong and must be rebuilt;
 3. escalate — report to the parent or the user with evidence and options.
 
-The parent's state is never corrupted by a child failure.
+Before any restart or retry, the crashed worker's unmatched operation intents
+are reconciled as possibly executed ([075](075-tool-failures.md) §3); no effect
+is re-executed blindly. The parent's state is never corrupted by a child
+failure.
 
 ### 4. Restart strategies
 

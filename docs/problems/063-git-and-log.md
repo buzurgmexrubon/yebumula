@@ -47,9 +47,10 @@ may honestly promise.
 
 ### 2. The link is a hash, in both directions
 
-- Every event records the repository state it produced: the commit hash after
-  the effect, or the base commit plus the patch hash, and the blob/tree hashes
-  it touched.
+- Before a file effect the kernel records its intent with the before-image hash
+  ([075](075-tool-failures.md) §3); the outcome event records the repository
+  state it produced: the commit hash after the effect, or the base commit plus
+  the patch hash, and the blob/tree hashes it touched.
 - Every commit produced by the agent carries the log event id in a commit
   trailer, so the commit finds its event and the event finds its commit.
 - Content flows one way: git is the content authority and the log references it

@@ -21,9 +21,11 @@ lessons, and what happens when logging itself fails.
 
 ### 1. The kernel writes the log; the model cannot omit or edit it
 
-- The kernel appends one structured record per effectful action, decision,
-  approval or denial, and failure, at the tool boundary, and the use event at
-  task close ([022](022-measuring-real-benefit.md) §8).
+- The kernel appends one structured record per decision, approval or denial,
+  and failure, at the tool boundary, and the use event at task close
+  ([022](022-measuring-real-benefit.md) §8). An effectful action gets two
+  records — an `intent` before dispatch and an `outcome` after it — under the
+  durable operation protocol ([075](075-tool-failures.md) §3).
 - The model can read the log but not write to it; self-reported results are not
   evidence ([001](001-evidence-and-stopping.md),
   [011](011-learning-from-failures.md)).
@@ -41,7 +43,10 @@ lessons, and what happens when logging itself fails.
 - A record carries: time; workspace, project, task and attempt; actor (role and
   model); action; effect class and target; result (ok or error); duration; tokens
   and cost; error kind ([011](011-learning-from-failures.md));
-  artifact/evidence references; and the grant or approval it ran under.
+  artifact/evidence references; and the grant or approval it ran under. For an
+  effect, the intent record carries the operation id, grant and reconciliation
+  information, and the outcome record carries the result and evidence
+  ([075](075-tool-failures.md) §3).
 - File contents are not logged; artifact references or hashes are. Secrets are
   redacted at write time ([009](009-local-storage.md) §3).
 - Use events for real-use proof ([022](022-measuring-real-benefit.md) §8): one
@@ -92,9 +97,12 @@ lessons, and what happens when logging itself fails.
 
 ### 6. Failure behaviour
 
-- If an effectful action cannot be logged, the action is denied — fail closed.
-  The audit trail is part of the grant
-  ([013](013-permissions-and-approvals.md)).
+- If the intent record of an effectful action cannot be written, the action is
+  denied — fail closed. The audit trail is part of the grant
+  ([013](013-permissions-and-approvals.md)). If the outcome record cannot be
+  written after the effect ran, the task stops before the next effect and the
+  unmatched intent is reconciled on resume; this is not a retroactive deny
+  ([075](075-tool-failures.md) §3).
 - If a read-only aggregation cannot be written, the task continues with a
   visible warning and a gap record.
 - A log write error is itself recorded once the log is available again.

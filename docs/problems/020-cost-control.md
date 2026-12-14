@@ -39,8 +39,10 @@ away or ignore a cap.
   error surfaced at task start, not a zero.
 - Each attempt appends a cost record to the attempt ledger
   ([001](001-evidence-and-stopping.md) §2): tokens by class, money, tool calls,
-  and the progress signal the attempt produced. The ledger is the source for the
-  board, resume and the weekly review
+  and the progress signal the attempt produced. An operation's cost and tokens
+  are carried in its outcome record ([075](075-tool-failures.md) §3); an
+  unmatched intent means an unrecorded cost that is reconciled on resume. The
+  ledger is the source for the board, resume and the weekly review
   ([014](014-logging-and-weekly-review.md)).
 
 ### 2. Caps at every level, hierarchy explicit

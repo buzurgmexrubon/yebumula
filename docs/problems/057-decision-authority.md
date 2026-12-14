@@ -61,7 +61,9 @@ The default is the user. "The plan did not mention it" means user, not agent.
 
 - Every consequential decision is recorded with: the decision, the owner
   (user or agent), the authority source (plan grant, project policy, default),
-  reversibility, evidence and time.
+  reversibility, evidence and time. Every effect taken under a decision carries
+  that decision or grant id in its intent record before dispatch
+  ([075](075-tool-failures.md) §3).
 - The kernel maps a decision to its authority. A decision that maps to no
   authority is not taken: the kernel asks
   ([013](013-permissions-and-approvals.md) §4, [015](015-plan-approval.md) §3)

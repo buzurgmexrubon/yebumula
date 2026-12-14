@@ -166,6 +166,9 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
 - A transition whose log write fails: the transition is denied
   ([014](014-logging-and-weekly-review.md) §6,
   [024](024-epistemic-status.md) §7).
+- A resumed task with an unmatched operation intent: reconcile it before any
+  new effect ([075](075-tool-failures.md) §3); the checkpoint lists unmatched
+  intents as unverified effects.
 - A resumed `parked` task with a stale checkpoint: re-read the task and ask one
   question; never resume silently
   ([038](038-work-in-progress.md) §6).

@@ -40,7 +40,10 @@ Before work starts, record:
 
 Every attempt records: hypothesis, predicted observation, observed result,
 verdict (supported / rejected / inconclusive). Entries go to the append-only
-session log, which is also the source for resume and replay.
+session log, which is also the source for resume and replay. Each effect the
+attempt dispatches is preceded by its intent record with an operation id
+([075](075-tool-failures.md) §3); an attempt that crashes leaves unmatched
+intents to reconcile before resume.
 
 ### 3. Diagnosis before retry
 
