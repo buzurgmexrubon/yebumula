@@ -42,14 +42,19 @@ speech is processed, and what is never sent automatically.
   control) with a visible listening indicator. No wake word and no continuous
   listening in v1.
 - The microphone is a per-use permission, not an ambient grant
-  ([060](060-capability-envelope.md) §1); a task that needs voice declares it.
+  ([060](060-capability-envelope.md) §1); voice is always user-initiated — an
+  automated task never requires or requests the microphone; a task contract
+  cannot declare voice as a need.
 - The transcript shows the language and per-segment confidence. Low-confidence
   segments are highlighted, not silently "corrected". Identifiers, paths, code
   and numbers are preserved verbatim; the agent does not normalise them into
   something plausible.
 - Mixed Uzbek and English speech is a measured capability, not an assumption:
-  a recognition eval per language pair runs before voice is enabled for a
-  locale, and below the threshold the UI states that accuracy is unverified.
+  a recognition eval is keyed to the language pair **and** the specific ASR
+  model, is re-run on any model change, and uses the threshold metric of word
+  error rate plus identifier-preservation rate. Below the threshold the locale
+  is disabled for voice by default (text still works); an explicit opt-in shows
+  the unverified label.
 - Voice is an alternative for fatigue, never the only way to use the agent
   (§5).
 
@@ -57,8 +62,11 @@ speech is processed, and what is never sent automatically.
 
 - TTS is opt-in and used for short alerts, summaries and accessibility. Long
   code, diffs and logs are never read aloud by default.
-- Secrets, credentials, tokens, private paths and personal data are redacted
-  before speech; a value that may not be shown in the clear may not be spoken.
+- **Speech redaction is stricter than visual redaction.** Anything masked
+  visually is never spoken, and additionally visually cleartext private paths,
+  personal data and high-entropy identifiers are redacted or summarised in TTS
+  output (for example "redacted path") because speech plays in a shared space;
+  a value that may not be shown in the clear may not be spoken.
 - A muted user still receives every message visually: no sound-only alert, and
   a critical alert is never delivered by speech alone
   ([032](032-severity-ui.md) §2).
@@ -73,13 +81,14 @@ speech is processed, and what is never sent automatically.
   ([082](082-local-models.md)). Cloud speech is used only with per-use consent
   and a provider approved for the data class
   ([044](044-provider-diversity.md) §4, [060](060-capability-envelope.md) §4).
-- Audio is not retained by default; a transcript follows the retention and
-  redaction rules of [009](009-local-storage.md) §3 and
-  [031](031-audit-trail.md) §4. Raw audio cannot be redacted before upload:
-  cloud speech sends the audio itself, before any transcript exists, so cloud
-  upload is allowed only with explicit per-use consent for the audio data
-  class, or after local transcription and redaction; otherwise local processing
-  is used.
+- **Raw audio upload and transcript upload are different.** Raw audio cannot be
+  redacted before transcription, so cloud ASR sends unredacted audio: it is
+  allowed only with an explicit per-use data-class warning and consent to an
+  approved provider; the resulting transcript is redacted before any further
+  storage or upstream model submission. Sending only a transcript to a cloud
+  LLM follows the ordinary text egress rules after redaction. Audio is not
+  retained by default; a transcript follows the retention and redaction rules
+  of [009](009-local-storage.md) §3 and [031](031-audit-trail.md) §4.
 - The provider and model used for a transcription are recorded; a silent swap
   is the failure [076](076-model-upgrades.md) forbids.
 
@@ -98,8 +107,10 @@ speech is processed, and what is never sent automatically.
 - The interface is keyboard-first: every action has a keyboard path, shortcuts
   are remappable, and nothing requires a mouse.
 - Voice exists because typing can be painful, not because speaking is
-  inherently better. The user chooses per task; the choice is remembered per
-  session, not forced globally.
+  inherently better. The user chooses whether to use voice; the UI preference
+  is remembered per session, not forced globally. The per-use microphone
+  permission (§2) is the kernel/OS grant per invocation and is not replaced by
+  that remembered preference.
 - Screen-reader labels, contrast and font size follow the accessibility rules
   already required by [032](032-severity-ui.md) §2.
 

@@ -73,10 +73,12 @@ opened.
 Forward path:
 
 - `proposed → planned` — intent checked
-  ([039](039-clarification-protocol.md) §1), project identity verified
-  ([069](069-wrong-working-directory.md) §1), acceptance written
-  ([028](028-acceptance-criteria.md) §1), plan approved to the required depth
-  ([015](015-plan-approval.md)).
+  ([039](039-clarification-protocol.md) §1), project identity verified for
+  reading and analysis ([069](069-wrong-working-directory.md) §1), acceptance
+  written ([028](028-acceptance-criteria.md) §1), plan approved to the required
+  depth ([015](015-plan-approval.md)). Identity is verified again as a write
+  gate before the first mutation of an `active` task (§4) because a session or
+  resume can drift.
 - `planned → active` — grant issued ([057](057-decision-authority.md) §2),
   prerequisites present ([046](046-agent-limits.md) §2, [059](059-cost-runaway.md)
   §4).
@@ -147,7 +149,11 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
 
 - Leaving `active` or `verifying` for anything but `done` writes a checkpoint:
   current state, done, pending checks, next step, open questions with options
-  ([012](012-context-budget-and-clearing.md) §2).
+  ([012](012-context-budget-and-clearing.md) §2). The checkpoint payload —
+  done, pending checks, next step, open questions — is written as a structured
+  `checkpoint` event in the log before or as part of the transition event, and
+  the checkpoint file is projected from that event, so it is never a second
+  truth.
 - Contract-affecting changes update the docs in the same change
   ([048](048-docs-sync.md) §2); memory is updated at task boundaries
   ([019](019-cross-session-memory.md) §4).

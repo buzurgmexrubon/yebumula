@@ -39,13 +39,17 @@ proposal ([002](002-proof-of-work.md) §1).
 
 - **success** — the effect or read is confirmed, with evidence.
 - **failed** — a definite error and no effect: connection refused before the
-  request was sent, 4xx validation, authentication, not-found.
+  request was sent, 4xx validation, authentication rejection from the remote
+  server (401/403), not-found.
 - **ambiguous** — the request may or may not have been applied: timeout,
   connection reset after send, gateway 5xx, partial response, no response.
   Unknown is not failed.
 - **unavailable** — the tool cannot be reached or is not configured: egress deny
-  ([060](060-capability-envelope.md)), missing credential, quota wall
-  ([026](026-quota-windows.md)).
+  ([060](060-capability-envelope.md)), missing local credential or config before
+  send, exhausted billing/quota wall ([026](026-quota-windows.md)). A short
+  `429` with a `Retry-After` within the configured threshold is `failed +
+  transient`; an exhausted window or billing block longer than the threshold is
+  `unavailable`.
 
 ### 2. Retry rules follow the outcome class
 
@@ -60,9 +64,13 @@ proposal ([002](002-proof-of-work.md) §1).
   no retry; fix the input or escalate
   ([039](039-clarification-protocol.md)).
 - **ambiguous**: no retry until the effect is verified — read the resource back,
-  query the provider by the idempotency key, or check the effect ledger. Verified
-  absent: safe to retry. Verified present: treat as success. Unverifiable: stop
-  and ask ([057](057-decision-authority.md)).
+  query the provider by the idempotency key, or check the effect ledger. An
+  immediate read-back is not proof of absence while the request may still be in
+  flight or replicas are eventually consistent: `verified absent` requires
+  provider-confirmed receipt by idempotency key, or a bounded grace window after
+  a cool-down observation, and any retry reuses the same idempotency key.
+  Verified present: treat as success. Unverifiable: stop and ask
+  ([057](057-decision-authority.md)).
 - **unavailable**: pause or degrade; the task is `blocked`, never green
   ([050](050-stop-conditions.md) §4).
 - A repeated identical failure signature after K attempts escalates on the
@@ -154,7 +162,12 @@ for intent, outcome and recovery.
 - The kernel cannot record the effect ledger: the effect is denied
   ([014](014-logging-and-weekly-review.md) §6).
 - Conflicting observations (read-back says present, response says error):
-  present wins for duplicate protection; the discrepancy is reported.
+  presence alone does not prove this operation produced the intended effect — a
+  pre-existing resource or another actor's update can be present. Read-back
+  evidence must match the intended operation and resulting state to mark
+  success; if presence makes replay unsafe but cannot confirm the intended
+  effect, replay is suppressed and the outcome stays `unverified`. The
+  discrepancy is reported.
 - A timeout on an idempotent read is safe to retry; a timeout on a write is
   ambiguous until verified.
 

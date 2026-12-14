@@ -45,7 +45,12 @@ who may install and what the agent does instead.
 - **Skill / command** — a packaged procedure the model can invoke; it composes
   existing tools and adds no new kernel path.
 - **Hook** — runs at a declared point (before/after an effect, session start)
-  with a fixed input/output contract.
+  with a fixed input/output contract. Hooks are **observe/veto-only**: they can
+  read the event and block the action, never mutate the effect arguments or
+  target. Hooks run in deterministic order (declared priority, then id), cannot
+  trigger nested hooks or recursive effects, and have a strict per-hook
+  timeout; a timeout or failure blocks the effect (fail closed) and is
+  recorded.
 - v1 has these three. UI extensions (theme, panel) come later; model and
   provider plugins are not part of the system.
 - **No agent-proposed extension without a repeated need.** A new tool provider, skill,
@@ -120,7 +125,13 @@ who may install and what the agent does instead.
   privileges. The classification is a kernel check on content, not the model's
   judgement: a package that carries a skill, plugin, hook bundle, knowledge
   pack or MCP entry point is an extension however it was packaged, and is never
-  agent-installed.
+  agent-installed. The deterministic structural signatures are declared in
+  config: extension manifest files, MCP/extension SDK imports, known hook/skill
+  directory layouts, and registration calls in install scripts. As
+  defense-in-depth the runtime invariant is absolute: **a package installed
+  through the 021 dependency gate can never register a tool, hook, skill or MCP
+  transport** — the kernel ignores extension registration from dependency
+  installs regardless of any heuristic miss.
 - **Audit is read-only and isolated.** The material is supplied by the user or
   fetched under a declared, host-pinned egress capability
   ([013](013-permissions-and-approvals.md) §4,

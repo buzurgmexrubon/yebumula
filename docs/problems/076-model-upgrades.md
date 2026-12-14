@@ -47,13 +47,15 @@ adoption decision.
   past failures and corrections, edge cases and the checks that define done
   ([028](028-acceptance-criteria.md), [011](011-learning-from-failures.md),
   [061](061-grounding-generated-code.md) §3). It is versioned with the class.
-- Old and new models run the same eval with the same prompts, tools and
-  settings; the result is compared **per class**, never as one average that hides
-  a regression in one class behind a gain in another
+- Old and new models run the same eval; the comparison is **per class**, never
+  as one average that hides a regression in one class behind a gain in another
   ([053](053-misalignment-taxonomy.md) §3 — partition by surface and class).
-  The comparison and its record follow the eval protocol of
-  [022](022-measuring-real-benefit.md) §5, with the model as the varying axis
-  and the old and new models as its two arms.
+  A candidate arm may pair the new model with model-specific prompt/setting
+  adaptations as a single versioned bundle: the comparison is (old model + old
+  config) against (new model + adapted config) on the same task-class eval,
+  with both bundles recorded. The comparison and its record follow the eval
+  protocol of [022](022-measuring-real-benefit.md) §5, with the model as the
+  varying axis and the old and new models as its two arms.
 - Metrics: acceptance pass rate, correction/pushback rate, cost per accepted
   outcome, latency, and correctness of the specific checks
   ([054](054-outcome-metrics.md), [053](053-misalignment-taxonomy.md) §2,
@@ -63,20 +65,35 @@ adoption decision.
 
 - **Shadow**: the new model runs on real tasks whose result is discarded and
   compared with the accepted result; no user sees it and no effect is taken.
+  A shadow run uses read-only snapshots, replayed tool responses or isolated
+  substitutes that cannot commit an effect; a task that cannot be shadowed
+  faithfully is marked unavailable for shadow evaluation, never run against
+  production state.
 - **Canary**: a small, reversible slice of the class runs on the new model with
   the normal gates and an automatic stop on a quality signal.
+- **Data egress is checked first.** Before real tasks go to the candidate,
+  verify its endpoint, account, region and retention terms are approved for the
+  task's data class; if not, use approved redacted or replay fixtures and
+  record that limitation in the evaluation.
 - Shadow requires no egress beyond what the task already uses
   ([060](060-capability-envelope.md)); a model provider is a declared dependency,
   not a silent one.
-- Canary divergence — a check that passes on old and fails on new, or a
-  correction the old model did not receive — stops the rollout and keeps the pin
-  ([034](034-update-policy.md)).
+- **Canary halts on a statistical rate threshold** against the old model's
+  historical baseline (for example check-failure or correction rate exceeding
+  the baseline by a configured margin), not on paired per-task divergence —
+  paired comparison exists in shadow/offline evals, where the old model does not
+  run the live canary task. A threshold breach stops the rollout and keeps the
+  pin ([034](034-update-policy.md)).
 
 ### 4. Adoption and rollback are decisions with evidence
 
 - Adopt per class only when the eval and the shadow/canary evidence show no
   regression; a class with missing evidence keeps the old pin
-  ([024](024-epistemic-status.md) — unverified).
+  ([024](024-epistemic-status.md) — unverified). Correctness and security
+  checks are **non-waivable gates**: no human may approve a regression on
+  them. A regression on a non-gate metric (latency, cost) may be accepted only
+  by an authorized human decision that names the regression and justifies the
+  trade-off in the decision record; otherwise a human can only retain the pin.
 - A quality-risking or breaking upgrade needs a human decision
   ([057](057-decision-authority.md); [034](034-update-policy.md) — major changes
   are human).
@@ -103,8 +120,9 @@ adoption decision.
 ### 6. Boundary
 
 v1: per-class eval sets, old-versus-new comparison, shadow/canary, per-class pin,
-recorded adoption and rollback. No learned router, no automatic model selection
-and no continuous online learning from traffic; routing stays out of v1
+recorded adoption and rollback. Static per-class routing configuration (§1) is
+in scope; learned/automatic routing, automatic model selection and continuous
+online learning from traffic stay out of v1
 ([020](020-cost-control.md) §6).
 
 ## Rationale

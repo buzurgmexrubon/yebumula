@@ -29,11 +29,14 @@ unverified, not accepted.
 ### 1. Performance is part of the task contract on critical paths
 
 - For task classes ([070](070-tool-selection.md) §2) that touch a
-  performance-critical path — request handling,
-  data processing, startup, queries, UI interaction — the contract names the
-  metric (latency p50/p95, memory, throughput, resource cost), the threshold, the
-  measurement method (benchmark command, dataset, environment) and the load
-  model ([028](028-acceptance-criteria.md) §1–2).
+  performance-critical path — defined by concrete criteria, not by category:
+  a request rate above a configured threshold, an unbounded or large dataset
+  (above a configured cardinality), a blocking startup or render path, or an
+  explicit user SLA — the contract names the metric (latency p50/p95, memory,
+  throughput, resource cost), the threshold, the measurement method (benchmark
+  command, dataset, environment) and the load model
+  ([028](028-acceptance-criteria.md) §1–2). Routine low-traffic code is not
+  critical and gets no full benchmark.
 - The threshold comes from the expected load: the request rate, data volume or
   user count the system must serve, plus headroom
   ([010](010-recommendation-and-decision.md) §3 — expected load is a rubric
@@ -52,13 +55,20 @@ unverified, not accepted.
   [071](071-test-environment-mismatch.md) §3).
 - A claim without a measured benchmark is `unverified`
   ([024](024-epistemic-status.md) §1, [050](050-stop-conditions.md) §1) — "it
-  feels fast" is not evidence.
+  feels fast" is not evidence. A **net-new critical path with no prior
+  implementation** has no before-state: it is verified against its absolute
+  contract threshold, and that measurement establishes the initial baseline for
+  later changes.
 
 ### 3. The load model is explicit; an estimate is an assumption
 
-- Test at the expected load and at headroom (a configured multiple, default
-  around peak × 2), not only on the developer's sample data
-  ([010](010-recommendation-and-decision.md) §3).
+- **Volume/scaling benchmarks are v1; concurrent request-rate load testing is
+  a separate task.** Component and micro-benchmarks test algorithmic scaling on
+  realistic data volumes in-process at expected volume and headroom (a
+  configured multiple, default around peak × 2), not only on the developer's
+  sample data ([010](010-recommendation-and-decision.md) §3). System-level
+  concurrency load tests (many simultaneous requests) are deferred to a
+  justified separate task unless the project already has the harness.
 - When real load data does not exist, the estimate is written down as `assumed`
   with its basis ([024](024-epistemic-status.md) §1); it is not presented as
   measured. When production data exists, it replaces the estimate and the
@@ -75,10 +85,12 @@ unverified, not accepted.
   fixed, not ignored — a check is never weakened to pass
   ([030](030-test-gaming.md)).
 - The benchmark is versioned with its dataset, like an artifact
-  ([062](062-artifact-contracts.md)). For a merge candidate touching a critical
-  path the benchmark is a required check in the gate manifest
-  ([033](033-merge-gate.md) §1); a threshold miss blocks unless a live waiver
-  is recorded there.
+  ([062](062-artifact-contracts.md)). Benchmark datasets are synthetically
+  generated to match production distributions/cardinality or strictly
+  anonymised before versioning — production PII never enters a benchmark
+  artifact. For a merge candidate touching a critical path the benchmark is a
+  required check in the gate manifest ([033](033-merge-gate.md) §1); a
+  threshold miss blocks unless a live waiver is recorded there.
 
 ### 5. Proportionality: no speculative optimization
 

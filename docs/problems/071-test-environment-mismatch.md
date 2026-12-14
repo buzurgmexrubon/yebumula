@@ -58,8 +58,12 @@ how a mock is allowed.
 - A mock may replace only a dependency outside the path under test; a mock that
   replaces the very path being tested is a red flag
   ([030](030-test-gaming.md) §3).
-- A mock is generated from the real interface or contract (OpenAPI, schema,
-  recorded protocol), not written by hand; drift is caught by a contract test.
+- **The hand-written-mock ban applies to tests claiming `real-env` or an
+  external service boundary**, not to `mock-only` unit tests: hand-written
+  mocks and fakes for internal dependencies are allowed there. A mock of an
+  external service is generated from the real interface or contract (OpenAPI,
+  schema, recorded protocol), not written by hand; drift is caught by a
+  contract test.
 - An external API that cannot be reached is reported as blocked or
   contract-tested, never simulated silently as success.
 

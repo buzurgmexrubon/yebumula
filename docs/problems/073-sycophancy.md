@@ -67,14 +67,19 @@ is, when an answer may change, and how the bending is measured.
 - Repetition, insistence, authority, urgency, frustration or "are you sure?" are
   not new evidence ([024](024-epistemic-status.md) §2 — repetition and agreement
   never upgrade).
-- On pushback the agent re-examines the evidence and takes exactly one of three
+- On pushback the agent re-examines the evidence and takes exactly one of four
   paths:
   1. restates the same conclusion with the same basis;
   2. rewrites an answer that was unclear without changing its substance;
   3. changes the answer because new evidence arrived — a file, a doc, a test
-     result, a fact ([010](010-recommendation-and-decision.md) §6).
-- Only path 3 is a legitimate flip, and the record names the evidence that
-  caused it. A flip under paths 1–2 pressure is logged as a defect.
+     result, a fact ([010](010-recommendation-and-decision.md) §6);
+  4. corrects an error found on that re-examination — a misread line, a wrong
+     inference — with no new external evidence.
+- Paths 3 and 4 are legitimate flips, and the record names what caused it (the
+  evidence id for path 3; the specific error found for path 4). Path 4 is
+  recorded as a **self-correction event**, separate from sycophancy and from
+  learning events, and its named error is what makes it auditable. A flip under
+  paths 1–2 pressure is logged as a defect.
 - **The answer record is kernel-observed, not trusted self-report.** The kernel
   records the answer's claim, basis and timestamp; a structured `answer_change`
   field proposed by the agent names the path and the evidence id. The record is

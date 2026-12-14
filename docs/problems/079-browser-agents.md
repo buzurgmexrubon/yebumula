@@ -94,24 +94,25 @@ actions require approval.
   ([050](050-stop-conditions.md) §2), so the report reproduces the exact state.
   A fix-generation run is a separate mode with its own grant; it is not mixed
   into the verification run.
-- **The run makes no commit, push or branch change.** The role's effective grant
-  leaves worktree writes free ([013](013-permissions-and-approvals.md) §2) but
-  withholds repository effects — no commit, no push, no branch or tag change
-  ([060](060-capability-envelope.md) §8,
+- **The verification run is read-only: no commit, push, branch change or source
+  edit.** The role's effective grant withholds repository effects and worktree
+  writes — no commit, no push, no branch or tag change, and no fix produced
+  during the verification run ([060](060-capability-envelope.md) §8,
   [013](013-permissions-and-approvals.md) §7). The role and its grant are
   declared in the approved plan ([015](015-plan-approval.md) §2,
   [060](060-capability-envelope.md) §8), so the exclusion is a grant, not model
-  discipline. A fix produced during the run stays uncommitted; its commit is the
-  separate change through the normal gates. A commit or push during the run is
-  a plan defect ([013](013-permissions-and-approvals.md) §4): the run no longer
-  verifies the recorded commit ([050](050-stop-conditions.md) §2) and the branch
-  gains an unaudited change.
+  discipline. A fix is a separate fix-generation run and commit through the
+  normal gates. A commit, push or source edit during the run is a plan defect
+  ([013](013-permissions-and-approvals.md) §4): the run no longer verifies the
+  recorded commit ([050](050-stop-conditions.md) §2) and the branch gains an
+  unaudited change.
 - **Runtime state stays out of the repository.** Whatever the app writes at
   runtime — a database, uploads, cache — goes to a separate database
   ([058](058-destructive-shortcuts.md) §4) or a host scratch directory outside
   the worktree ([060](060-capability-envelope.md) §8), never to a tracked or
-  untracked path in the repository. The run records the location and restores
-  the tree to the recorded state at the end.
+  untracked path in the repository. The run records the location and removes
+  only those runtime artifacts at the end; source files are never touched, so
+  nothing uncommitted is lost.
 - **The app starts only with its documented start command.** The command is the
   one recorded in the project map ([046](046-agent-limits.md) §4) or the project
   instruction file ([015](015-plan-approval.md) §9), or the package's declared
@@ -145,7 +146,10 @@ actions require approval.
   classified as pre-existing (the signature is in the base-commit baseline),
   caused by the change (a new signature that reproduces on the change build),
   fixed (base only), or unknown (no comparison exists, or the comparison could
-  not be made). The class, the signature and the evidence go to the evidence
+  not be made). A suspected intermittent failure gets bounded paired
+  confirmation attempts on both builds; if the observations remain
+  inconclusive it is `unknown`, never caused or fixed. The class, the signature
+  and the evidence go to the evidence
   packet ([025](025-review-burden.md) §1) and the audit log
   ([031](031-audit-trail.md)). An unknown is `unverified`
   ([024](024-epistemic-status.md) §1) — never a pass, never a bug without a
