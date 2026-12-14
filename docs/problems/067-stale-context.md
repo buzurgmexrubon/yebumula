@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-14 — unattributed and out-of-band changes: never guess the author, label and confirm (§3, with [019](019-cross-session-memory.md), [031](031-audit-trail.md), [063](063-git-and-log.md), [085](085-guarded-config.md))
 
 ## Problem
 
@@ -55,6 +56,28 @@ boundary, and invalidated when it changed.
   ([015](015-plan-approval.md)).
 - Never write the stale view over the newer content; that is data loss, not a
   merge.
+- **Unattributed and out-of-band changes.** A hash and before/after state show
+  what changed, not who changed it. An actor is known only from a record: a git
+  commit author or trailer ([063](063-git-and-log.md) §2–§3), the log actor
+  chain ([031](031-audit-trail.md) §2), or the user's confirmation
+  ([019](019-cross-session-memory.md) §4). A same-user process writing directly
+  to the filesystem is outside the audit's control ([031](031-audit-trail.md)
+  §4). The kernel therefore records the conflict as an `unattributed`
+  out-of-band change — path, old and new hash, time and detection point — and
+  never guesses whether it was the user, another agent or a third party
+  ([024](024-epistemic-status.md) §6). The decision below depends on the
+  content, not the identity, and is the same for the user's own edits: a change
+  that does not contradict the contract is re-read and the snapshot updated; a
+  change that contradicts the premise, acceptance check or API is shown as a
+  diff and asked; an unapproved change to a Protected Path or guard stops
+  effectful work and is confirmed or restored by the user
+  ([085](085-guarded-config.md) §5–§6). A user-confirmed out-of-band edit is
+  recorded as an approved change with its approval id; added lines pass the
+  injection scan ([052](052-memory-poisoning.md) §4) before the baseline is
+  updated. An unattributed change is never recorded as approved and is never
+  attributed to the user or the agent without evidence. To keep collisions
+  rare, the agent works on its task branch or worktree while the user edits
+  elsewhere ([084](084-branch-first.md) §3).
 
 ### 4. Track every plan dependency
 
