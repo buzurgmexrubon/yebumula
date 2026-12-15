@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-15 — `yebumula doctor` probes each declared parse checker (§4, with [001](001-evidence-and-stopping.md) §4)
 
 ## Problem
 
@@ -81,9 +82,10 @@ out to be the wrong runtime.
   keyring), `doctor` requires an explicit, user-acknowledged alternative
   ([009](009-local-storage.md) §3) — never a silent plaintext fallback.
 - `yebumula doctor` verifies the environment before work starts: PTY smoke
-  test, SQLite read/write, keychain round-trip, file lock, Node version. It
-  reports the module, platform and exact fix, and exits non-zero; the agent
-  does not silently degrade to a fake adapter in production. Native addon
+  test, SQLite read/write, keychain round-trip, file lock, Node version, and
+  one probe of each declared parse checker ([001](001-evidence-and-stopping.md)
+  §4). It reports the module, platform and exact fix, and exits non-zero; the
+  agent does not silently degrade to a fake adapter in production. Native addon
   helper binaries (such as `spawn-helper`) are verified executable at install
   and in smoke tests.
 - The macOS spike exposed exactly the class of failure this guards against:

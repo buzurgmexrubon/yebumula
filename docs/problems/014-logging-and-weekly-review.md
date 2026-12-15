@@ -7,6 +7,7 @@ Amended: 2026-12-12 — eval events for the eval protocol (§2, with [022](022-m
 Amended: 2026-12-12 — the weekly report covers open cleanup debts (§4, with [019](019-cross-session-memory.md) §4)
 Amended: 2026-12-14 — the weekly report includes framework coverage state, conformance failures and edition review (§4, with [095](095-security-framework-coverage.md) §5–§7)
 Amended: 2026-12-14 — model reasoning is not stored in the event log; the log carries only a pointer event to a separate evidence-only archive (§2); the weekly report covers reasoning coverage and gaps (§4, with [099](099-model-reasoning-archive.md) §1, §6)
+Amended: 2026-12-15 — the weekly report covers parse-check coverage and skips (§4, with [001](001-evidence-and-stopping.md) §4)
 
 ## Problem
 
@@ -112,8 +113,11 @@ lessons, and what happens when logging itself fails.
   ([095](095-security-framework-coverage.md) §5–§7); reasoning archive coverage
   and gaps — capture rate by provider and fidelity, `none` reasons,
   missing/expired/quarantined/tombstoned counts, redaction drops, archive size,
-  access count and audit uses ([099](099-model-reasoning-archive.md) §6); and
-  lesson candidates.
+  access count and audit uses ([099](099-model-reasoning-archive.md) §6);
+  parse-check coverage and skips — checker-unavailable blocks, skips by file
+  type (`missing` versus `not_applicable`) and the late syntax failures they
+  caused at build/test ([001](001-evidence-and-stopping.md) §4); and lesson
+  candidates.
 - Every lesson candidate links to the events that justify it — no evidence, no
   lesson.
 

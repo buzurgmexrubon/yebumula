@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — a local file write commits atomically before a post-edit check reads it (§3, with 001 §4, 067 §5)
 
 ## Problem
 
@@ -100,6 +101,14 @@ for intent, outcome and recovery.
   (success / failed / ambiguous, §1), result, duration, tokens and cost
   ([020](020-cost-control.md) §1), evidence and the commit hash or artifact
   references it produced. The outcome is never written without its intent.
+- **Local file writes commit atomically.** A file effect writes to a temp file
+  in the target directory, fsyncs and renames over the target, preserving mode,
+  only after the content is complete; where the backend cannot do atomic
+  compare-and-swap the change is staged and applied through the kernel git
+  service ([067](067-stale-context.md) §5). The before-image hash is in the
+  intent, the outcome records the resulting code-state hash, and the post-edit
+  parse check reads only that committed state, never a partial write
+  ([001](001-evidence-and-stopping.md) §4).
 - **Dispatch carries the id.** Payments, messages, publishes, deploys, pull
   requests and other non-idempotent effects send the operation id as the
   provider idempotency key; the provider's dedupe is used where it exists. The

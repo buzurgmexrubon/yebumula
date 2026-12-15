@@ -4,6 +4,7 @@ Status: accepted (core policy)
 Date: 2026-12-10
 Amended: 2026-12-11 — a post-edit parse check is evidence of syntax, not behaviour (§4)
 Amended: 2026-12-12 — K default and override rule (§5); defaults are calibrated from measured use (§6)
+Amended: 2026-12-15 — checker table and a recorded no-checker gap; the check reads an atomically committed state (§4, with 050, 067, 075, 014)
 
 ## Problem
 
@@ -80,20 +81,54 @@ assessment.
 
 **After each edit, a parse check runs.** The kernel runs the cheapest syntax or
 parse check for the file's type — the compiler or interpreter's parse mode, a
-formatter's parse-only pass, the language server's diagnostics — and logs the
-result with the check fields of [050](050-stop-conditions.md) §2. It is not a
-verification attempt: it does not enter the attempt ledger (§2), it does not
-feed the no-new-evidence counter (§5), and it never satisfies a success
-criterion. It proves that the file *parses*, never that it *behaves* — a
-prerequisite for the next step, not evidence of completion. A failed parse is
-fed back as the input of the next step; the edit is not rolled back, because
-the feedback is cheaper to act on than a rewrite. The two gaps are reported,
-never silent: when no checker exists for the file type the step proceeds and
-the skip is reported — the only allowed gap, because no permission decision
-depends on it — while a checker that exists but cannot run (missing dependency,
-crash, unreadable config) blocks the next effectful step and is reported, never
-"allowed because the check could not run" ([087](087-enforcement-accuracy.md)
-§4).
+formatter's parse-only pass, the language server's diagnostics, or a built-in
+parser for a common data/config/markup format — and logs the result with the
+check fields of [050](050-stop-conditions.md) §2. It is not a verification
+attempt: it does not enter the attempt ledger (§2), it does not feed the
+no-new-evidence counter (§5), and it never satisfies a success criterion. It
+proves that the file *parses*, never that it *behaves* — a prerequisite for the
+next step, not evidence of completion. A failed parse is fed back as the input
+of the next step; the edit is not rolled back, because the feedback is cheaper
+to act on than a rewrite.
+
+- **Checker selection is the kernel's, from a declared, versioned table.** The
+  table maps a file type to its cheapest checker and is pinned like a check
+  definition; the model cannot choose, edit or waive it, and a change to it is
+  an approved configuration change, not a model decision
+  ([050](050-stop-conditions.md) §1). The table covers every supported source
+  language and the common text/config/markup formats; `yebumula doctor` probes
+  each declared checker before work starts and reports a missing or broken
+  toolchain with the exact fix ([018](018-implementation-language.md) §4). A
+  declared checker that cannot run (missing dependency, crash, unreadable
+  config) blocks the next effectful step and is reported, never "allowed
+  because the check could not run" ([087](087-enforcement-accuracy.md) §4).
+- **The check reads a committed state, never a partial write.** A local edit
+  commits atomically — a temp file in the target directory, fsync, then rename
+  over the target, preserving mode — or, where the storage backend cannot do an
+  atomic compare-and-swap, is staged and applied through the kernel git service
+  ([075](075-tool-failures.md) §3, [067](067-stale-context.md) §5). The check
+  runs after the edit's outcome record and against the recorded code-state
+  hash; if the file changes before the result is recorded, the result is
+  invalidated and the check re-runs on the current content
+  ([050](050-stop-conditions.md) §2). Its timeout is bounded by the remaining
+  task budget (§6).
+- **A missing checker is a recorded gap, not a way around the check.** Only a
+  file type with no entry in the table is skipped, and that skip is reported,
+  never silent: binary/media types are recorded `not_applicable`, unknown text
+  types `missing`. A `missing` skip is a missing-capability occurrence with the
+  task id, the file type and what was done instead
+  ([031](031-audit-trail.md) §1); the weekly report counts skips by file type
+  and the late syntax failures they caused at build/test, and a file type that
+  is `missing` in two recorded tasks is added to the table — the same
+  repeated-need threshold as [077](077-extensions.md) §1. A skip never counts
+  as evidence and never weakens an acceptance check: if the contract's required
+  check needs that file to parse and no checker exists, the check is
+  `unavailable` and the task is blocked, not done
+  ([050](050-stop-conditions.md) §4). The model cannot select a type or path to
+  skip a check, and renaming a file does not move a required check off it. The
+  parse check is the cheapest place to catch a syntax error; a skip moves its
+  detection to build, test or review and costs extra attempts, tokens and
+  wall-clock time, so the table is maximized rather than left sparse.
 
 ### 5. Stop rules
 
