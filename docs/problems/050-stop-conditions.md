@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — plan approval may be a kernel-recorded receipt from the standing grant for an eligible class; the pinned checks and done predicate are unchanged (§1; [102](102-full-permission.md) §4)
 
 ## Problem
 
@@ -40,7 +41,10 @@ early, and how an agent that is already done is stopped.
   ([028](028-acceptance-criteria.md)). The criteria and check commands are
   approved at the planning gate and pinned (immutable definition hash); a
   producer cannot edit the checker or expected result — a change needs a new
-  approval ([030](030-test-gaming.md) §1). The contract also declares the
+  approval ([030](030-test-gaming.md) §1). Plan approval may be a kernel-recorded
+  receipt from the standing grant for a declared eligible class
+  ([102](102-full-permission.md) §3); the criteria, the pinned hash and the done
+  predicate are the same. The contract also declares the
   required environment matrix, dependency fidelity, migration history and
   performance environment before verification begins; a missing declaration is
   `unknown`/blocked, not assumed.

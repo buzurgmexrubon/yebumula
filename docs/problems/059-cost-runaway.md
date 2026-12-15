@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — unattended runs include the full-permission profile and park instead of spending (§2; [102](102-full-permission.md) §5)
 
 ## Problem
 
@@ -71,7 +72,10 @@ sunk-cost rule, and attribution of avoidable spend.
   reservation is stranded ([020](020-cost-control.md) §2,
   [026](026-quota-windows.md) §6).
 - Unattended runs default to stricter caps than attended ones; a run with no
-  human present cannot spend the project's remaining budget in one night.
+  human present cannot spend the project's remaining budget in one night. A
+  full-permission unattended run is still an unattended run: a parked task
+  spends nothing while it waits ([102](102-full-permission.md) §5), and no
+  pre-authorization raises a cap.
 - Raising any cap requires an explicit approval that shows spent, remaining and
   the projected cost of continuing; there is no silent extension and no
   automatic re-entry with a fresh budget ([020](020-cost-control.md) §3).

@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — the tier-3 definition defers to 070 §2 (§1)
 Amended: 2026-12-12 — the pre-user check covers the project instruction file's sections and count (§3, with [015] §9)
+Amended: 2026-12-15 — the plan artifact is mandatory under full permission; plan approval may be auto only for standing-grant-eligible classes (§2, §5; [102](102-full-permission.md) §4)
 
 ## Problem
 
@@ -83,6 +84,14 @@ override.
   whether or not the model would have chosen it.
 - The approval binds to the plan version/hash; a change to the plan after
   approval re-opens the gate ([033](033-merge-gate.md) §2).
+- **Full permission does not waive the plan artifact.** Where this gate applies
+  (§4), the plan is written as always. The human approval may be replaced by a
+  kernel-recorded approval receipt only when the standing grant declares the
+  task class autonomous-eligible and every manifest item is inside the standing
+  grant ([102](102-full-permission.md) §3–§4, [046](046-agent-limits.md) §1). A
+  plan outside the standing grant, a user-only item, an ambiguous goal or an
+  unverifiable acceptance criterion still needs the user; with no human present
+  the task parks.
 
 ### 3. Plan quality is checked before the user sees it
 
@@ -114,6 +123,8 @@ override.
 ### 5. Failure behaviour
 
 - No plan, no approval, or a stale plan: writes are blocked (fail closed).
+  Unattended and unable to obtain a required approval: park, never auto-approve
+  outside §2 ([102](102-full-permission.md) §5).
 - The gate itself is unavailable: writes are blocked; reads still work.
 - A plan that no longer matches the code (scope changed, files moved):
   re-plan and re-approve; never edit against a stale plan.

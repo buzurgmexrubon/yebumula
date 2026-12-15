@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — onboarding an existing repository is staged: map, a project instruction file of at most 40 lines, then path-scoped rules, each stage approved, no bulk rewrite on day one (§9)
 Amended: 2026-12-12 — the project instruction file's fixed sections, hidden `<!-- why -->` comments and the count rule (§9)
+Amended: 2026-12-15 — a declared autonomous-eligible class inside the standing grant may carry a kernel-recorded approval receipt; the plan fields and version binding stay (§3, §4; [102](102-full-permission.md) §3–§4)
 
 ## Problem
 
@@ -47,7 +48,10 @@ unreachable scores.
 
 - The user approves a specific plan version with a timestamp; the approval
   record — the receipt — states what was shown, what was confirmed, and which
-  version.
+  version. For a declared autonomous-eligible task class inside the standing
+  grant, the kernel may record the receipt with authority = standing grant
+  instead of a human ([102](102-full-permission.md) §3–§4); the same fields,
+  version binding and revalidation apply.
 - Any change to the plan after approval voids the approval; the changed part is
   shown again as a new version.
 - There is no partial approval percentage: approval is binary per version plus a
@@ -68,6 +72,10 @@ unreachable scores.
   section instead of scolding.
 - The system does not block low-risk work to force reading; it makes the
   high-stakes decision deliberately hard to rubber-stamp.
+- Comprehension questions apply when a human approves. An auto-approved class
+  is bounded, reversible and mechanically verifiable; anything outside it in the
+  plan returns to user approval and parks when no human is present
+  ([102](102-full-permission.md) §4–§5).
 
 ### 5. An independent verifier reads the plan first
 

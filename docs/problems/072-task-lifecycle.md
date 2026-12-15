@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — an unattended gate with no pre-authorization parks the task; parked tasks spend nothing (§2; [102](102-full-permission.md) §5)
 
 ## Problem
 
@@ -67,6 +68,12 @@ exactly where a task jumps to `done` without the gate it needed.
 `failed` and `abandoned` are distinct: one is the system's verdict, the other is
 a decision. Both preserve artifacts and stay terminal until a new task is
 opened.
+
+- **Unattended ask.** A run with no human present that reaches a gate needing an
+  answer parks (or is `blocked` when the blocker is external) with a checkpoint,
+  the exact question and the condition that unblocks it
+  ([102](102-full-permission.md) §5). It is never treated as granted and spends
+  no budget while parked.
 
 ### 3. Transitions
 

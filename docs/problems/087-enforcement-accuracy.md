@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — a commit-stage hint names a touched security-sensitive area; advisory, deduped, never an outcome (§1)
+Amended: 2026-12-15 — full permission never changes the three-outcome table; an unanswered Ask parks, a Deny stays denied (§1, §4; [102](102-full-permission.md))
 
 ## Problem
 
@@ -68,6 +69,13 @@ Deny is not liftable by a permission mode. The only way a denied command runs
 is an out-of-band change to the policy or grant, made by the user, audited and
 attached to the record ([085](085-guarded-config.md) §3); the deny itself never
 turns into an in-session override.
+
+**Full permission changes consent only.** A standing grant
+([102](102-full-permission.md) §3) supplies pre-authorization, so an effect
+inside it and inside the fixed ceiling resolves to Allow instead of Ask; it
+never turns a Deny into Allow, never changes an invariant check and never
+widens the ceiling. In an unattended run an unanswered Ask parks the task
+([102](102-full-permission.md) §5).
 
 **A hint is not an outcome.** Before a commit, when the staged files touch a
 security-sensitive path — the shared protected-path matcher of
@@ -150,6 +158,7 @@ The table is explicit and each row is tested:
 | Required hook or guard not installed or broken | effectful work stops ([085](085-guarded-config.md) §4) |
 | Corpus check fails at startup | the ruleset is degraded; effectful work stops, the failing case is named |
 | Read-only query cannot be classified | the whole operation is denied by default; a degraded read runs only on an independently enforced read-only, no-egress interface, which names exactly what runs and what is reported |
+| Unattended run reaches an Ask with no standing pre-authorization | task parks with a checkpoint; never auto-allowed ([102](102-full-permission.md) §5) |
 | Two rules disagree | the stricter outcome wins; the conflict is recorded as a bug |
 
 There is no fail-open row that permits an effect. "Fail open" is allowed only

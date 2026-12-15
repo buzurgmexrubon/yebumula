@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — subagent attenuation is against the parent's effective grant (§7, with [060](060-capability-envelope.md) §8)
+Amended: 2026-12-15 — full permission is a bounded standing grant, not a bypass; an unanswered Ask parks, invariants unchanged (§2, §3, §4, §8; [102](102-full-permission.md) §1–§5)
 
 ## Problem
 
@@ -63,6 +64,13 @@ meaningful.
   pre-authorize. A repo-supplied policy is honored only after the user trusts it.
 - The free scope is project policy, not a per-session setting; it is versioned
   with the project.
+- **The policy file also holds the standing grant** — the only legitimate form
+  of a user's "full permission" ([102](102-full-permission.md) §3). It names the
+  task classes, reversible effect classes, targets and caps it pre-authorizes
+  inside the fixed capability ceiling ([102](102-full-permission.md) §2); it
+  never contains an invariant, a user-only decision or a ceiling widening. A
+  chat instruction to "do everything" is not this grant
+  ([057](057-decision-authority.md) §5).
 - "Free" changes the grant, never the OS boundary: tests, builds and installs
   run inside the [060](060-capability-envelope.md) §1 sandbox — no host
   filesystem outside the workspace, no egress beyond the effective policy, no
@@ -79,7 +87,12 @@ meaningful.
   "various files" — is rejected, not approved.
 - Approving the plan is the single consent point. It grants exactly the
   manifest, for this plan and its time and budget window only. The grant does
-  not carry over to another plan and expires when the plan does.
+  not carry over to another plan and expires when the plan does. Under a
+  standing grant, the kernel may record the approval receipt without a human
+  only for a declared autonomous-eligible task class and only when every
+  manifest item is inside the standing grant; the plan artifact itself is still
+  required ([102](102-full-permission.md) §3, [046](046-agent-limits.md) §1,
+  [047](047-planning-gate.md) §2).
 - **An approval receipt covers what the approver saw.** It records the reviewed
   revision/plan version, the effects and targets, preconditions and expiry; it
   is revalidated immediately before use and a material divergence (changed
@@ -100,6 +113,10 @@ meaningful.
   protected-change prerequisite ([072](072-task-lifecycle.md) §4).
 - An action outside the grant is not "covered by approval": the kernel blocks
   it. Approval is a boundary, not a mood.
+- **The ceiling and the invariants are not part of any grant.** Even a maximal
+  standing grant pre-authorizes effects only inside the fixed capability
+  ceiling and never waives verification, a deny or the never-delegated list
+  ([057](057-decision-authority.md) §4, [102](102-full-permission.md) §1–§4).
 - Irreversible items are approved once, at plan time, and execution asks
   nothing. This is the deliberate trade: fewer, well-structured decision points
   instead of many micro-prompts.
@@ -112,7 +129,11 @@ meaningful.
 
 - If execution needs an effect that is not in the manifest, the kernel stops the
   task and raises one consolidated question — what is needed, why, what the risk
-  is — then waits.
+  is — then waits. In an unattended run it parks the task at that boundary with
+  a checkpoint, the question and the condition that resumes it
+  ([102](102-full-permission.md) §5, [072](072-task-lifecycle.md) §2,
+  [083](083-lossless-interruption.md) §2); it never auto-approves an unlisted
+  effect and never waits while spending budget.
 - The event is logged as a plan defect (kind: process or decision,
   [011](011-learning-from-failures.md)) and fed back to the planner. Repeating
   divergence on the same effect class signals a planner bug, not bad luck.
@@ -160,6 +181,9 @@ meaningful.
 - Grant expired or plan finished: everything outside the free scope is denied.
 - The user can revoke a grant at any moment; running tasks stop at the next
   kernel check.
+- Full permission changes consent only: no permission mode lifts a deny or an
+  invariant, and an unattended Ask parks rather than allows
+  ([102](102-full-permission.md) §1, §5).
 - Every decision — allow, deny, ask — is logged with the effect class and the
   target.
 

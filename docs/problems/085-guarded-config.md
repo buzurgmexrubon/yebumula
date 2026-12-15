@@ -5,6 +5,7 @@ Date: 2026-12-11
 Amended: 2026-12-11 — role grants and runner allowlists, and extension/MCP allowlists, added to the guard list and hard-blocked for the agent (§1, §3, with [060](060-capability-envelope.md) §8, [077](077-extensions.md) §5)
 Amended: 2026-12-11 — an instruction file may declare a path scope, resolved by [068](068-instruction-conflict.md) and never scoping out a guard (§1)
 Amended: 2026-12-15 — the context budget and clearing policy are guarded configuration: a threshold or ceiling change is a protected, approved, recorded change (§1, with [012](012-context-budget-and-clearing.md) §1, §7)
+Amended: 2026-12-15 — the full-permission standing grant and the capability ceiling are guarded configuration; no mode waives the guard gate (§1, §3; [102](102-full-permission.md) §2–§3)
 
 ## Problem
 
@@ -66,6 +67,10 @@ The guard files are a single source-of-truth list
 - the project policy file ([013](013-permissions-and-approvals.md) §2), the
   audit/log directory and its index/checkpoint files
   ([031](031-audit-trail.md) §3–§4): never writable by the agent;
+- the full-permission standing grant and the capability-ceiling definition
+  ([102](102-full-permission.md) §2–§3): the only legal form of "full
+  permission" is this guard-file policy edited out of band by the user; a
+  workspace write cannot create, widen or enable it;
 - the context budget and clearing policy
   ([012](012-context-budget-and-clearing.md) §1, §7): thresholds, ceilings and
   the checkpoint field set — raising a threshold or a ceiling weakens the
@@ -132,20 +137,24 @@ the path level:
   hash, and whether the change weakens a control — a removed rule, a lowered
   threshold, an excluded path or test, a disabled hook. The approval is required
   even in a bypass-permissions mode; that mode may lower other gates, it does
-  not remove this one. "The user asked earlier" is not evidence; the approval
-  is.
+  not remove this one. Full permission is a standing grant inside the policy,
+  not a bypass: it can pre-authorize effects inside the ceiling, never a guard,
+  policy or invariant change ([102](102-full-permission.md) §3). "The user asked
+  earlier" is not evidence; the approval is.
 - **Hard block without approval.** Removing or disabling a control is not a
   config edit: deleting a hook, emptying a deny rule, registering no hook,
   redirecting `core.hooksPath`, removing a required CI check, or adding a
   blanket allow for the command that was just blocked is denied, reported and
   recorded. The user can approve the change out of band; the approval id is
   attached to the record ([031](031-audit-trail.md) §1).
-- **Never by the agent.** A role grant, a per-role runner allowlist and a role
-  tool catalog ([060](060-capability-envelope.md) §8) are outside every role's
-  write grant and are a hard block for the agent: a request to change them is
-  denied even with an in-session approval, because the process asking is the
-  one being limited. Only an out-of-band user edit changes them, audited with
-  the before and after hash; the agent may propose the diff and stop.
+- **Never by the agent.** A role grant, a per-role runner allowlist, a role
+  tool catalog ([060](060-capability-envelope.md) §8), the full-permission
+  standing grant and the ceiling definition ([102](102-full-permission.md) §2–§3)
+  are outside every role's write grant and are a hard block for the agent: a
+  request to change them is denied even with an in-session approval, because
+  the process asking is the one being limited. Only an out-of-band user edit
+  changes them, audited with the before and after hash; the agent may propose
+  the diff and stop.
 - The agent never edits a guard to make a block, a failing check or a review
   disappear. The allowed path is: stop, report what was blocked and why, and ask
   the user whether the policy should change. If it should, the change is made as

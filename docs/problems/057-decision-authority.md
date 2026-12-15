@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the only legal form of "full permission" is a bounded standing grant plus an unattended run profile; user-only decisions stay per-instance (§2, §4, §5, §7; [102](102-full-permission.md))
 
 ## Problem
 
@@ -49,7 +50,10 @@ The default is the user. "The plan did not mention it" means user, not agent.
   granted explicitly, binds to the plan version and budget, and expires when
   the plan does.
 - There is no global "full auto" switch: a session-level switch cannot express
-  which decisions are delegated.
+  which decisions are delegated. The user's "full permission" has no other legal
+  form than the bounded standing grant in the project policy plus the unattended
+  run profile ([102](102-full-permission.md) §3), which pre-authorize effects
+  inside the fixed ceiling and never a user-only decision (§4).
 - Raising autonomy above the project policy maximum is done by **amending the
   project policy itself** with an explicit, logged, signed change that names
   the new maximum and is visible as a config diff ([085](085-guarded-config.md)
@@ -106,6 +110,11 @@ Fixed by the kernel; a project policy may extend it but never shrink it:
 - goal and acceptance changes, breaking API or compatibility changes;
 - legal, compliance and data-retention decisions.
 
+No standing grant, unattended profile or permission mode pre-approves this list
+as a class: a concrete instance still requires the user's exact approval where
+its owning document allows one (plan manifest item, danger confirmation), and
+an unattended run parks ([102](102-full-permission.md) §3–§5).
+
 Anything ambiguous maps to the user. **Hard denials differ from waivable
 checks**: a safety invariant, the never-delegated list, a non-waivable gate
 (correctness/security, [076](076-model-upgrades.md) §4) and a denied
@@ -123,7 +132,9 @@ separate, waivable checks (manifest items, docs, budget caps) follow
   decision is user-only.
 - A blanket instruction ("do whatever you think") is not a grant: the agent
   refuses blanket authority, lists the user-only decisions and returns a
-  question round. The agent may decline autonomy it cannot justify.
+  question round. The agent may decline autonomy it cannot justify. In an
+  unattended run the same boundary parks the task
+  ([102](102-full-permission.md) §5).
 - Assumptions are stated at the plan gate ([015](015-plan-approval.md)) and
   re-checked at checkpoints; an assumption that later proves wrong is logged as
   a decision defect ([011](011-learning-from-failures.md)), not silently
@@ -144,7 +155,8 @@ separate, waivable checks (manifest items, docs, budget caps) follow
 ### 7. Failure behaviour
 
 - Authority unknown, ledger unavailable or grant expired: ask or deny — fail
-  closed; never continue on the model's judgment.
+  closed; never continue on the model's judgment. An unknown or conflicting
+  permission setting fails closed ([102](102-full-permission.md) §7).
 - A grant that cannot be expressed exactly (vague target, "various files") is
   rejected, not interpreted ([013](013-permissions-and-approvals.md) §3).
 - Conflicting authority (plan grant versus project policy): the stricter one

@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — a role is an attenuated grant enforced at the tool boundary and in the sandbox (§8, with 087 §2–§3, 013 §7, 023 §4, 085 §1/§3)
+Amended: 2026-12-15 — a fixed capability ceiling no grant can raise; no permission mode disables the sandbox (§1, §6; [102](102-full-permission.md) §2)
 
 ## Problem
 
@@ -53,6 +54,16 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
   package scripts, skills and subagents.
 - Default deny. A capability not in the grant does not exist for the process,
   whatever the model or a tool declares.
+- **The ceiling is fixed and independent of consent.** No grant, standing grant,
+  unattended profile or permission mode can add a capability beyond the fixed
+  ceiling ([102](102-full-permission.md) §2): registered workspace paths and
+  task scratch, declared hosts through the egress proxy, broker-issued scoped
+  secrets and resource quotas. The home directory, other projects, ambient
+  credentials and cloud metadata, guard/audit/policy files, direct `.git`
+  writes, direct production write credentials and backups are never grantable
+  in-session or by a mode; widening the ceiling is an out-of-band user
+  registration or audited policy change. There is no flag that disables the
+  sandbox.
 - **The OS boundary is the only security control; command inspection is
   advisory.** No command-string parser, path guess or launch-time check is a
   security control. Gates that read command text or editor targets
@@ -155,6 +166,8 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
 - The sandbox is unavailable or cannot be applied: deny; there is no fallback
   to an unsandboxed run.
 - The grant cannot be expressed exactly: reject it; no "best effort".
+- An unknown or conflicting permission setting: fail closed; never read it as
+  "disable the sandbox" ([102](102-full-permission.md) §7).
 - A skill manifest is missing, unsigned or over-broad: do not load it.
 - A command needs a capability outside the grant: stop and ask
   ([013](013-permissions-and-approvals.md) §4,

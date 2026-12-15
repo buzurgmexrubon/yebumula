@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the standing grant may auto-approve autonomous classes only; the plan artifact and verification stay (§1; [102](102-full-permission.md) §4)
 
 ## Problem
 
@@ -39,7 +40,13 @@ to collaboration, and what the user is told before work starts.
   approves at defined checkpoints. The default level.
 - **autonomous** — only for bounded, reversible, mechanically verifiable tasks
   whose success check already exists; the kernel still owns "done"
-  ([023](023-error-compounding.md) §6).
+  ([023](023-error-compounding.md) §6). A standing grant can auto-approve a plan
+  only for a task class it declares autonomous-eligible and only when every
+  manifest item is inside it ([102](102-full-permission.md) §3–§4); the plan
+  artifact, acceptance criteria and mechanical check are still required
+  ([047](047-planning-gate.md) §2, [028](028-acceptance-criteria.md)). An
+  unverifiable, subjective or ambiguous task is not autonomous, and with no
+  human present it parks.
 
 The level is chosen from the task class ([070](070-tool-selection.md) §2), risk
 and verification feasibility, not from the model's confidence. The user can lower a level; raising it above the

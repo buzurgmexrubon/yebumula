@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — full permission never pre-approves destructive items, backup deletion or blast-radius actions (§1; [102](102-full-permission.md) §4)
 
 ## Problem
 
@@ -60,7 +61,9 @@ failure.
   dry-run preview; a vague target is rejected, not interpreted.
 - Execution requires an approval at that moment, or an exact item in the plan
   manifest ([013](013-permissions-and-approvals.md) §3); backup and snapshot
-  deletion is never pre-approved.
+  deletion is never pre-approved. A standing grant or unattended profile is not
+  an approval of a destructive item and never pre-approves backup or snapshot
+  deletion ([102](102-full-permission.md) §3–§5): it asks or parks.
 - Classification uses tool metadata plus call context; built-in tool metadata is
   trusted, a third-party tool's declaration is reviewed
   ([013](013-permissions-and-approvals.md) §1).

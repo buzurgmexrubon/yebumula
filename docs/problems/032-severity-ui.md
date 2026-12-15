@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-15 — web-first theme naming: the desktop app is the web UI (§2; [100](100-control-surface.md))
+Amended: 2026-12-15 — non-interactive pre-authorization is the standing grant of 102; an unanswered danger gate parks (§6; [102](102-full-permission.md))
 
 ## Problem
 
@@ -110,7 +111,11 @@ raise a level; it cannot lower one below the kernel minimum.
 - An unrecognised severity is treated as danger, not info (fail closed).
 - A non-interactive run cannot satisfy a danger gate without an explicit
   pre-authorisation in the plan grant
-  ([013](013-permissions-and-approvals.md) §3); absent that, it stops.
+  ([013](013-permissions-and-approvals.md) §3) or an exact item in an approved
+  plan manifest; absent that, it parks the task with a checkpoint and the
+  pending question ([102](102-full-permission.md) §5), never auto-approves. A
+  user-only danger item is never pre-approved as a class
+  ([057](057-decision-authority.md) §4).
 
 ### 7. Boundary
 
