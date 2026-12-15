@@ -10,6 +10,7 @@ Amended: 2026-12-14 — model reasoning is not stored in the event log; the log 
 Amended: 2026-12-15 — the weekly report covers parse-check coverage and skips (§4, with [001](001-evidence-and-stopping.md) §4)
 Amended: 2026-12-15 — the weekly report covers control-surface metrics and interface defect classes (§4, with [100](100-control-surface.md) §7, [101](101-interface-quality.md) §8)
 Amended: 2026-12-15 — clearing events and resume observations added to the event schema and retention; the weekly report covers clearing quality and proposed clearing-policy revisions (§2–§4, with [012](012-context-budget-and-clearing.md) §7)
+Amended: 2026-12-15 — weekly reports live in `.yebumula/reports/`; the permanent event classes name reasoning pointers, questions and answers, and forget records; store paths follow the memory map (§3–§4, with [103](103-memory-map.md) §3, §7)
 
 ## Problem
 
@@ -103,12 +104,16 @@ lessons, and what happens when logging itself fails.
   and reported on replay, never parsed as valid; the committed replay cut is
   the last complete checksummed record.
 - Retention: raw events for a bounded window (default 90 days, configurable);
-  weekly reports are kept indefinitely. Expiry is a separate, audited
-  **compaction**, not a delete path: before raw events leave the window the
-  kernel writes a compacted signed snapshot of the projections (board, attempt
-  ledger, metrics) and keeps permanently the event classes that lessons,
+  weekly reports are kept indefinitely under `.yebumula/reports/`
+  ([103](103-memory-map.md) §3). Expiry is a separate, audited **compaction**,
+  not a delete path: before raw events leave the window the kernel writes a
+  compacted signed snapshot of the projections (board, attempt ledger,
+  metrics) and keeps permanently the event classes that lessons,
   clearing-policy revisions ([012](012-context-budget-and-clearing.md) §7),
-  use events and eval events reference
+  use events, eval events, question and answer records
+  ([088](088-question-interface.md) §3), reasoning pointer events
+  ([099](099-model-reasoning-archive.md) §3), guard, approval and configuration
+  changes, and forget records ([103](103-memory-map.md) §7) reference
   ([022](022-measuring-real-benefit.md) §5, §8), so evidence links do not
   dangle. Rotation and a size cap are part of the log module.
 

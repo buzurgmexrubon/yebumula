@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — real-use proof state machine per feature version, automatic evidence, recomputation and coverage (§8, with 014 §2 and 089 §4)
 Amended: 2026-12-12 — eval protocol: two arms on the same fixed cases, three blind judges with majority, disagreement reported not averaged, feature version/model/date recorded (§5, with 014 §2, 030 §1, 076 §2, 089 §4)
+Amended: 2026-12-15 — the feature registry lives at `~/.local/share/yebumula/registry/features.json` (cross-project); the state table is a derived view under `.yebumula/index/views/` (§8, with [103](103-memory-map.md) §3 D4)
 
 ## Problem
 
@@ -267,10 +268,13 @@ Evidence is automatic and the state is derived:
   close fails closed if its use event cannot be written
   ([014](014-logging-and-weekly-review.md) §6).
 - The state table is a projection of the registry and the event log, generated
-  rather than maintained. Set equality is enforced: every registry entry has
-  exactly one row, a row without a registry entry is a check error, and the
-  registry, not the table, is the source of truth. That is how coverage drift
-  is removed rather than reviewed.
+  rather than maintained. The registry is one cross-project, kernel-owned file
+  at `~/.local/share/yebumula/registry/features.json`
+  ([103](103-memory-map.md) §3); the generated state table is a derived view
+  under `.yebumula/index/views/` ([103](103-memory-map.md) §3 D4). Set
+  equality is enforced: every registry entry has exactly one row, a row without
+  a registry entry is a check error, and the registry, not the table, is the
+  source of truth. That is how coverage drift is removed rather than reviewed.
 - The stored state is a cache: recomputed when read, or checked against a
   digest of the log. A disagreement is reported as a contradiction with both
   values and the offending event, and the recomputed value wins. A hand-edited

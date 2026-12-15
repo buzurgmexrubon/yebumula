@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-12 — an N/A waiver is recorded as a project-memory decision line; the decision id is the waiver id (§2, §5)
+Amended: 2026-12-15 — READINESS.md is a curated memory file at the resolved memory root and raw evidence stays in the artifact store (§2, with [103](103-memory-map.md) §3 A1, C2)
 
 ## Problem
 
@@ -101,11 +102,13 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
 - The record for a finding carries the item id, the state, the evidence
   reference, the time, the profile and flags and the waiver if any
   ([031](031-audit-trail.md) §3). A record with state `found` and an empty
-  evidence field is invalid and rejected at write time. READINESS.md in the
-  repository stores redacted summaries, hashes and pointers to the
-  access-controlled artifact log — never raw command output, schemas, query
-  plans or PII ([009](009-local-storage.md) §3); raw evidence stays in the
-  redacted artifact store.
+  evidence field is invalid and rejected at write time. READINESS.md — a
+  curated memory file at the resolved memory root ([019](019-cross-session-memory.md)
+  §1, [103](103-memory-map.md) §3 A1) — stores redacted summaries, hashes and
+  pointers to the access-controlled artifact log — never raw command output,
+  schemas, query plans or PII ([009](009-local-storage.md) §3); raw evidence
+  stays in the redacted artifact store `.yebumula/artifacts/`
+  ([103](103-memory-map.md) §3 C2).
 
 ### 3. Ranking: consequence first, mechanically
 

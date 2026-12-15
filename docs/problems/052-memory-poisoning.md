@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — v1 allows a quarantined, user-initiated experience-pack import, never automatic cross-user or cross-workspace memory (§8, [091](091-experience-packs.md) §4)
 Amended: 2026-12-14 — embedding index and retrieval security contract when embeddings are enabled [098](098-embedding-index-security.md) (§8)
+Amended: 2026-12-15 — the quarantine store home `.yebumula/quarantine/`, default TTL 14 days and the common record envelope are fixed by the memory map (§1–§2, with [103](103-memory-map.md) §3 E2, §4)
 
 ## Problem
 
@@ -55,8 +56,10 @@ detected and repaired across everything that depends on it.
 
 ### 2. Quarantine and promotion
 
-- Quarantined entries carry low status, a visible label and a TTL; they are
-  never part of the always-loaded curated layer.
+- Quarantined entries live in the quarantine store `.yebumula/quarantine/`
+  ([103](103-memory-map.md) §3 E2), carry low status, a visible label, the
+  common envelope of [103](103-memory-map.md) §4 and a TTL (default 14 days,
+  configurable); they are never part of the always-loaded curated layer.
 - Promotion to curated memory requires independent verification mapped to the
   specific claim ([024](024-epistemic-status.md) §5) or an explicit user
   confirmation. There is no automatic promotion, and repetition or agreement

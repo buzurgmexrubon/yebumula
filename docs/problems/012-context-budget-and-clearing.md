@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-12 — a transcript token-sum nudge under the fraction trigger, default 150k, checkpoint instruction, info-level and never clearing (§3, §8)
 Amended: 2026-12-15 — clear before fatigue: the clearing policy is measured from every clear and revised from weekly evidence as a scoped, approved, versioned change; safety ceilings fixed (§1, §3, §7, with [014](014-logging-and-weekly-review.md) §4–§5, [019](019-cross-session-memory.md) §4, [022](022-measuring-real-benefit.md) §4, [065](065-feedback-learning.md) §3–§4, [076](076-model-upgrades.md) §1, [085](085-guarded-config.md) §3)
+Amended: 2026-12-15 — the checkpoint is the log's `checkpoint` event plus the curated memory files written at the same point; the event is authoritative on resume and there is no third checkpoint file (§2, with [072](072-task-lifecycle.md) §5, [103](103-memory-map.md) §6)
 
 ## Problem
 
@@ -39,7 +40,11 @@ reset, what must be saved first, and who owns the budget?
 - A clear is safe only after the durable state is written: goal, done, in
   progress, next step, open questions with options, decisions.
 - The checkpoint lives in the project memory — `STATUS.md`, `DECISIONS.md`,
-  `QNA.md` — not in the chat; the next session resumes from it.
+  `QNA.md` — not in the chat; the next session resumes from it. The structured
+  resume record is the log's `checkpoint` event written at the same point; it
+  is authoritative on resume and the memory files are the curated record of
+  the same checkpoint ([072](072-task-lifecycle.md) §5,
+  [103](103-memory-map.md) §6).
 - Clearing without a checkpoint is forbidden by policy, not merely discouraged.
 
 ### 3. Triggers

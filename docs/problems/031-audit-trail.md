@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-12 — the audit scope includes a missing-capability occurrence (§1, with [077](077-extensions.md) §1)
+Amended: 2026-12-15 — the audit head checkpoint lives under `.yebumula/audit/` and the artifact store is the memory map's C2 (§3–§4, with [103](103-memory-map.md) §3 B1, C2)
 
 ## Problem
 
@@ -75,8 +76,9 @@ an `outcome` record after it that references the intent's operation id; the
 order is what the hash chain proves ([075](075-tool-failures.md) §3).
 
 - Records are chained: `hash = H(previous_hash || canonical_record)`. A
-  periodic checkpoint stores the current head hash, sequence number and hash in
-  a separate location, and the last head is compared on verify; deletion of the
+  periodic checkpoint stores the current head hash, sequence number and hash
+  under `.yebumula/audit/` ([103](103-memory-map.md) §3 B1), and the last head
+  is compared on verify; deletion of the
   tail after the last checkpoint is detected by the separately stored expected
   head. The checkpoint interval is recorded, and the maximum undetectable
   truncation window is one checkpoint interval — an export anchored outside

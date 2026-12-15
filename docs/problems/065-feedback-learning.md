@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — an imported experience-pack lesson is not a constraint until verified here (§2, [091](091-experience-packs.md) §4)
+Amended: 2026-12-15 — the lesson ledger is `LESSONS.md` ([103](103-memory-map.md) §3 A1); task-time recall shares the lessons byte cap of [019](019-cross-session-memory.md) §5; the deny-list is a derived view in `.yebumula/index/` (§2, §4, §6, with [103](103-memory-map.md) §3 D4, §5)
 
 ## Problem
 
@@ -44,13 +45,15 @@ same apology, again.
 
 ### 2. Recall is enforced before the task
 
-- Before planning, the kernel queries the failure ledger by task class,
+- Before planning, the kernel queries the lesson ledger (`LESSONS.md`) by task class,
   repository/module, tool and version, and injects the matching lessons into
   the context pack ([006](006-agent-organization.md)) as constraints, not as
   suggestions.
 - **Injection is bounded and ranked.** At most K lessons (or a configured token
   budget) are injected per task, ranked by severity, recurrence frequency, and
-  recency; overflow is summarised with counts and available on demand. An
+  recency; overflow is summarised with counts and available on demand. This
+  selection runs inside the lessons byte cap of
+  [019](019-cross-session-memory.md) §5 — one budget, not two bounds. An
   imported or expired unverified lesson is never in the constraint block: it is
   placed in a separate visible `hypotheses` section with its status, so it can
   be considered and verified without acting as a constraint.
@@ -81,8 +84,9 @@ same apology, again.
 
 ### 4. Where a lesson becomes behaviour
 
-- The ledger is the record ([011](011-learning-from-failures.md)); the curated
-  memory is the long-term store ([019](019-cross-session-memory.md)).
+- The lesson ledger is `LESSONS.md` ([011](011-learning-from-failures.md) §5,
+  [103](103-memory-map.md) §3 A1); the curated memory is the long-term store
+  ([019](019-cross-session-memory.md)).
 - **One promotion path**: observed failure or imported lesson → lesson record
   (scope, expiry, evidence) → local verification → scoped approval → guard
   artifact activation → retirement. Each step is a recorded event; an imported
@@ -108,11 +112,11 @@ same apology, again.
 
 ### 6. Failure behaviour
 
-- The failure ledger is unavailable at task start: known dead ends stay denied
-  from a **materialized active deny-list** kept in the workspace/kernel config
-  independently of the ledger and synced from it, so the block survives an
-  outage; the task is marked "lesson-blind" for the rest and risky effects
-  require approval.
+- The lesson ledger is unavailable at task start: known dead ends stay denied
+  from a **materialized active deny-list** — a derived view under
+  `.yebumula/index/` ([103](103-memory-map.md) §3 D4) rebuilt from
+  `LESSONS.md` and synced from it — so the block survives an outage; the task
+  is marked "lesson-blind" for the rest and risky effects require approval.
 - Lessons conflict: the scope-matching, most recently verified lesson wins; an
   unresolved conflict is surfaced to the user
   ([039](039-clarification-protocol.md)), never silently resolved.

@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — commit and PR text carry no agent signature; the kernel scans message files and blocks by name (§2)
 Amended: 2026-12-14 — embedding-specific security controls are owned by [098](098-embedding-index-security.md) (§6)
+Amended: 2026-12-15 — the authoritative log is the append-only JSONL event log of [014](014-logging-and-weekly-review.md) §3 with the audit chain of [031](031-audit-trail.md) §3; the content-addressed blob store for non-Git artifacts is the artifact store of the memory map (§6, with [103](103-memory-map.md) §3)
 
 ## Problem
 
@@ -141,10 +142,14 @@ may honestly promise.
 - The vector store is a derived, rebuildable index over the log and memory,
   like the searchable archive in [019](019-cross-session-memory.md): deleting
   and rebuilding it loses nothing.
-- The authoritative log is structured records (SQLite/Postgres) plus a
-  content-addressed blob store for **non-Git artifacts only** — command
-  outputs, API payloads, recorded evidence. It never stores repository file
-  content: git is the sole owner of that (§1–§2).
+- The authoritative log is the append-only JSONL event log with its audit
+  hash chain ([014](014-logging-and-weekly-review.md) §3,
+  [031](031-audit-trail.md) §3) plus the content-addressed artifact store for
+  **non-Git artifacts only** — command outputs, API payloads, recorded
+  evidence, plan and map artifacts
+  ([103](103-memory-map.md) §3 C2, B1). It never stores repository file
+  content: git is the sole owner of that (§1–§2). The SQLite index over the
+  log is derived and rebuildable, never authoritative.
 - Vectors serve search, recall and memory only — never state, undo or proof.
 - The derived index inherits the quarantine and promotion rules of
   [052](052-memory-poisoning.md); it cannot promote unverified content into

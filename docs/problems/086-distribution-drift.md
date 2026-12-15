@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the version-scoped distribution cache is durable install state, not disposable cache; a removed entry is reinstalled from its pinned release (§1, with [009](009-local-storage.md) §5, [103](103-memory-map.md) §3 D6)
 
 ## Problem
 
@@ -57,7 +58,10 @@ and a check that covers every distributed file.
 - The cache is **version-scoped**: `cache/<version>/…`, one immutable,
   read-only entry per version, and each project's links point at its own
   pinned version. Two projects may run different versions; updating one does
-  not change the other.
+  not change the other. It is durable install state, not the disposable cache
+  of [009](009-local-storage.md) §5: cache cleaning leaves it alone, and a
+  removed entry is reinstalled from its pinned release
+  ([103](103-memory-map.md) §3 D6).
 - A local change is never made in place. It goes to the source as a new version,
   or to a project-owned file next to the distributed one. A project that wants
   to fork a symlinked rule switches to copy mode.

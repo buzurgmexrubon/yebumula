@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-15 — an unattended gate with no pre-authorization parks the task; parked tasks spend nothing (§2; [102](102-full-permission.md) §5)
+Amended: 2026-12-15 — the checkpoint is the log's `checkpoint` event plus the curated memory files written at the same point; there is no third checkpoint file and the event is authoritative on resume (§5, with [103](103-memory-map.md) §6, [019](019-cross-session-memory.md) §4)
 
 ## Problem
 
@@ -160,18 +161,23 @@ set is a function of the effect class ([010](010-recommendation-and-decision.md)
   current state, done, pending checks, next step, open questions with options
   ([012](012-context-budget-and-clearing.md) §2). The checkpoint payload —
   done, pending checks, next step, open questions — is written as a structured
-  `checkpoint` event in the log before or as part of the transition event, and
-  the checkpoint file is projected from that event, so it is never a second
-  truth. The checkpoint event carries a version/manifest (task, attempt, base
-  commit, last committed log sequence/hash); on resume it is validated against
-  the current state — a stale or mismatched checkpoint is re-read and questioned
+  `checkpoint` event in the log before or as part of the transition event; the
+  curated memory files (STATUS, DECISIONS, QNA) are written at the same point
+  by the memory module ([019](019-cross-session-memory.md) §4). The event is
+  the authoritative resume record and a UI resume card is a projection of it;
+  there is no third checkpoint file ([103](103-memory-map.md) §6). The
+  checkpoint event carries a version/manifest (task, attempt, base commit, last
+  committed log sequence/hash); on resume it is validated against the current
+  state — a stale or mismatched checkpoint, or one that disagrees with the
+  memory files, is re-read and questioned
   ([038](038-work-in-progress.md) §6), never resumed silently.
 - Contract-affecting changes update the docs in the same change
   ([048](048-docs-sync.md) §2); memory is updated at task boundaries
   ([019](019-cross-session-memory.md) §4).
-- The event log records transitions and gate decisions; the checkpoint is a
-  projection of the log, never a second truth
-  ([014](014-logging-and-weekly-review.md) §3, [031](031-audit-trail.md)).
+- The event log records transitions and gate decisions; the memory files
+  written at a checkpoint are curated records of that state, never a second
+  truth beside the log ([014](014-logging-and-weekly-review.md) §3,
+  [031](031-audit-trail.md), [103](103-memory-map.md) §6).
 
 ### 6. Measurement and failure behaviour
 

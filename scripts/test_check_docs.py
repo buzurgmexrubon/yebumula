@@ -29,6 +29,34 @@ def problem(number: str = "001", date: str = "2026-12-11", title_number: str | N
     )
 
 
+def map_row(
+    id_: str,
+    class_: str,
+    home: str = "STATE: `logs/`",
+    owner: str = "[001](001-a.md)",
+) -> str:
+    return (
+        f"| {id_} | Store | {class_} | {home} | Purpose | Writer | "
+        f"Read | Retention | {owner} |\n"
+    )
+
+
+def memory_map(rows: str) -> str:
+    return (
+        "# Problem 103 — Memory map\n\nStatus: accepted\nDate: 2026-12-15\n\n"
+        "## Solution\n\n"
+        "| Id | Store | Class | Home | Purpose | Writer / write point | "
+        "Read rule | Retention / bound | Owner |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n" + rows
+    )
+
+
+def full_rows(home: str = "STATE: `logs/`") -> str:
+    return "".join(
+        map_row(f"{letter}1", letter, home=home) for letter in "ABCDEF"
+    )
+
+
 class CheckDocsTest(unittest.TestCase):
     def errors(self, root: Path) -> list[str]:
         return check_docs.find_errors(root)
@@ -116,6 +144,83 @@ class CheckDocsTest(unittest.TestCase):
             root = Path(tmp)
             write(root, "docs/problems/not-a-problem.md", problem())
             self.assertTrue(any("NNN-slug.md" in e for e in self.errors(root)))
+
+    def map_errors(self, root: Path) -> list[str]:
+        return [
+            e
+            for e in self.errors(root)
+            if "103-memory-map" in e or "registered home" in e
+        ]
+
+    def test_memory_map_valid_tree_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "docs/problems/001-a.md",
+                problem() + "\nEvents live in `.yebumula/logs/`.\n",
+            )
+            write(root, "docs/problems/103-memory-map.md", memory_map(full_rows()))
+            self.assertEqual(self.map_errors(root), [])
+
+    def test_memory_map_unregistered_store_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(
+                root,
+                "docs/problems/001-a.md",
+                problem() + "\nOld log in `.yebumula/sessions/`.\n",
+            )
+            write(root, "docs/problems/103-memory-map.md", memory_map(full_rows()))
+            self.assertTrue(
+                any("not a registered home" in e for e in self.map_errors(root))
+            )
+
+    def test_memory_map_duplicate_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "docs/problems/001-a.md", problem())
+            rows = full_rows() + map_row("A1", "A", home="STATE: `quarantine/`")
+            write(root, "docs/problems/103-memory-map.md", memory_map(rows))
+            self.assertTrue(
+                any("duplicate registry id" in e for e in self.map_errors(root))
+            )
+
+    def test_memory_map_class_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "docs/problems/001-a.md", problem())
+            rows = "".join(
+                map_row(f"{letter}1", "B" if letter == "A" else letter)
+                for letter in "ABCDEF"
+            )
+            write(root, "docs/problems/103-memory-map.md", memory_map(rows))
+            self.assertTrue(
+                any("does not match id" in e for e in self.map_errors(root))
+            )
+
+    def test_memory_map_missing_class(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "docs/problems/001-a.md", problem())
+            rows = "".join(map_row(f"{letter}1", letter) for letter in "ABCDE")
+            write(root, "docs/problems/103-memory-map.md", memory_map(rows))
+            self.assertTrue(
+                any("class F" in e for e in self.map_errors(root))
+            )
+
+    def test_memory_map_missing_header(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "docs/problems/001-a.md", problem())
+            write(
+                root,
+                "docs/problems/103-memory-map.md",
+                "# Problem 103 — Memory map\n\nStatus: accepted\nDate: 2026-12-15\n",
+            )
+            self.assertTrue(
+                any("registry table header" in e for e in self.map_errors(root))
+            )
 
 
 if __name__ == "__main__":

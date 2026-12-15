@@ -7,6 +7,7 @@ Amended: 2026-12-12 — adopting a repository that already has memory or instruc
 Amended: 2026-12-12 — REMOVED entries carry a cleanup state, verified before `done` (§4)
 Amended: 2026-12-14 — enabling embeddings requires the security contract of [098](098-embedding-index-security.md) (§8)
 Amended: 2026-12-15 — the checkpoint is measured after the clear: resume observations feed the weekly review and the checkpoint template revision (§4, with [012](012-context-budget-and-clearing.md) §7, [014](014-logging-and-weekly-review.md) §4)
+Amended: 2026-12-15 — the memory map of [103](103-memory-map.md) owns store classes, homes, retention and read routing; the transcript archive is the separate redacted conversation archive and the event log is not chat text; the lessons block has one cap (§1, §5, §8, with [103](103-memory-map.md) §1–§5)
 
 ## Problem
 
@@ -40,13 +41,15 @@ themselves and a guess is never presented as a fact.
   It is local project state ([009](009-local-storage.md)).
 - The **names are the interface; the store is one**. By default the files live
   in `.yebumula/memory/`; when the project uses a host that injects memory, the
-  same five files live in that host's memory directory (`.claude/`). A project
+  same files live in that host's memory directory (`.claude/`). A project
   never keeps both: two copies of the same record are the drift this document
   exists to prevent.
-- **Transcript archive — evidence only.** The append-only session log
-  ([014](014-logging-and-weekly-review.md)) with its rebuildable SQLite index
-  is searchable. A hit is a recollection: it is shown with its session and
-  time and never overrides a current curated record.
+- **Transcript archive — evidence only.** The redacted conversation-text
+  archive under `.yebumula/transcripts/` ([103](103-memory-map.md) §3) is
+  searchable through the derived full-text index; the structured event log
+  ([014](014-logging-and-weekly-review.md) §3) is the record of facts and not
+  chat text. A hit is a recollection: it is shown with its session and time and
+  never overrides a current curated record.
 - Superseded decisions are marked, not deleted. When the archive returns an
   old design that the curated record replaced, the curated record wins and the
   conflict is shown to the user, not silently resolved.
@@ -150,7 +153,10 @@ themselves and a guess is never presented as a fact.
   REMOVED and lessons; 1500 for the open-questions and QNA-index blocks; 500
   for the READINESS count; 1000 for the git snapshot. They are part of the
   context budget and configurable ([012](012-context-budget-and-clearing.md)
-  §1). The injector enforces the cap at a line boundary and adds an explicit
+  §1). The task-time lesson constraint block of
+  [065](065-feedback-learning.md) §2 is this lessons block: its K and token
+  selection runs inside this byte cap and never adds a second bound. The
+  injector enforces the cap at a line boundary and adds an explicit
   "truncated — read the file" line; a silent cut is a failure, because an
   injected record the agent cannot see is indistinguishable from a missing one.
 - The injection ends with a **deterministic git snapshot**: branch, the last
@@ -278,10 +284,12 @@ themselves and a guess is never presented as a fact.
 
 v1: local curated memory, local archive index (FTS first; embeddings only if a
 measured gap demands it — the security contract for enabling them is
-[098](098-embedding-index-security.md)), the five canonical files, three
+[098](098-embedding-index-security.md)), the six canonical files, three
 knowledge states, kernel/verifier enforcement, checkpoint and ask/answer
 writes, the ordered and capped injection with the git snapshot and the data
-label, staleness checks. No cloud memory service, no cross-user or
+label, staleness checks. The memory map and the registry of every store are
+[103](103-memory-map.md) §3; paths and lifetimes in it are authoritative over
+this document's summary. No cloud memory service, no cross-user or
 cross-workspace sharing, no automatic replay of whole transcripts into
 context, no second memory format, and no second copy of the store on one
 machine.

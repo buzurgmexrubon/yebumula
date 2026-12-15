@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-15 — the question grammar is text and rendered by every surface (web UI, TUI, CLI, STATUS); no GUI-only or voice surface (§7; [100](100-control-surface.md))
+Amended: 2026-12-15 — the kernel question record is the ask and answer events in the event log and a derived projection; STATUS and QNA are its projections (§3, with [103](103-memory-map.md) §3 B1, D4)
 
 ## Problem
 
@@ -93,10 +94,14 @@ does when a reply matches nothing.
 
 ### 3. Questions live in STATUS, not in the chat
 
-- The kernel records the parsed question round when it is asked
-  ([014](014-logging-and-weekly-review.md) §1: the log is written by the kernel
-  and the model cannot omit or edit it). STATUS shows a projection of that
-  record under "Open questions"; the chat copy is a view, not the record.
+- The kernel records the parsed question round when it is asked as ask and
+  answer events in the event log ([014](014-logging-and-weekly-review.md) §1;
+  [103](103-memory-map.md) §3 B1: the log is written by the kernel and the
+  model cannot omit or edit it); the open and closed state is the derived
+  question projection ([103](103-memory-map.md) §3 D4). STATUS shows a
+  projection of that record under "Open questions"; `QNA.md` is the answer-log
+  projection ([019](019-cross-session-memory.md) §6); the chat copy is a view,
+  not the record.
 - The open-question list is injected **first** at session start (the planned
   019 amendment, below), so `1a` sent after `/clear` resolves to the same
   question it did before.

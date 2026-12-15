@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the draft store is `.yebumula/drafts/<task>/` and is deleted when the task reaches a terminal state and its checkpoint is recorded (§5, with [103](103-memory-map.md) §3 F1)
 
 ## Problem
 
@@ -107,12 +108,13 @@ draft silently.
 
 ### 5. Drafts and crash recovery
 
-- Drafts are persisted per task in the restricted local state store
-  ([009](009-local-storage.md) §4); secrets never enter a draft, and a secret
+- Drafts are persisted per task in the restricted local draft store
+  `.yebumula/drafts/<task>/` ([103](103-memory-map.md) §3 F1,
+  [009](009-local-storage.md) §4); secrets never enter a draft, and a secret
   that does is removed through the audited exception and triggers a rotation
-  event ([009](009-local-storage.md) §3,
-  [016](016-secret-safe-commits.md) §5). Drafts survive quit
-  and crash.
+  event ([009](009-local-storage.md) §3, [016](016-secret-safe-commits.md)
+  §5). Drafts survive quit and crash and are deleted when the task reaches a
+  terminal state and its checkpoint is recorded.
 - On restart after an unclean shutdown, the agent detects the missing clean
   exit, shows the last checkpoint and any unverified effects — every unmatched
   operation intent ([075](075-tool-failures.md) §3) — and resumes only after

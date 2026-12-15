@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the backup scope follows the memory-map classes: curated memory at its resolved root (not inside `.yebumula/`), project state directories, and the forget records that a restore re-applies (§1, §4, with [103](103-memory-map.md) §1, §3, §7)
 
 ## Problem
 
@@ -29,9 +30,17 @@ is a backup policy. Three holes remain:
 
 ### 1. What is backed up
 
-- Project state `.yebumula/`: memory, task/board state, decisions, lessons,
-  local config.
-- The audit log and its checkpoints ([031](031-audit-trail.md)).
+- Project state `.yebumula/`: the event log and transcripts, artifacts and
+  evidence, reasoning archive, weekly reports, quarantine, drafts, and local
+  operational state ([103](103-memory-map.md) §3).
+- Curated memory at its resolved root — `.claude/` when the host injects
+  memory, otherwise `.yebumula/memory/` — plus the user-level personal lessons
+  file when the user enables it ([019](019-cross-session-memory.md) §1,
+  [103](103-memory-map.md) §3). Curated memory is not backed up through
+  `.yebumula/` when it lives in `.claude/`.
+- The audit log and its checkpoints ([031](031-audit-trail.md)). A restore
+  re-applies the permanent forget records from [103](103-memory-map.md) §7, so
+  an older backup cannot resurrect forgotten data.
 - Databases and their migrations.
 - Artifacts that cannot be regenerated cheaply (build outputs only if
   reproducible is false).

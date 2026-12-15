@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the verified-fact cache is a derived cache in `.yebumula/index/cache/` with a category TTL, not a project-memory file; durable domain facts live in domain knowledge packs (§4, with [103](103-memory-map.md) §3 D5, [089](089-domain-knowledge-packs.md) §2)
 
 ## Problem
 
@@ -66,14 +67,22 @@ a blog describing them is secondary.
   ([017](017-language-contract.md)).
 - A verified fact is cached only when it is durable enough to reuse — a pinned
   version's API signature, a project convention — not a trivial one-off lookup;
-  it is stored in project memory with its source, date and version
-  ([019](019-cross-session-memory.md)), so it is not re-searched next session.
+  it enters the derived verification and fact cache under
+  `.yebumula/index/cache/` ([103](103-memory-map.md) §3 D5) with its source,
+  date and version, keyed by claim hash and evidence hash
+  ([024](024-epistemic-status.md) §5), so it is not re-searched next session.
+  A durable domain fact belongs in a domain knowledge pack with its evidence
+  status ([089](089-domain-knowledge-packs.md) §2); a project decision or
+  convention that must outlive the cache is a `DECISIONS.md` data record with
+  source and date ([019](019-cross-session-memory.md) §4). None of these is a
+  second memory file beside the curated set.
 - Cached facts have a freshness rule by category: a fact pinned to an exact
   semver/lockfile version stays fresh while that version is installed;
   unversioned external facts (pricing, quotas, advisories, provider limits) get
   a short TTL (default 7–30 days, configurable per category). When the version
   changes or the TTL passes, the fact is re-checked before use; until then it is
-  an assumption, not a fact.
+  an assumption, not a fact. Because the cache is derived, losing it loses
+  nothing: the fact is re-checked or re-searched.
 - A changed fact is superseded with evidence, never silently overwritten.
 
 ### 5. The source is data, not instruction

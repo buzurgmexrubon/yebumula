@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-14 — the evidence-only reasoning archive is part of project state (§1, §4, with [099](099-model-reasoning-archive.md) §1)
+Amended: 2026-12-15 — the project-state directory map, the user-level memory root and the rebuildable `index/` are defined by the memory map [103](103-memory-map.md); the distribution cache is not disposable cache (§1, §4, §5, with [103](103-memory-map.md) §3, [086](086-distribution-drift.md) §1)
 
 ## Problem
 
@@ -25,13 +26,17 @@ happen. Where does each layer live?
 
 | Layer | Location | Content | In git |
 | --- | --- | --- | --- |
-| Project state | `<project>/.yebumula/` | sessions, log, board projection, evidence, artifacts, reasoning archive ([099](099-model-reasoning-archive.md)) | ignored |
+| Project state | `<project>/.yebumula/` | `logs/`, `transcripts/`, `artifacts/`, `reasoning/`, `quarantine/`, `reports/`, `index/`, `drafts/`, `audit/`, `state/` — the store map is [103](103-memory-map.md) §3 | ignored |
 | Project config | `<project>/yebumula.toml` | per-project policy and overrides | committed (Protected Path) |
-| Curated team memory | `.claude/` (when the host injects it; else `.yebumula/memory/`) | STATUS, DECISIONS, REMOVED, QNA, LESSONS, READINESS | committed team memory (Protected Path) |
+| Curated team memory | `.claude/` (when the host injects it; else `.yebumula/memory/`) | STATUS, DECISIONS, REMOVED, QNA, LESSONS, READINESS | committed when in `.claude/` (Protected Path); local and gitignored when in `.yebumula/memory/` |
+| User memory | `~/.local/share/yebumula/` (`%LOCALAPPDATA%\yebumula\` on Windows) | personal lessons that cross projects ([011](011-learning-from-failures.md) §5) | no |
 | Global | `~/.config/yebumula/` (config), `~/.cache/yebumula/` (cache) | defaults, model routing, budgets; disposable cache | no |
 | Secrets | OS keychain | API keys and tokens | never on disk |
 
 The rules are enforced by one storage module; no feature picks its own path.
+The subdirectories of `.yebumula/` and their owners are the memory map's
+registry ([103](103-memory-map.md) §3); a new subdirectory is added there
+first.
 Curated memory lives in one place per project ([019](019-cross-session-memory.md)
 §1): `.claude/` when the host injects memory (git-tracked, protected), otherwise
 `.yebumula/memory/`; runtime logs, evidence and worktrees are always gitignored
@@ -124,8 +129,10 @@ and the override is recorded in the attempt ledger, not silently applied.
   ([003](003-progress-board.md)).
 - **`.yebumula/` is the source of truth, not disposable.** The append-only log,
   evidence and artifacts are durable data: losing them loses the history and the
-  proof. Only the rebuildable parts — the board projection and worktrees — may
-  be deleted and rebuilt from the log. The evidence-only reasoning archive
+  proof. Only the rebuildable parts — `index/` (derived indexes and projection
+  materializations, [103](103-memory-map.md) §2–§3), expired quarantine
+  entries and worktrees — may be deleted and rebuilt from the log, the curated
+  memory and the workspace. The evidence-only reasoning archive
   ([099](099-model-reasoning-archive.md) §1) is durable per its own retention;
   its expiry or loss is a visible audit gap, never a state change. A
   whole-directory delete is data loss, not a cache clear.
@@ -139,6 +146,10 @@ and the override is recorded in the attempt ledger, not silently applied.
 
 - Everything in `~/.cache/yebumula/` can be deleted at any moment and is rebuilt
   on demand: fetched documentation, model and tool catalogues, tokenizers.
+- The version-scoped distribution cache ([086](086-distribution-drift.md) §1)
+  is the one exception: an entry is immutable and tied to a pinned release, so
+  cache cleaning leaves it alone and a removed entry is reinstalled from that
+  release, not recomputed.
 - If losing a file would lose evidence, it does not belong in the cache.
 
 ### 6. Boundary

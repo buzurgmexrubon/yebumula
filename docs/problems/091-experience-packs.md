@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — imported packs live in `.yebumula/quarantine/` and adoption writes to the one lesson ledger `LESSONS.md`; there is no separate local ledger (§2, §4, with [103](103-memory-map.md) §3 A1, E2)
 
 ## Problem
 
@@ -63,9 +64,9 @@ lesson stays quarantined until it is adopted here and re-verified.
 
 ### 2. Three artifacts, one lesson schema
 
-- **Lesson record** — one failure, one record, in the local ledger
-  ([011](011-learning-from-failures.md) §3,
-  [065](065-feedback-learning.md) §1).
+- **Lesson record** — one failure, one record, in the lesson ledger
+  `LESSONS.md` ([011](011-learning-from-failures.md) §3, §5,
+  [065](065-feedback-learning.md) §1, [103](103-memory-map.md) §3 A1).
 - **Weekly report** — an event-log projection, generated locally, private,
   never exported by default ([014](014-logging-and-weekly-review.md) §2-§5).
 - **Experience pack** — an export of the records the user marks shareable,
@@ -108,13 +109,14 @@ lesson stays quarantined until it is adopted here and re-verified.
   never fetches, downloads or imports one on its own
   ([077](077-extensions.md) §4, [068](068-instruction-conflict.md) §1).
 - An imported pack is an untrusted source
-  ([052](052-memory-poisoning.md) §1-§2). It enters the quarantine store with a
-  TTL and a visible label; it is never part of the curated layer and never
-  auto-promoted.
+  ([052](052-memory-poisoning.md) §1-§2). It enters the quarantine store
+  `.yebumula/quarantine/` ([103](103-memory-map.md) §3 E2) with a TTL and a
+  visible label; it is never part of the curated layer and never auto-promoted.
 - **Adoption is per lesson and requires the user's explicit confirmation** —
   the confirmation path of [052](052-memory-poisoning.md) §2. The record is
-  re-authored into this project's own ledger, not copied as a file; the
-  imported content is evidence, not the stored artifact
+  re-authored into the project's lesson ledger `LESSONS.md`
+  ([103](103-memory-map.md) §3 A1), not copied as a file; the imported content
+  is evidence, not the stored artifact
   ([089](089-domain-knowledge-packs.md) §1 applied to one lesson). The curated
   store itself is never shared or synced ([019](019-cross-session-memory.md)
   §8); adoption writes a new local record.

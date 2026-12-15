@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-14
+Amended: 2026-12-15 — the embedding index home `.yebumula/index/embeddings/` and its derived class are fixed by the memory map (§2, with [103](103-memory-map.md) §3 D2)
 
 ## Problem
 
@@ -60,12 +61,14 @@ the **embedding index contract** (OWASP LLM08).
   could not read the source — an access-control bypass through embedding is a
   finding, not a search result.
 - Embeddings are treated as **sensitive derivative data**: they can expose
-  content through similarity, storage or inversion. They live in the same
-  protected local store as memory (0700/0600, [009](009-local-storage.md) §4),
-  are never logged in full, are not exported to an untrusted host and follow
-  the backup rules of [041](041-backup-restore.md). No claim is made that an
-  embedding cannot be inverted; the data boundary, not non-invertibility, is
-  the control.
+  content through similarity, storage or inversion. They live in their own
+  derived index directory `.yebumula/index/embeddings/`
+  ([103](103-memory-map.md) §3 D2) in project state with the same 0700/0600
+  and access rules ([009](009-local-storage.md) §4) — not in the curated
+  memory files — are never logged in full, are not exported to an untrusted
+  host and follow the backup rules of [041](041-backup-restore.md). No claim is
+  made that an embedding cannot be inverted; the data boundary, not
+  non-invertibility, is the control.
 
 ### 3. Poisoning and provenance
 

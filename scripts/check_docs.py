@@ -28,6 +28,23 @@ PROBLEM_FILE = re.compile(r"^(\d{3})-([a-z0-9-]+)\.md$")
 TITLE = re.compile(r"^# Problem (\d{3}) — ")
 DATE_LINE = re.compile(r"^Date: (\S+)$", re.MULTILINE)
 STATUS = re.compile(r"^Status: \S+", re.MULTILINE)
+MAP_FILE = "103-memory-map.md"
+MAP_HEADER = [
+    "Id",
+    "Store",
+    "Class",
+    "Home",
+    "Purpose",
+    "Writer / write point",
+    "Read rule",
+    "Retention / bound",
+    "Owner",
+]
+MAP_ID = re.compile(r"^([A-F])[0-9]+$")
+MAP_CLASSES = set("ABCDEF")
+YEBUMULA_DIR = re.compile(r"\.yebumula/([A-Za-z0-9_.-]+)/")
+STATE_PATH = re.compile(r"\bSTATE:\s*([^|\n]*)")
+BACKTICK_PATH = re.compile(r"`([^`\n]+)`")
 
 
 def _blank(match: re.Match[str]) -> str:
@@ -134,6 +151,98 @@ def problem_errors(root: Path) -> list[str]:
     return errors
 
 
+def table_cells(line: str) -> list[str]:
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def memory_map_errors(root: Path) -> list[str]:
+    """The registry table in the memory map is the closed list of stores: every
+    row has all columns, ids are unique, every class A-F is present, owners link
+    a document, and no other problem names an unregistered `.yebumula/` dir.
+    """
+    problems = root / "docs" / "problems"
+    map_path = problems / MAP_FILE
+    if not map_path.is_file():
+        return []
+    text = map_path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    header_index = next(
+        (i for i, line in enumerate(lines) if table_cells(line) == MAP_HEADER),
+        None,
+    )
+    if header_index is None:
+        return [f"docs/problems/{MAP_FILE}: registry table header not found"]
+    errors: list[str] = []
+    allowed_dirs = {"memory"}
+    for state_match in STATE_PATH.finditer(text):
+        for path in BACKTICK_PATH.findall(state_match.group(1)):
+            first = path.strip("/").split("/", 1)[0]
+            if first and "/" not in first and not first.startswith("~"):
+                allowed_dirs.add(first)
+    seen: set[str] = set()
+    classes: set[str] = set()
+    index = header_index + 2
+    while index < len(lines) and lines[index].strip().startswith("|"):
+        cells = table_cells(lines[index])
+        lineno = index + 1
+        if len(cells) != len(MAP_HEADER):
+            errors.append(
+                f"docs/problems/{MAP_FILE}:{lineno}: registry row has "
+                f"{len(cells)} columns, expected {len(MAP_HEADER)}"
+            )
+            index += 1
+            continue
+        row = dict(zip(MAP_HEADER, cells))
+        match = MAP_ID.match(row["Id"])
+        if not match:
+            errors.append(
+                f"docs/problems/{MAP_FILE}:{lineno}: invalid registry id "
+                f"{row['Id']!r}"
+            )
+        else:
+            if row["Id"] in seen:
+                errors.append(
+                    f"docs/problems/{MAP_FILE}:{lineno}: duplicate registry id "
+                    f"{row['Id']}"
+                )
+            seen.add(row["Id"])
+            classes.add(match.group(1))
+            if row["Class"] != match.group(1):
+                errors.append(
+                    f"docs/problems/{MAP_FILE}:{lineno}: class {row['Class']!r} "
+                    f"does not match id {row['Id']}"
+                )
+        for column in MAP_HEADER:
+            if not row[column]:
+                errors.append(
+                    f"docs/problems/{MAP_FILE}:{lineno}: empty {column} for "
+                    f"{row['Id']}"
+                )
+        if "](" not in row["Owner"]:
+            errors.append(
+                f"docs/problems/{MAP_FILE}:{lineno}: owner for {row['Id']} "
+                "must link a document"
+            )
+        index += 1
+    missing_classes = sorted(MAP_CLASSES - classes)
+    if missing_classes:
+        errors.append(
+            f"docs/problems/{MAP_FILE}: registry covers no row for class "
+            + ", ".join(missing_classes)
+        )
+    for path in sorted(problems.glob("*.md")):
+        if path.name == MAP_FILE:
+            continue
+        for match in YEBUMULA_DIR.finditer(path.read_text(encoding="utf-8")):
+            directory = match.group(1)
+            if directory not in allowed_dirs:
+                errors.append(
+                    f"docs/problems/{path.name}: .yebumula/{directory}/ is not "
+                    f"a registered home in {MAP_FILE} §3"
+                )
+    return errors
+
+
 def markdown_files(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
@@ -150,6 +259,7 @@ def find_errors(root: Path) -> list[str]:
     for paths in files:
         errors.extend(link_errors(root, paths))
     errors.extend(problem_errors(root))
+    errors.extend(memory_map_errors(root))
     return errors
 
 

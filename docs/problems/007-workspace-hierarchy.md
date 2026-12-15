@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-15 — clients of the supervisor: the web UI (browser or thin desktop shell), TUI and CLI (§4; [100](100-control-surface.md))
+Amended: 2026-12-15 — one project event log in `.yebumula/logs/` with a session id; the per-session text archive is `.yebumula/transcripts/` (§2, §5, with [014](014-logging-and-weekly-review.md) §3, [103](103-memory-map.md) §3)
 
 ## Problem
 
@@ -31,9 +32,12 @@ use, and where does each thing live?
   [001](001-evidence-and-stopping.md)).
 - **Artifact** — outputs: diffs, files, reports.
 - **Session** — one bounded runtime invocation of the supervisor attached to a
-  project; it writes its own append-only log under `.yebumula/sessions/` and
-  may cover several tasks ([003](003-progress-board.md) §1). A project spans
-  sessions; a session never spans projects.
+  project; the project keeps one append-only event log under `.yebumula/logs/`
+  in which every record carries its session id ([014](014-logging-and-weekly-review.md)
+  §3, [103](103-memory-map.md) §3), and a session's redacted conversation text
+  is archived under `.yebumula/transcripts/`. A session may cover several tasks
+  ([003](003-progress-board.md) §1); a project spans sessions; a session never
+  spans projects.
 - **Identity mapping.** A project is identified by workspace + project id +
   repository root + remote (never a path string alone); a clone path, a linked
   worktree path, a branch and a task are attributes of an execution of that
@@ -65,7 +69,9 @@ use, and where does each thing live?
 ### 5. What the user sees
 
 - One board per project ([003](003-progress-board.md)).
-- One log per session, append-only, under `.yebumula/sessions/`.
+- One append-only project log under `.yebumula/logs/`; a session view is a
+  filter over it by session id, and its chat text is archived under
+  `.yebumula/transcripts/` ([103](103-memory-map.md) §3).
 - Evidence per task; artifacts per attempt; every evidence record is an
   envelope ([002](002-proof-of-work.md) §3). Task acceptance evidence comes
   from the accepted attempt(s) and carries their attempt ids; failed attempts

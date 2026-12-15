@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-14
+Amended: 2026-12-15 — default reasoning-archive retention 90 days aligned with the raw-event default; the pointer event is a permanent log class (§3, with [014](014-logging-and-weekly-review.md) §3, [103](103-memory-map.md) §7)
 
 ## Problem
 
@@ -92,9 +93,11 @@ proof.
   ([014](014-logging-and-weekly-review.md) §3) kept at least as long as their
   archive retention class; before an expired archive is pruned, the kernel
   appends the `expired` state event, so the pointer always survives as the
-  visible gap. Retention is configured per project, separate from raw-event
-  retention; a legal hold ([031](031-audit-trail.md) §4) suspends both pruning
-  and user deletion for its scope.
+  visible gap. The default archive retention is 90 days, aligned with the
+  raw-event default of [014](014-logging-and-weekly-review.md) §3, until the
+  project configures another value ([103](103-memory-map.md) §7); a legal hold
+  ([031](031-audit-trail.md) §4) suspends both pruning and user deletion for
+  its scope.
 - Reasoning is untrusted data: never an instruction
   ([068](068-instruction-conflict.md) §1), never a memory candidate for
   promotion ([019](019-cross-session-memory.md) §1,

@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-15 — one lesson ledger: `LESSONS.md` in the curated memory root; the personal lessons file has a defined user-level home; the record is written through the memory module and archived per the memory map (§5, §8, with [103](103-memory-map.md) §3 A1–A2, §7)
 
 ## Problem
 
@@ -65,11 +66,24 @@ accident.
 
 ### 5. Where it lives
 
-- Project lessons: `.claude/LESSONS.md`, append-only. Each lesson carries a
-  unique id (`L<n>`); a status change is a new appended record referencing the
-  id — `stale L12 — <reason>` or `superseded L12 → L19` — and readers resolve
-  the latest state per id on load. Earlier entries are never edited.
-- Environment and tool lessons that cross projects: the personal lessons file.
+- Project lessons: `LESSONS.md` in the curated memory root
+  ([019](019-cross-session-memory.md) §1, [103](103-memory-map.md) §3 A1) —
+  `.claude/LESSONS.md` when the host injects memory — append-only and written
+  through the memory module. Each lesson carries a unique id (`L<n>`); a status
+  change is a new appended record referencing the id — `stale L12 — <reason>`
+  or `superseded L12 → L19` — and readers resolve the latest state per id on
+  load. Earlier entries are never edited; settled entries archive per
+  [103](103-memory-map.md) §7. This file is the one lesson ledger: the
+  "failure ledger" of [065](065-feedback-learning.md) §1 and the "local
+  ledger" of [091](091-experience-packs.md) §2 are this file, not separate
+  stores. The attempt ledger ([001](001-evidence-and-stopping.md) §2) is a
+  different record — a projection of the event log.
+- Environment and tool lessons that cross projects: the personal lessons file
+  `~/.local/share/yebumula/memory/LESSONS.md`
+  (`%LOCALAPPDATA%\yebumula\memory\LESSONS.md` on Windows), same schema,
+  user-level scope, selected by scope at task start
+  ([065](065-feedback-learning.md) §2) and never injected wholesale
+  ([103](103-memory-map.md) §3 A2).
 - The rule "do not do this again" goes to `REMOVED.md`; the story and the
   evidence go to `LESSONS.md`. They are linked, never duplicated.
 - In yebumula itself: the attempt ledger records the false assumption and its
@@ -96,9 +110,10 @@ accident.
 
 ### 8. Boundary
 
-v1 is a handwritten, append-only store with these fields and detection points
-wired into the ledger, the review and the board. No automatic classification
-model.
+v1 is an append-only lesson ledger with these fields, written through the
+memory module by the kernel at the detection points and editable by the user,
+with the detection points wired into the ledger, the review and the board. No
+automatic classification model.
 
 ## Rationale
 

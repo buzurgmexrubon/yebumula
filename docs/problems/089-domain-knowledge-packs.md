@@ -5,6 +5,7 @@ Date: 2026-12-11
 Amended: 2026-12-11 — real-use proof defined in [022](022-measuring-real-benefit.md) §8; eval proof and real-use proof separated (§4, §6); import rule cites 077 §4; write-time warnings are advisory, deduped and never a gate (§3)
 Amended: 2026-12-12 — the eval protocol and its record are owned by [022](022-measuring-real-benefit.md) §5 (§4)
 Amended: 2026-12-14 — security domain packs required by [095](095-security-framework-coverage.md) are subject to the accepted-check contract (§3)
+Amended: 2026-12-15 — packs are class E knowledge packs in the memory map; the load record, eval results and real-use state are event-log records, not a second pack store (§1, §4, with [103](103-memory-map.md) §3 B1, D4, E1)
 
 ## Problem
 
@@ -50,8 +51,12 @@ check, and how a skill is proven, updated and retired.
   the one source for its domain ([019](019-cross-session-memory.md) §1).
 - The task contract names the packs relevant to the task
   ([006](006-agent-organization.md) §2). The pack record shows what was
-  loaded, and the reviewer checks that every cited fact comes from a loaded
-  pack — loading is a declared step, not a hope.
+  loaded — a load event in the one log ([014](014-logging-and-weekly-review.md)
+  §2, [103](103-memory-map.md) §3 B1) — and the reviewer checks that every
+  cited fact comes from a loaded pack — loading is a declared step, not a
+  hope. Pack files are class E knowledge packs in the memory map
+  ([103](103-memory-map.md) §3 E1); eval results and real-use state are
+  event-log records and derived views, not a separate pack store.
 - The failure-mode catalogue is a record per failure: the symptom, the cause,
   the check or test that catches it, the fact ids it rests on, and the eval
   case that reproduces it. A failure mode that maps to no check is a story.
