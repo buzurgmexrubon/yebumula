@@ -101,7 +101,7 @@ with a rollback.
 - The weekly review ([014](014-logging-and-weekly-review.md) §4) gains an update
   section: open advisories by severity, SLA breaches, stale dependencies, EOL
   dates approaching, updates applied/reverted, and risk acceptances expiring.
-- The dashboard shows the same; a stale critical advisory is a visible failure,
+- The web UI shows the same; a stale critical advisory is a visible failure,
   not a line in a log nobody reads.
 
 ### 7. Failure behaviour

@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-15 — the interface is a control-surface client through the kernel API; the board projection stays read-only (§6; [100](100-control-surface.md))
 
 ## Problem
 
@@ -103,7 +104,9 @@ evidence rules in §3 and are no longer a second state list.
 
 - Verifier commands run through the policy gate and sandbox with timeouts
   (see [001](001-evidence-and-stopping.md)).
-- The dashboard only reads logs; it never executes actions.
+- The interface is a client of the kernel control API; every action passes the
+  kernel gates, and the board projection only reads the log
+  ([100](100-control-surface.md) §1).
 
 ## Rationale
 

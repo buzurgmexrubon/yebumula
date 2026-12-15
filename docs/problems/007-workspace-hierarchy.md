@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-15 — clients of the supervisor: the web UI (browser or thin desktop shell), TUI and CLI (§4; [100](100-control-surface.md))
 
 ## Problem
 
@@ -53,10 +54,11 @@ use, and where does each thing live?
 - Project state lives in `.yebumula/`, global configuration in
   `~/.config/yebumula/`, secrets in the OS keychain.
 - **One supervisor process per project** hosts the kernel, the PTY and the
-  local HTTP/socket server; the GUI, TUI and CLI are clients that talk to it
-  over an authenticated local socket (127.0.0.1 / Unix socket) and hold no
-  business logic. A headless run uses the same supervisor process, so gates and
-  state are identical across surfaces.
+  local HTTP/socket server; the web UI (in a browser or the thin desktop
+  shell), TUI and CLI are clients that talk to it over an authenticated local
+  socket (127.0.0.1 / Unix socket) and hold no business logic. A headless run
+  uses the same supervisor process, so gates and state are identical across
+  surfaces ([100](100-control-surface.md) §1).
 - The full model — precedence, permissions, redaction — is in
   [009](009-local-storage.md).
 

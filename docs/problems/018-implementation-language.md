@@ -36,7 +36,7 @@ out to be the wrong runtime.
   time and must pass the full suite; no floating `latest`.
 - TypeScript is chosen for typed contracts at the kernel boundaries (tool
   effects, permission verdicts, ledger records), one language for kernel, CLI,
-  local dashboard, the official model SDK and the MCP client, and fast
+  local web UI, the official model SDK and the MCP client, and fast
   iteration within the existing toolchain.
 - Rust and Go are not v1. They become candidates only when a measured failure
   exists — cold start, memory, a required single binary, or a platform where

@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-10
+Amended: 2026-12-15 — the web UI is localised from versioned string catalogues; artifacts stay English (§8; [101](101-interface-quality.md))
 
 ## Problem
 
@@ -123,8 +124,10 @@ translation.
 v1: per-workspace language contract, user-word goal capture with an English
 restatement, English artifacts, a small glossary, token accounting on real text,
 and explicit switching. No runtime language-detection model, no automatic
-translation service, no per-message language instruction, no multi-language UI,
-and no retroactive rewriting of existing artifacts.
+translation service, no per-message language instruction, no multi-language
+content inside one screen (the web UI is localised from versioned string
+catalogues while artifacts remain English), and no retroactive rewriting of
+existing artifacts.
 
 ## Rationale
 

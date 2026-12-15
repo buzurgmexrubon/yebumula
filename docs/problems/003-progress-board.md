@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-11 — a fixed report shape and the question protocol (§5)
+Amended: 2026-12-15 — the local web UI is a control client through the kernel API; the board projection stays read-only (§3, §6; [100](100-control-surface.md))
 
 ## Problem
 
@@ -45,14 +46,16 @@ details only in logs.
 
 ### 3. UI
 
-- A local web dashboard bound to `127.0.0.1`, read-only, refreshed automatically
-  when the log changes.
+- The local web UI served by the supervisor on `127.0.0.1` is the primary
+  visual client; the board is its home view and is refreshed automatically when
+  the log changes.
 - CLI fallback: `yebumula board` prints the same board as text.
-- The dashboard is never exposed beyond localhost by default. Because the log
-  and evidence may hold secrets, paths and command output, the server validates
-  the `Host` header strictly (only `127.0.0.1`/`localhost`; DNS-rebinding
-  attempts are rejected), disables cross-origin access (no CORS), and on
-  multi-user systems requires an ephemeral bearer token in the dashboard URL.
+- The web UI is never exposed beyond localhost by default; server hardening,
+  session authentication and mutation checks are owned by
+  [100](100-control-surface.md) §6.
+- The board itself is a read-only projection; actions from the interface go
+  through the kernel control API, never through the projection
+  ([100](100-control-surface.md) §1, §3).
 
 ### 4. Chat is not a progress channel
 
@@ -118,7 +121,9 @@ details only in logs.
 ### 6. Boundaries
 
 - A one-step task still appears as a single card; the board does not add detail.
-- The board reads the log only; it never executes actions.
+- The board projection reads the log only; the interface's actions are kernel
+  commands, never writes to the projection
+  ([100](100-control-surface.md) §1).
 - A plain question or greeting gets a direct answer, not a report.
 
 ## Rationale

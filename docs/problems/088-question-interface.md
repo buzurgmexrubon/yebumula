@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the question grammar is text and rendered by every surface (web UI, TUI, CLI, STATUS); no GUI-only or voice surface (§7; [100](100-control-surface.md))
 
 ## Problem
 
@@ -174,9 +175,10 @@ does when a reply matches nothing.
   backstop, and the metrics. The storage layout and injection order are the
   planned 019 amendment's, not this document's.
 - No natural-language intent classification: free text is accepted only when
-  explicitly bound and is recorded, not parsed into options. No voice or GUI
-  surface; the interface is text in the terminal and the same text in STATUS.
-  No multi-user questions: one open list per project.
+  explicitly bound and is recorded, not parsed into options. No voice surface;
+  the question grammar stays text and is rendered by every surface (web UI,
+  TUI, CLI, STATUS); the parser is unchanged. No multi-user questions: one open
+  list per project.
 
 ## Rationale
 

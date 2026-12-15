@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — web-first theme naming: the desktop app is the web UI (§2; [100](100-control-surface.md))
 
 ## Problem
 
@@ -40,12 +41,12 @@ raise a level; it cannot lower one below the kernel minimum.
 ### 2. Presentation: never colour alone
 
 - Each level has a semantic token, not a raw colour: token `info`, `warning`,
-  `danger`, mapped per theme (terminal, desktop, VS Code).
+  `danger`, mapped per theme (terminal/TUI, web UI).
 - Every message carries at least three signals: colour, an icon or label, and a
   text marker (`INFO`, `WARNING`, `DANGER`). Colour-blind users and plain
   terminals still get the meaning.
 - Danger is placed where it cannot be missed: the top of the output, a dedicated
-  panel, or a modal in the desktop app — not inline after a wall of logs.
+  panel, or a modal in the web UI — not inline after a wall of logs.
 - **Kernel facts and model prose are separated.** What will happen — action,
   target, reversibility, cost, effect class — is rendered by the kernel from
   the effect record, never from model text. Any model-supplied rationale,

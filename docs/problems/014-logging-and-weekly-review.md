@@ -8,6 +8,7 @@ Amended: 2026-12-12 — the weekly report covers open cleanup debts (§4, with [
 Amended: 2026-12-14 — the weekly report includes framework coverage state, conformance failures and edition review (§4, with [095](095-security-framework-coverage.md) §5–§7)
 Amended: 2026-12-14 — model reasoning is not stored in the event log; the log carries only a pointer event to a separate evidence-only archive (§2); the weekly report covers reasoning coverage and gaps (§4, with [099](099-model-reasoning-archive.md) §1, §6)
 Amended: 2026-12-15 — the weekly report covers parse-check coverage and skips (§4, with [001](001-evidence-and-stopping.md) §4)
+Amended: 2026-12-15 — the weekly report covers control-surface metrics and interface defect classes (§4, with [100](100-control-surface.md) §7, [101](101-interface-quality.md) §8)
 
 ## Problem
 
@@ -116,8 +117,14 @@ lessons, and what happens when logging itself fails.
   access count and audit uses ([099](099-model-reasoning-archive.md) §6);
   parse-check coverage and skips — checker-unavailable blocks, skips by file
   type (`missing` versus `not_applicable`) and the late syntax failures they
-  caused at build/test ([001](001-evidence-and-stopping.md) §4); and lesson
-  candidates.
+  caused at build/test ([001](001-evidence-and-stopping.md) §4); control-surface
+  metrics — commands by surface and outcome, user edits and undo,
+  stop/pause/cancel/stop-all and reconciliation results, stale periods and
+  reconnects, idempotency hits, unauthorized attempts, and log-to-display and
+  click-to-record latency ([100](100-control-surface.md) §7); interface defect
+  classes — dead end, misleading state, silent failure, lost input, latency
+  breach, accessibility failure, missing localisation
+  ([101](101-interface-quality.md) §8); and lesson candidates.
 - Every lesson candidate links to the events that justify it — no evidence, no
   lesson.
 

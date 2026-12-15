@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — web-first interface: one web UI served by the supervisor, a thin desktop shell, panes hosted server-side; the web UI is the control surface (§1, §3, §5, §7, §9; [100](100-control-surface.md))
 
 ## Problem
 
@@ -32,9 +33,15 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 
 ### 1. The interface is part of the agent
 
-- One application is the workspace: task state, plan and approvals, the diff,
-  the terminal, the browser and the file viewer live in the same window and
-  the same session.
+- One workspace UI is the product: task state, plan and approvals, the diff,
+  the terminal, the browser and the file viewer live in the same window and the
+  same session. It is the web UI served by the supervisor
+  ([007](007-workspace-hierarchy.md) §4); the desktop application is that same
+  UI in a thin shell, not a second codebase, and the web UI is the primary
+  control surface ([100](100-control-surface.md) §1). The thin shell is the
+  one-install desktop path and renders with a bundled engine — the same pinned
+  engine as §5 or a bundled Chromium — not an OS-provided WebView; opening the
+  web UI in the user's existing browser needs no additional install.
 - The user installs one artifact. They do not install a terminal, a browser, an
   IDE or an emulator in order to use the agent.
 - Every action in every pane passes the same kernel gates as any other action
@@ -46,7 +53,8 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 
 - Self-contained means the **user** installs no editor, browser, terminal or
   other workspace surface beyond the one artifact. The runtime ships its
-  dependencies, and the surfaces in §3 are embedded.
+  dependencies, and the surfaces in §3 are hosted and shown in the workspace
+  UI.
 - **Project toolchains are provisioned, not claimed.** Language toolchains,
   compilers, package managers and databases needed by a task come from a
   declared sandbox image or are provisioned per task; a toolchain the image
@@ -62,12 +70,13 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 - It does not mean offline-only: a cloud model remains a declared, approved
   dependency ([044](044-provider-diversity.md) §4).
 
-### 3. The shell: GUI-first with embedded panes
+### 3. The shell: web UI with hosted panes
 
-- The primary interface is a desktop GUI organised around the task: board,
-  plan, approval, evidence, diff, terminal and browser
-  ([002](002-proof-of-work.md), [003](003-progress-board.md)).
-- The GUI is keyboard-first and remappable; no action requires a mouse.
+- The primary interface is the web UI organised around the task: board, plan,
+  approval, evidence, diff, terminal and browser
+  ([002](002-proof-of-work.md), [003](003-progress-board.md)); it opens in a
+  browser or in the thin desktop shell.
+- The UI is keyboard-first and remappable; no action requires a mouse.
 - Every pane can be hidden; the task remains usable as a structured view. The
   terminal is one pane among several, never the only way to see or approve
   work.
@@ -91,11 +100,11 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 
 ### 5. The browser pane
 
-- **One bundled, pinned engine across desktop platforms** (Chromium/CEF), not
-  an OS-provided WebView chosen per platform and not a remote-control channel
-  to the user's everyday browser: a system WebView cannot be pinned or rolled
-  back, and mixing engines reintroduces the cross-platform rendering drift this
-  problem exists to remove.
+- **One bundled, pinned engine hosted by the supervisor** (Chromium/CEF) and
+  shown in the web UI, not an OS-provided WebView chosen per platform and not a
+  remote-control channel to the user's everyday browser: a system WebView
+  cannot be pinned or rolled back, and mixing engines reintroduces the
+  cross-platform rendering drift this problem exists to remove.
 - The browser runs as the declared capability of
   [079](079-browser-agents.md): ephemeral profile, origin allowlist,
   content-as-data, hidden-text flags, effect-classified actions and
@@ -120,7 +129,7 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 ### 7. Fallbacks are first-class
 
 - A TUI and a headless mode exist for remote sessions and automation; they
-  expose the same state and the same gates as the GUI
+  expose the same state and the same gates as the web UI
   ([032](032-severity-ui.md) §6).
 - An external editor or terminal may attach as an optional client, but it is
   never required and never the place where an approval happens. Its attachment
@@ -128,9 +137,10 @@ honestly means, and how embedded surfaces stay on the kernel's path.
   (virtual filesystem, LSP/RPC) or its direct host-filesystem edits are detected
   against pre/post hashes, passed through the same gates, and recorded in the
   audit trail — an external editor never edits the workspace invisibly.
-- The local dashboard from the proof-of-work design
-  ([002](002-proof-of-work.md)) remains a read-only projection; it is not a
-  second control surface.
+- The web UI is the primary control surface; every action in it goes through
+  the same kernel control API ([100](100-control-surface.md) §1). There is no
+  second control surface and no second permission system. Remote transport is
+  out of v1 ([100](100-control-surface.md) §6–§7).
 
 ### 8. Failure behaviour
 
@@ -151,10 +161,13 @@ honestly means, and how embedded surfaces stay on the kernel's path.
 
 ### 9. Boundary
 
-v1: a desktop GUI with an embedded PTY, an embedded browser and a file viewer;
-a headless/TUI fallback; one install; pinned and patched internal components.
-No mobile emulators, no OS-level computer-use, no custom browser engine and no
-cloud IDE dependency.
+v1: one web UI served by the supervisor (opened in a browser or in a thin
+desktop shell) with a hosted PTY, a hosted pinned browser and a file viewer;
+CLI/TUI and headless fallback; one install; pinned and patched internal
+components. No separate native desktop UI codebase and no native mobile app;
+the mobile client is the same responsive web UI when a remote transport exists
+([100](100-control-surface.md) §7). No mobile emulators, no OS-level
+computer-use, no custom browser engine and no cloud IDE dependency.
 
 ## Rationale
 
