@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-15 — the version-scoped distribution cache is durable install state, not disposable cache; a removed entry is reinstalled from its pinned release (§1, with [009](009-local-storage.md) §5, [103](103-memory-map.md) §3 D6)
+Amended: 2026-12-15 — this contract (§6) covers rule-file copies, not runtime environments; deploy and environment parity is [104](104-deploy-and-environment-parity.md)
 
 ## Problem
 
@@ -190,6 +191,8 @@ and a check that covers every distributed file.
   replacement and rollback, fail-closed behaviour. No hot-reload of a running
   session (restart on a new ruleset), no automatic merge of local edits, no
   public marketplace, no distribution to machines the user does not control.
+  Runtime environments the product runs in — deploy, parity, rollback — are
+  [104](104-deploy-and-environment-parity.md), not this document.
 
 ## Rationale
 

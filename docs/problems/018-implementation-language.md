@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-10
 Amended: 2026-12-15 — `yebumula doctor` probes each declared parse checker (§4, with [001](001-evidence-and-stopping.md) §4)
+Amended: 2026-12-15 — the supported platform matrix is a declared production environment set with parity and release-gate rules (§5, §7, with [104](104-deploy-and-environment-parity.md) §8)
 
 ## Problem
 
@@ -98,7 +99,9 @@ out to be the wrong runtime.
 
 - The supported host matrix (OS, architecture, runtime and dependency
   combinations) is declared in the distribution docs; CI runs the suite on the
-  latest Node LTS for ubuntu, macos and windows.
+  latest Node LTS for ubuntu, macos and windows. Each matrix entry is a
+  declared production environment with the release and parity rules of
+  [104](104-deploy-and-environment-parity.md) §8.
 - The core and its fakes run everywhere; each native adapter has one real
   smoke test per platform, and release artifacts are smoke-tested in a clean
   consumer environment for each matrix entry ([033](033-merge-gate.md) §1).
@@ -144,7 +147,9 @@ out to be the wrong runtime.
   it (for example the `spawn-helper` execute bit). The binary is packaging, not
   a second runtime for the core.
 - `yebumula version` reports kernel version, Node version and OS, so a bug
-  report names the exact combination.
+  report names the exact combination. The supported platform matrix is a
+  declared production environment set with one-artifact release and parity
+  rules ([104](104-deploy-and-environment-parity.md) §8).
 
 ### 8. Failure behaviour
 

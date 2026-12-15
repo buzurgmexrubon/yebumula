@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-12 — an N/A waiver is recorded as a project-memory decision line; the decision id is the waiver id (§2, §5)
 Amended: 2026-12-15 — READINESS.md is a curated memory file at the resolved memory root and raw evidence stays in the artifact store (§2, with [103](103-memory-map.md) §3 A1, C2)
+Amended: 2026-12-15 — the launch decision record names the environment record, artifact digest and parity fingerprint of the deployed environment (§1, with [104](104-deploy-and-environment-parity.md) §1–§2, §5)
 
 ## Problem
 
@@ -69,9 +70,11 @@ audited, what counts as evidence, how findings are ranked, how waivers expire.
   is a **versioned, reviewed table**; a complete-looking inventory certifies
   nothing unless the mapping shows which behavioral check establishes each
   required claim ([089](089-domain-knowledge-packs.md) §3).
-- A **launch decision record** names the deployed revision and environment and
-  the open items; continuing control health is tied to that record — a failed
-  control or expired waiver re-opens the launch authorization ([090] §5).
+- A **launch decision record** names the deployed revision and environment,
+  its artifact digest and environment fingerprint
+  ([104](104-deploy-and-environment-parity.md) §1–§2, §5), and the open items;
+  continuing control health is tied to that record — a failed control or
+  expired waiver re-opens the launch authorization ([090] §5).
 
 ### 2. Every item is found, missing, or unknown — with evidence
 

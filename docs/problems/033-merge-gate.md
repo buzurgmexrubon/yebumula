@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — opening a merge request: account/repo preflight, body written to a file and re-read, checks awaited before claiming green, at most two fix attempts before escalating (§7)
+Amended: 2026-12-15 — the release gate over the release candidate adds the release checks of [104](104-deploy-and-environment-parity.md) §5 to the same manifest schema (§1)
 
 ## Problem
 
@@ -70,7 +71,8 @@ branch without an independent approval, an owner and recorded evidence.
   envelopes (§2, [002](002-proof-of-work.md) §3,
   [050](050-stop-conditions.md) §2). A release gate uses the same manifest
   schema over the release candidate, including the launch-blocking flags
-  ([090](090-production-readiness-audit.md) §3).
+  ([090](090-production-readiness-audit.md) §3) and the release checks of
+  [104](104-deploy-and-environment-parity.md) §5.
 
 ### 2. Approval is tied to exact evidence
 

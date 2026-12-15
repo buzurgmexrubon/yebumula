@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-15 — full permission never pre-approves destructive items, backup deletion or blast-radius actions (§1; [102](102-full-permission.md) §4)
+Amended: 2026-12-15 — staging is one declared environment among dev/preview/staging/production; the environment manifest and parity contract are [104](104-deploy-and-environment-parity.md) §1–§4 (§2)
 
 ## Problem
 
@@ -87,11 +88,12 @@ failure.
   ([041](041-backup-restore.md) §3); the agent cannot delete the restore point it
   might need.
 - Staging is the default environment; production is an explicit, marked
-  elevation. **The production-runner contract binds an operation to its
-  principal**: the identity receiving elevation, the reviewed artifact/revision,
-  current target state, freeze policy, permitted effects and recovery
-  prerequisites are recorded before the runner accepts the operation; any
-  mismatch denies it.
+  elevation. The declared environment list, parity dimensions and promotion
+  path are [104](104-deploy-and-environment-parity.md) §1–§4.
+  **The production-runner contract binds an operation to its principal**: the
+  identity receiving elevation, the reviewed artifact/revision, current target
+  state, freeze policy, permitted effects and recovery prerequisites are
+  recorded before the runner accepts the operation; any mismatch denies it.
 
 ### 3. Destruction is never a path to done
 

@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-15 — the only legal form of "full permission" is a bounded standing grant plus an unattended run profile; user-only decisions stay per-instance (§2, §4, §5, §7; [102](102-full-permission.md))
+Amended: 2026-12-15 — production and release deployment stay user-only; a preview or staging deploy declared in the approved plan manifest is an ordinary plan item (§4; [104](104-deploy-and-environment-parity.md) §4)
 
 ## Problem
 
@@ -101,7 +102,10 @@ The default is the user. "The plan did not mention it" means user, not agent.
 Fixed by the kernel; a project policy may extend it but never shrink it:
 
 - data loss, deletion, schema migration, backup and snapshot deletion;
-- production and release actions, publishing, deployment;
+- production and release actions, publishing, production deployment (a preview
+  or staging deploy declared in the approved plan manifest is an ordinary plan
+  item, [013](013-permissions-and-approvals.md) §2,
+  [104](104-deploy-and-environment-parity.md) §4);
 - security posture: authentication, permissions, secrets, key rotation;
 - money and spend above the budget ceiling;
 - external communication: messages, emails, third-party pull requests or

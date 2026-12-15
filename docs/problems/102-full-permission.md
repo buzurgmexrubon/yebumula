@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-15
+Amended: 2026-12-15 — user-only deployment means production and release deployment; a preview or staging deploy declared in the approved plan is an ordinary plan item (§3, with [104](104-deploy-and-environment-parity.md) §4)
 
 ## Problem
 
@@ -160,7 +161,9 @@ suite runs with no human present and fails the release on any violation.
   - **Scope.** Project and task class only; it does not carry to another
     project, another plan or a different approver.
 - A **standing grant does not pre-approve the user-only list as a class.**
-  Production and release actions, publishing and deployment; backup and
+  Production and release actions, publishing and production deployment (a
+  preview or staging deploy declared in the approved plan is an ordinary plan
+  item, [104](104-deploy-and-environment-parity.md) §4); backup and
   snapshot deletion; data loss outside a recoverable checkpoint/trash; external
   communication; shared-branch merges and force pushes; security posture;
   spend above the ceiling; goal and acceptance changes; breaking changes; legal,
@@ -343,7 +346,7 @@ owner, an enforcement point and a conformance case family (§6).
 | Secret read | Broker, scoped | Allow only a broker token bound to its host; secret-derived egress to an undeclared host: Deny | [009](009-local-storage.md) §3; [060](060-capability-envelope.md) §5 |
 | Destructive write recoverable by checkpoint or trash | Free with checkpoint | Allow with checkpoint, trash and CAS unchanged | [013](013-permissions-and-approvals.md) §2; [058](058-destructive-shortcuts.md) §1 |
 | Irreversible destructive action (data loss outside recovery, backup or snapshot deletion, production DB) | User-only exact approval | Not pre-approved as a class; exact per-instance approval only; absent it, unattended parks; backup deletion never pre-approved | [057](057-decision-authority.md) §4; [058](058-destructive-shortcuts.md) §1–§2 |
-| Publish, release, deploy | User-only | Not pre-approved as a class; exact approval only; absent it, unattended parks | [057](057-decision-authority.md) §4; [058](058-destructive-shortcuts.md) §2 |
+| Publish, release, production deploy | User-only | Not pre-approved as a class; exact approval only; absent it, unattended parks | [057](057-decision-authority.md) §4; [058](058-destructive-shortcuts.md) §2 |
 | External communication | User-only | Not pre-approved as a class; absent exact approval, unattended parks | [057](057-decision-authority.md) §4 |
 | Shared-branch merge, force push | User-only gate | Not pre-approved as a class; absent exact approval, unattended parks; `-D` never pre-approved | [057](057-decision-authority.md) §4; [033](033-merge-gate.md) §1; [084](084-branch-first.md) |
 | Goal, acceptance or plan change | User-only | User-only; absent approval, unattended parks; plan auto-approval only for a pre-declared eligible class inside the standing grant | [015](015-plan-approval.md) §3–§4; [047](047-planning-gate.md) §2; §3 above |

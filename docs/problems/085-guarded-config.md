@@ -6,6 +6,7 @@ Amended: 2026-12-11 — role grants and runner allowlists, and extension/MCP all
 Amended: 2026-12-11 — an instruction file may declare a path scope, resolved by [068](068-instruction-conflict.md) and never scoping out a guard (§1)
 Amended: 2026-12-15 — the context budget and clearing policy are guarded configuration: a threshold or ceiling change is a protected, approved, recorded change (§1, with [012](012-context-budget-and-clearing.md) §1, §7)
 Amended: 2026-12-15 — the full-permission standing grant and the capability ceiling are guarded configuration; no mode waives the guard gate (§1, §3; [102](102-full-permission.md) §2–§3)
+Amended: 2026-12-15 — the environment manifest that declares environments, parity and rollback policy is guarded configuration (§1, with [104](104-deploy-and-environment-parity.md) §1)
 
 ## Problem
 
@@ -75,7 +76,11 @@ The guard files are a single source-of-truth list
   ([012](012-context-budget-and-clearing.md) §1, §7): thresholds, ceilings and
   the checkpoint field set — raising a threshold or a ceiling weakens the
   control; no agent role may write it, and the kernel writes a new version only
-  after the recorded user approval (§3).
+  after the recorded user approval (§3);
+- the environment manifest that declares environments, parity and rollback
+  policy ([104](104-deploy-and-environment-parity.md) §1): changing a target
+  environment or its parity rule changes what a deploy means; written out of
+  band by the user, never by the agent.
 
 A directory that contains these files is protected for move, copy and delete:
 `mv .claude .claude.bak` disables exactly as effectively as editing one file.

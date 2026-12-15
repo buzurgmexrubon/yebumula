@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-15 — the fingerprint is also the baseline for deployed-environment parity, promotion and the release gate (§3; [104](104-deploy-and-environment-parity.md) §1–§6)
 
 ## Problem
 
@@ -56,6 +57,10 @@ how a mock is allowed.
 - A mismatch invalidates the check ([050](050-stop-conditions.md) §2); the
   result is re-run in the matching environment or explicitly downgraded to
   `mock-only`.
+- The same fingerprint format compares **deployed environments** for the
+  release gate; the full parity dimensions that extend these five baseline
+  fields, declared environment records, one-artifact promotion and rollback are
+  owned by [104](104-deploy-and-environment-parity.md) §1–§6.
 
 ### 4. Mocks are constrained
 
