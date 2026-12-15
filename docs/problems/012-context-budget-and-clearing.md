@@ -2,7 +2,8 @@
 
 Status: accepted
 Date: 2026-12-10
-Amended: 2026-12-12 — a transcript token-sum nudge under the fraction trigger, default 150k, checkpoint instruction, info-level and never clearing (§3, §7)
+Amended: 2026-12-12 — a transcript token-sum nudge under the fraction trigger, default 150k, checkpoint instruction, info-level and never clearing (§3, §8)
+Amended: 2026-12-15 — clear before fatigue: the clearing policy is measured from every clear and revised from weekly evidence as a scoped, approved, versioned change; safety ceilings fixed (§1, §3, §7, with [014](014-logging-and-weekly-review.md) §4–§5, [019](019-cross-session-memory.md) §4, [022](022-measuring-real-benefit.md) §4, [065](065-feedback-learning.md) §3–§4, [076](076-model-upgrades.md) §1, [085](085-guarded-config.md) §3)
 
 ## Problem
 
@@ -21,6 +22,9 @@ reset, what must be saved first, and who owns the budget?
   absolute token number.
 - Output space is reserved: the checkpoint starts at ~60% of the window and the
   hard stop is ~70%, configurable per model.
+- The starting thresholds are provisional defaults: the trigger fractions are
+  revised only from measured clearing evidence (§7), while the hard-stop and
+  emergency ceilings are changed only by an explicit user policy decision (§7).
 - Usage is measured from real token counts, not from turn count or elapsed time.
 - **Emergency checkpoint reserve.** A single tool result or checkpoint write can
   jump the context past 70%. At 70% normal task turns stop, but one bounded
@@ -46,7 +50,7 @@ reset, what must be saved first, and who owns the budget?
    error revisited, a decision re-litigated. In v1 the kernel detects the
    deterministic ones (the same file read or the same error repeated N times,
    identical tool calls); a human may report the rest in interactive sessions.
-   General semantic quality detection is not in v1 (§7).
+   General semantic quality detection is not in v1 (§8).
 
 On top of these, one measured guard for interactive sessions:
 
@@ -126,13 +130,97 @@ On top of these, one measured guard for interactive sessions:
   model's prompt instructions.
 - Raw transcripts and large tool output: reference the artifact, do not copy it.
 
-### 7. Boundary
+### 7. Clear before fatigue: the policy learns from evidence
+
+- **Rest before fatigue, not after it.** The budget exists to keep the context
+  below the point where quality degrades, not to consume the window. A quality
+  signal that fires (§3 trigger 3) is evidence the clear came too late for that
+  project, model or task class: it is logged at the context size where it first
+  appeared and is a measured miss of the proactive trigger, not only a reason
+  to clear now.
+- **Every clear is measured.** The kernel records each clear (and the
+  checkpoint before it) in the event log ([014](014-logging-and-weekly-review.md)
+  §2); no second store. The record carries the trigger kind (task boundary,
+  fraction, quality signal, emergency reserve, or a user-commanded clear after
+  a nudge, with that provenance), the context used at the trigger (tokens and
+  fraction of the window), the effective threshold, the model id and version,
+  the project and the task class; the nudge events are already recorded (§3).
+  After the clear the kernel derives and records the resume observations from
+  the next session's event log — which checkpoint fields were loaded and used,
+  what had to be re-read, re-asked or redone, and any work lost before the
+  clear; a model-reported summary is not evidence. These are the two costs the
+  policy weighs — tokens spent after the first quality signal (clearing too
+  late) and re-establishment work after the clear (clearing too early).
+- **The weekly review computes clearing quality.** A clearing section of the
+  weekly report ([014](014-logging-and-weekly-review.md) §4) reports, against
+  the project's own baseline ([022](022-measuring-real-benefit.md) §4) and
+  over the retained history of the scope ([014](014-logging-and-weekly-review.md)
+  §3): clears by trigger kind and context fraction; the first quality signal
+  before the clear and the tokens spent after it; post-clear rework and
+  lost-work incidents; checkpoint completeness; and unknown or missing
+  measurements — split by project, model version and task class.
+- **A revision is a proposal, approved and versioned — never silent tuning.**
+  The weekly review may propose a change to a clearing parameter (proactive
+  trigger fraction, nudge threshold, checkpoint field set) for one scope. The
+  proposal states the scope, the field, the old and new value, the evidence
+  window and its sample, the expected effect and a re-verification date; below
+  a configured minimum exposure (default 10 clears in the scope) it is not
+  proposed. It is approved at the single weekly decision point
+  ([014](014-logging-and-weekly-review.md) §5) — approve, revise or reject —
+  with the same human gate as a proposed lesson; where a lesson is the reason
+  for the change, the lesson path ([065](065-feedback-learning.md) §4) links
+  the lesson to the config version. Only after approval does the kernel write
+  the new versioned config value and record the approval; the previous value
+  stays in the version history. Restoring an earlier value is proposed and
+  approved the same way — there is no automatic revert. The clearing policy is
+  kernel-owned configuration: no role may write it; the kernel writes a new
+  version only after the recorded user approval, and the change shows its
+  before/after like any guard edit ([085](085-guarded-config.md) §3).
+- **What evidence may change, and what it may never change.** Evidence may
+  move the proactive trigger, the nudge threshold, the checkpoint field set and
+  a scoped override. It never relaxes the invariants: checkpoint before clear
+  is mandatory (§2); output space stays reserved, and the hard-stop and
+  emergency ceilings (§1, defaults 70% and 85%) are not raised by a measured
+  default — raising a ceiling is a separate explicit user decision recorded as
+  a policy change, and no learned value may clear later than the hard stop.
+  Lowering a trigger (clearing earlier) goes through the same weekly decision
+  point as any other policy change.
+- **Scopes cascade; evidence stays where it was measured.** The scope levels,
+  narrowest first, are: a task class within a project and model version → the
+  project → the model version → the global default. A proposal names one
+  level; a scope without enough data inherits its parent (a task-class value
+  falls back to the project at that model version; a project's to the model
+  version; a model version's to the global default), so a new project, task
+  class or model version starts from the inherited default rather than an
+  unmeasured old value ([076](076-model-upgrades.md) §1). A value proposed for
+  a level wider than a single project requires evidence from more than one
+  project and the quarantine/verification path of
+  [065](065-feedback-learning.md) §4. Past its re-verification date a learned
+  value stops applying and the scope falls back to its parent value until it
+  is re-verified; the date is checked at session start, task planning and the
+  weekly review ([010](010-recommendation-and-decision.md) §5) — a learned
+  value is a hypothesis, not a fact ([024](024-epistemic-status.md),
+  [065](065-feedback-learning.md) §3).
+- **No data, no change; a bad change is proposed for revert.** If clearing
+  events or their measurement are missing, the report shows the gap and the
+  current version stays in force. When the measured effect misses the
+  expectation stated in the proposal — more lost work or rework — it is a
+  regression: the weekly review proposes restoring the previous version
+  through the same decision point, and a lost-work incident is recorded with
+  its evidence like any failure ([014](014-logging-and-weekly-review.md) §2,
+  §6, [011](011-learning-from-failures.md) §3).
+
+### 8. Boundary
 
 v1: token accounting, thresholds per model, the transcript token-sum nudge
 (info-level, interactive sessions), a checkpoint on trigger, and a worker
 restart. Deterministic quality signals (repeated reads/errors, identical tool
-calls) are in; semantic quality-signal detection is not. No learned summarizer;
-compaction is a written summary with the same fields as the checkpoint.
+calls) are in; semantic quality-signal detection is not. Clearing events and
+resume observations are measured and reported weekly, and revisions are
+evidence-gated, user-approved, versioned config changes (§7) — no silent
+auto-tuning, no online learning, no model-chosen threshold. No learned
+summarizer; compaction is a written summary with the same fields as the
+checkpoint.
 
 ## Rationale
 
@@ -144,3 +232,11 @@ compaction is a written summary with the same fields as the checkpoint.
   costs nothing but re-reading.
 - Kernel ownership makes the reset automatic without a human watching a meter,
   and keeps the human gate only for decisions that cannot be undone.
+- Rest before fatigue is cheaper than recovery: a quality signal that fires is
+  already a loss, so a measured clearing policy moves the trigger ahead of the
+  observed onset instead of waiting for the window limit.
+- A clearing policy that cannot measure its own mistakes stays a guess.
+  Measuring both costs — late clears and premature clears — and turning weekly
+  evidence into an approved, versioned, scoped change lets the defaults improve
+  as each project and model accumulates history, while the safety ceilings stay
+  fixed and nothing changes silently.

@@ -6,6 +6,7 @@ Amended: 2026-12-11 — canonical file names, the question record, injection ord
 Amended: 2026-12-12 — adopting a repository that already has memory or instruction files: a per-file diff, user-approved, hashes recorded by the audit log, guard targets protected, staleness checked by hash, no silent overwrite (§7, with 015 §9, 085 §1–§5)
 Amended: 2026-12-12 — REMOVED entries carry a cleanup state, verified before `done` (§4)
 Amended: 2026-12-14 — enabling embeddings requires the security contract of [098](098-embedding-index-security.md) (§8)
+Amended: 2026-12-15 — the checkpoint is measured after the clear: resume observations feed the weekly review and the checkpoint template revision (§4, with [012](012-context-budget-and-clearing.md) §7, [014](014-logging-and-weekly-review.md) §4)
 
 ## Problem
 
@@ -92,6 +93,12 @@ themselves and a guess is never presented as a fact.
 - The checkpoint before clear ([012](012-context-budget-and-clearing.md)) is
   the primary write point: goal, done, in progress, next, open questions,
   decisions.
+- The checkpoint is measured after the clear, not only written before it: the
+  kernel derives from the resumed session's log which fields it used and what
+  it had to re-derive, re-ask or redo; this is recorded and reported in the
+  weekly review ([012](012-context-budget-and-clearing.md) §7,
+  [014](014-logging-and-weekly-review.md) §4), so the checkpoint template is
+  revised from the same evidence as the clearing threshold.
 - A decision is written when it is made; a lesson when an expectation fails
   ([011](011-learning-from-failures.md)); a preference when the user states it
   — a project preference lands in `DECISIONS.md` as a data record with source

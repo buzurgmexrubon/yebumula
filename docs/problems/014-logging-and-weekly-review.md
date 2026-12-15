@@ -9,6 +9,7 @@ Amended: 2026-12-14 — the weekly report includes framework coverage state, con
 Amended: 2026-12-14 — model reasoning is not stored in the event log; the log carries only a pointer event to a separate evidence-only archive (§2); the weekly report covers reasoning coverage and gaps (§4, with [099](099-model-reasoning-archive.md) §1, §6)
 Amended: 2026-12-15 — the weekly report covers parse-check coverage and skips (§4, with [001](001-evidence-and-stopping.md) §4)
 Amended: 2026-12-15 — the weekly report covers control-surface metrics and interface defect classes (§4, with [100](100-control-surface.md) §7, [101](101-interface-quality.md) §8)
+Amended: 2026-12-15 — clearing events and resume observations added to the event schema and retention; the weekly report covers clearing quality and proposed clearing-policy revisions (§2–§4, with [012](012-context-budget-and-clearing.md) §7)
 
 ## Problem
 
@@ -77,6 +78,16 @@ lessons, and what happens when logging itself fails.
   one per eval and case, carrying the eval set id and version, both arm
   identities, model and settings, judge votes with the dissent, and the
   metric; the field list is owned there.
+- Clearing events for [012](012-context-budget-and-clearing.md) §7: one per
+  checkpoint and one per clear, carrying the trigger kind (task boundary,
+  fraction, quality signal, emergency reserve, or a user-commanded clear after
+  a nudge with that provenance), the tokens and window fraction at the
+  trigger, the effective threshold, and the model id and version; the project
+  and task class come from the schema above. One resume-observation event per
+  resumed session is derived by the kernel from that session's log —
+  checkpoint fields loaded and used, re-reads, re-asked questions, repeated
+  edits, lost-work incidents and their evidence references. `012` §7 defines
+  their meaning; the fields are owned here.
 
 ### 3. One event log is the source of truth
 
@@ -95,10 +106,11 @@ lessons, and what happens when logging itself fails.
   weekly reports are kept indefinitely. Expiry is a separate, audited
   **compaction**, not a delete path: before raw events leave the window the
   kernel writes a compacted signed snapshot of the projections (board, attempt
-  ledger, metrics) and keeps permanently the event classes that lessons, use
-  events and eval events reference ([022](022-measuring-real-benefit.md) §5,
-  §8), so evidence links do not dangle. Rotation and a size cap are part of the
-  log module.
+  ledger, metrics) and keeps permanently the event classes that lessons,
+  clearing-policy revisions ([012](012-context-budget-and-clearing.md) §7),
+  use events and eval events reference
+  ([022](022-measuring-real-benefit.md) §5, §8), so evidence links do not
+  dangle. Rotation and a size cap are part of the log module.
 
 ### 4. Weekly review is a scheduled job with an owner
 
@@ -124,7 +136,12 @@ lessons, and what happens when logging itself fails.
   click-to-record latency ([100](100-control-surface.md) §7); interface defect
   classes — dead end, misleading state, silent failure, lost input, latency
   breach, accessibility failure, missing localisation
-  ([101](101-interface-quality.md) §8); and lesson candidates.
+  ([101](101-interface-quality.md) §8); clearing quality — clears by trigger
+  kind and context fraction, the first quality signal before the clear and
+  tokens spent after it, post-clear rework and lost-work incidents, checkpoint
+  completeness and missing measurements, split by project, model version and
+  task class, with any proposed clearing-policy revision and its evidence
+  ([012](012-context-budget-and-clearing.md) §7); and lesson candidates.
 - Every lesson candidate links to the events that justify it — no evidence, no
   lesson.
 
@@ -139,7 +156,8 @@ lessons, and what happens when logging itself fails.
 - The weekly review deduplicates by event id/episode and records the coverage
   window (which events were included, exclusions, published window), so a
   duplicated correction is not counted twice. It ends with one human decision
-  point: approve, revise or reject the proposed lessons.
+  point: approve, revise or reject the proposed lessons and clearing-policy
+  revisions ([012](012-context-budget-and-clearing.md) §7).
 
 ### 6. Failure behaviour
 
