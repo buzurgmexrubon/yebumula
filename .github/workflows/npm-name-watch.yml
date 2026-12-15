@@ -1,0 +1,52 @@
+name: npm-name-watch
+
+# Daily check that the npm package name `yebumula` is still free on the public
+# registry. The name cannot be reserved with an empty placeholder package
+# (npm Dispute Policy treats name-only publication as squatting); this watch
+# replaces that, so the team learns early if someone claims the name.
+# 404 = free, 200 = taken (open an issue once), any other status = check broken.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check npm registry for yebumula
+        id: check
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o "$RUNNER_TEMP/yebumula.json" -w '%{http_code}' https://registry.npmjs.org/yebumula)
+          echo "http_status=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "404" ]; then
+            echo "free: registry returned 404"
+            exit 0
+          fi
+          if [ "$code" = "200" ]; then
+            echo "taken: registry returned 200"
+            exit 0
+          fi
+          echo "unexpected registry status: $code" >&2
+          exit 1
+      - name: Open issue when the name is taken
+        if: steps.check.outputs.http_status == '200'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="npm name yebumula is no longer available"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title --jq '.[].title')
+          if printf '%s\n' "$existing" | grep -Fxq "$title"; then
+            echo "issue already open"
+            exit 0
+          fi
+          body="The npm registry returned HTTP 200 for \`yebumula\` on $(date -u +%Y-%m-%dT%H:%M:%SZ). The name was published or registered by someone else. Registry document: https://registry.npmjs.org/yebumula"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
