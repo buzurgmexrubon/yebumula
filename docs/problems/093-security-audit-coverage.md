@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-12
 Amended: 2026-12-14 — classset v2 adds the client-side and application classes of [097](097-client-side-security.md) §3–§4; framework coverage claims follow [095](095-security-framework-coverage.md) (§2, §4, §7)
+Amended: 2026-12-16 — confirmed findings, escaped defects and incidents map to an attack-technique id in [106](106-threat-model-and-attack-catalog.md) §4; the ledger states and claim rule are shared (§2, §7)
 
 ## Problem
 
@@ -260,6 +261,12 @@ stable fingerprint, and a provenance rule for a diff audit.
   section owns the audit's units and finding classes, while 095 owns the
   framework claim, its pinned edition and its conformance corpus. A framework
   claim does not replace this ledger, and this ledger is not a framework claim.
+- **Technique-level mapping.** Every CONFIRMED finding, escaped defect and
+  incident carries an attack-technique id from
+  [106](106-threat-model-and-attack-catalog.md) §2–§4. A finding with no
+  matching technique adds a row `deferred` there and is a coverage gap; the
+  attack-technique id is separate from the classset token of §4 and does not
+  replace it.
 
 ### 8. Failure behaviour
 

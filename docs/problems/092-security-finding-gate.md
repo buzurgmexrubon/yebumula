@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-16 — every confirmed finding and every rejected pattern later seen in a real exploit maps to an attack-technique id (§5, with [106](106-threat-model-and-attack-catalog.md) §4)
 
 ## Problem
 
@@ -149,7 +150,10 @@ re-verified or covered by a live waiver.
 - A REJECTED pattern that later appears in a real exploit is a lesson
   ([011](011-learning-from-failures.md)): the rejection reason was wrong and the
   case is added to the corpus before the rule changes
-  ([087](087-enforcement-accuracy.md) §3).
+  ([087](087-enforcement-accuracy.md) §3). Every confirmed finding and every
+  rejected pattern later seen in a real exploit carries an attack-technique id
+  from [106](106-threat-model-and-attack-catalog.md) §2–§4; no matching id
+  adds a deferred technique row there.
 
 ### 6. Boundary
 

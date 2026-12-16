@@ -11,6 +11,7 @@ Amended: 2026-12-15 — the weekly report covers parse-check coverage and skips 
 Amended: 2026-12-15 — the weekly report covers control-surface metrics and interface defect classes (§4, with [100](100-control-surface.md) §7, [101](101-interface-quality.md) §8)
 Amended: 2026-12-15 — clearing events and resume observations added to the event schema and retention; the weekly report covers clearing quality and proposed clearing-policy revisions (§2–§4, with [012](012-context-budget-and-clearing.md) §7)
 Amended: 2026-12-15 — weekly reports live in `.yebumula/reports/`; the permanent event classes name reasoning pointers, questions and answers, and forget records; store paths follow the memory map (§3–§4, with [103](103-memory-map.md) §3, §7)
+Amended: 2026-12-16 — the weekly report covers the threat-model and attack-technique catalog state, source triage and red-team case results (§4, with [106](106-threat-model-and-attack-catalog.md) §4, §6)
 
 ## Problem
 
@@ -128,7 +129,13 @@ lessons, and what happens when logging itself fails.
   approval and denial events; open cleanup debts
   ([019](019-cross-session-memory.md) §4); framework coverage state,
   conformance failures and framework edition review
-  ([095](095-security-framework-coverage.md) §5–§7); reasoning archive coverage
+  ([095](095-security-framework-coverage.md) §5–§7); threat-model and
+  attack-technique catalog state — pinned source review, new sources triaged,
+  techniques by state and without a case, failing red-team cases
+  ([106](106-threat-model-and-attack-catalog.md) §4–§6) — threat-model and
+  catalog versions, in-scope counts, examined/`not_applicable`/`deferred`/
+  `blocked`, techniques without a case, owners, overdue reviews and expired
+  waivers; reasoning archive coverage
   and gaps — capture rate by provider and fidelity, `none` reasons,
   missing/expired/quarantined/tombstoned counts, redaction drops, archive size,
   access count and audit uses ([099](099-model-reasoning-archive.md) §6);

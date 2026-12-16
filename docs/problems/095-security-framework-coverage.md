@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-14
+Amended: 2026-12-16 — the technique-level threat model, attack-technique ledger and red-team case corpus live in [106](106-threat-model-and-attack-catalog.md); the crosswalk stays class-level and a crosswalk item with no technique is thin coverage (§2, §5, §9)
 
 ## Problem
 
@@ -274,7 +275,11 @@ out-of-scope with live waivers until a new crosswalk version adds them; this
 document is not a certification, an external audit, or a claim of immunity
 against unknown attacks or a compromised host
 ([036](036-agent-as-attack-surface.md) §7). No learned coverage scorer and no
-automatic "secure" label.
+automatic "secure" label. The technique-level threat model, attack-technique
+ledger and red-team case corpus are
+[106](106-threat-model-and-attack-catalog.md) §1–§5: this crosswalk stays the
+class-level view, and a crosswalk item with no technique row in that ledger is
+reported as thin coverage.
 
 ## Rationale
 

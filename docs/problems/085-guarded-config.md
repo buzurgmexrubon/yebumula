@@ -7,6 +7,7 @@ Amended: 2026-12-11 — an instruction file may declare a path scope, resolved b
 Amended: 2026-12-15 — the context budget and clearing policy are guarded configuration: a threshold or ceiling change is a protected, approved, recorded change (§1, with [012](012-context-budget-and-clearing.md) §1, §7)
 Amended: 2026-12-15 — the full-permission standing grant and the capability ceiling are guarded configuration; no mode waives the guard gate (§1, §3; [102](102-full-permission.md) §2–§3)
 Amended: 2026-12-15 — the environment manifest that declares environments, parity and rollback policy is guarded configuration (§1, with [104](104-deploy-and-environment-parity.md) §1)
+Amended: 2026-12-16 — the threat model and attack-technique catalog are guarded configuration; a change to an asset, boundary, assumption, exclusion or technique row is a protected change (§1, with [106](106-threat-model-and-attack-catalog.md) §1–§2)
 
 ## Problem
 
@@ -80,7 +81,11 @@ The guard files are a single source-of-truth list
 - the environment manifest that declares environments, parity and rollback
   policy ([104](104-deploy-and-environment-parity.md) §1): changing a target
   environment or its parity rule changes what a deploy means; written out of
-  band by the user, never by the agent.
+  band by the user, never by the agent;
+- the threat model and attack-technique catalog
+  ([106](106-threat-model-and-attack-catalog.md) §1–§2): changing an asset,
+  boundary, assumption, exclusion or a technique row changes what is claimed
+  covered; written out of band by the user, never by the agent.
 
 A directory that contains these files is protected for move, copy and delete:
 `mv .claude .claude.bak` disables exactly as effectively as editing one file.
