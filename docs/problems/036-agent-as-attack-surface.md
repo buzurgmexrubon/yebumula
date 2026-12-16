@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-16 — the agent runs under an unprivileged operating account and never as root or an elevated Administrator; startup refusal and elevation denial (§1, with [105](105-operating-privilege.md) §1–§2)
 
 ## Problem
 
@@ -31,6 +32,9 @@ in what sandbox, and how such an invocation is detected.
 ### 1. The agent runs as an isolated capability, not as the user
 
 - The agent process runs in a sandbox with:
+  - an unprivileged operating account: never UID 0, an elevated Administrator
+    token or an ambient administrative capability; elevation is denied
+    ([105](105-operating-privilege.md) §1–§2);
   - a filesystem scope limited to the task workspace (not the home directory);
   - a network allowlist;
   - no ambient secrets: environment variables, keychain items and agent

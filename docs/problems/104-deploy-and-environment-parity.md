@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-15
+Amended: 2026-12-16 — persistent environments declare an unprivileged service account; server install, deploy and containers run under it, never root; operating account is a parity dimension (§1–§3, with [105](105-operating-privilege.md) §4)
 
 ## Problem
 
@@ -75,6 +76,13 @@ that every project inherits one path from a change to production.
     exact approval per instance, and an unattended run parks
     ([057](057-decision-authority.md) §4,
     [102](102-full-permission.md) §3–§5);
+  - **service account** — for a persistent environment, the unprivileged account
+    the supervisor, runner and server-side service run under, named
+    platform-neutrally (account name plus expected UID/GID on POSIX, or SID and
+    non-elevated token state on Windows; a local-first production cell declares
+    only "unprivileged, non-elevated"); never root or an elevated
+    Administrator, and a mismatch is drift
+    ([105](105-operating-privilege.md) §4);
   - **config source** — the key set the environment supplies and where values
     come from (§2);
   - **fingerprint** — the environment fingerprint of [071](071-test-environment-mismatch.md)
@@ -111,7 +119,11 @@ that every project inherits one path from a change to production.
   7. **feature flags and runtime limits** — the flag set and the limits that
      change behaviour;
   8. **filesystem permissions** — file modes and executable bits the
-     distribution relies on ([018](018-implementation-language.md) §7).
+     distribution relies on ([018](018-implementation-language.md) §7);
+  9. **operating account** — the declared service account of §1 (account name
+     plus expected UID/GID or SID and non-elevated token state), compared
+     against the observed process identity; a root or undeclared account is a
+     mismatch ([105](105-operating-privilege.md) §4).
 - A **declared difference** is allowed when the manifest states the dimension
   and the reason (for example, staging uses sandbox credentials and sanitized
   data, [071](071-test-environment-mismatch.md) §1). An undeclared difference
@@ -144,7 +156,11 @@ that every project inherits one path from a change to production.
   contract of [058](058-destructive-shortcuts.md) §2 binds the operation to its
   principal and denies any mismatch. The agent never holds production write
   credentials or raw DDL/DML credentials ([058](058-destructive-shortcuts.md)
-  §2, [102](102-full-permission.md) §2, §4).
+  §2, [102](102-full-permission.md) §2, §4). Every deploy, runner and
+  server-side service runs under the environment's declared unprivileged
+  service account — never root, never a container default-root user — and
+  deploy over SSH uses that account, not `root@`
+  ([105](105-operating-privilege.md) §4).
 - **Every deploy is recorded** in the event log: commit and artifact digest,
   environment, environment fingerprint, the release gate record it was approved
   under (§5), rollback target, principal; intent before the effect and outcome

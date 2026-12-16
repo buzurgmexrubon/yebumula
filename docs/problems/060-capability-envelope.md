@@ -4,6 +4,7 @@ Status: accepted
 Date: 2026-12-11
 Amended: 2026-12-11 — a role is an attenuated grant enforced at the tool boundary and in the sandbox (§8, with 087 §2–§3, 013 §7, 023 §4, 085 §1/§3)
 Amended: 2026-12-15 — a fixed capability ceiling no grant can raise; no permission mode disables the sandbox (§1, §6; [102](102-full-permission.md) §2)
+Amended: 2026-12-16 — the operating account is unprivileged and never root or an elevated Administrator; elevation is outside the fixed ceiling; the platform matrix names identity, privilege-drop and process-isolation controls (§1, §6, §9; [105](105-operating-privilege.md) §1–§3)
 
 ## Problem
 
@@ -63,7 +64,10 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
   writes, direct production write credentials and backups are never grantable
   in-session or by a mode; widening the ceiling is an out-of-band user
   registration or audited policy change. There is no flag that disables the
-  sandbox.
+  sandbox. The operating account is part of the ceiling: the agent runs under
+  an unprivileged account and never as root or an elevated Administrator, and
+  no grant or mode can add administrative privilege
+  ([105](105-operating-privilege.md) §1–§2).
 - **The OS boundary is the only security control; command inspection is
   advisory.** No command-string parser, path guess or launch-time check is a
   security control. Gates that read command text or editor targets
@@ -173,6 +177,10 @@ not OS-enforced, so the spawned process effectively holds the worker's grant.
   ([013](013-permissions-and-approvals.md) §4,
   [057](057-decision-authority.md)); never widen silently.
 - A resource or egress anomaly: pause and ask; no auto-resume.
+- The process starts with an elevated identity — root or an elevated
+  Administrator, an active administrative group or capability outside the
+  minimal allowlist: refuse to start; never continue as if unprivileged
+  ([105](105-operating-privilege.md) §1).
 
 ### 7. Measurement
 
@@ -270,8 +278,11 @@ the control is capability, not prediction.
 - **Per-platform capability matrix.** The distribution states, per platform
   (macOS seatbelt, Linux landlock/namespaces, Windows container or its
   equivalent), which controls exist for subprocesses, PTYs, filesystem
-  mediation, inherited authority and egress. An operation the platform cannot
-  confine is denied; the design never claims mediation it does not have.
+  mediation, inherited authority and egress, plus the operating-identity,
+  privilege-drop and same-account process-isolation controls of
+  [105](105-operating-privilege.md) §3, §7. An operation the platform cannot
+  confine, and a platform that provides no such mechanism for the shared-account
+  case, is denied; the design never claims mediation it does not have.
 
 ## Rationale
 

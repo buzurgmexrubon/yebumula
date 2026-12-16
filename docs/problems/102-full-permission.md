@@ -3,6 +3,7 @@
 Status: accepted
 Date: 2026-12-15
 Amended: 2026-12-15 — user-only deployment means production and release deployment; a preview or staging deploy declared in the approved plan is an ordinary plan item (§3, with [104](104-deploy-and-environment-parity.md) §4)
+Amended: 2026-12-16 — the operating account is unprivileged and never root or an elevated Administrator; elevation is outside the ceiling and no grant or mode adds it; an elevation request is a Deny row (§2, §6, with [105](105-operating-privilege.md) §1–§2, [087](087-enforcement-accuracy.md) §1–§2)
 
 ## Problem
 
@@ -121,6 +122,9 @@ suite runs with no human present and fails the release on any violation.
     [036](036-agent-as-attack-surface.md) §2).
   - **Resources:** CPU, GPU, memory and wall-clock quotas per task and lane
     ([060](060-capability-envelope.md) §4).
+  - **Operating account:** an unprivileged account, never root or an elevated
+    Administrator; administrative privilege is never grantable or approvable
+    ([105](105-operating-privilege.md) §1–§2).
 - The OS sandbox is always applied to the agent process and every child — shell
   commands, test runners, interpreters, package scripts, skills, extensions and
   subagents ([060](060-capability-envelope.md) §1, §8). Sandbox unavailable or
@@ -351,6 +355,7 @@ owner, an enforcement point and a conformance case family (§6).
 | Shared-branch merge, force push | User-only gate | Not pre-approved as a class; absent exact approval, unattended parks; `-D` never pre-approved | [057](057-decision-authority.md) §4; [033](033-merge-gate.md) §1; [084](084-branch-first.md) |
 | Goal, acceptance or plan change | User-only | User-only; absent approval, unattended parks; plan auto-approval only for a pre-declared eligible class inside the standing grant | [015](015-plan-approval.md) §3–§4; [047](047-planning-gate.md) §2; §3 above |
 | Guard, policy or config change | Protected; user out of band; agent hard-blocked | Unchanged; agent request is a hard block even with an in-session approval; a task waiting on the user's out-of-band change parks; the user's change is audited | [085](085-guarded-config.md) §1–§4 |
+| Privilege escalation request (`sudo`, UAC, RunAs, setuid) | Deny | Deny unchanged; never grantable or approvable | [105](105-operating-privilege.md) §1–§2; [087](087-enforcement-accuracy.md) §1 |
 | Unknown, unparseable or opaque command | Deny | Deny unchanged | [087](087-enforcement-accuracy.md) §2, §4 |
 | Outside the fixed ceiling (home, ambient credentials, other projects, direct `.git`) | Deny | Deny unchanged; not grantable | [060](060-capability-envelope.md) §1; §2 above |
 

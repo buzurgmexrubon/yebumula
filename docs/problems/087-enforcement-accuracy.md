@@ -2,6 +2,7 @@
 
 Status: accepted
 Date: 2026-12-11
+Amended: 2026-12-16 — a privilege-escalation request is a Deny class whatever its inner command; wrapper parsing keeps the inner command visible for the record but never makes the escalation allowed (§1–§2, with [105](105-operating-privilege.md) §2)
 Amended: 2026-12-11 — a commit-stage hint names a touched security-sensitive area; advisory, deduped, never an outcome (§1)
 Amended: 2026-12-15 — full permission never changes the three-outcome table; an unanswered Ask parks, a Deny stays denied (§1, §4; [102](102-full-permission.md))
 
@@ -62,7 +63,9 @@ Every rule resolves a parsed command to one of three outcomes before the action:
 - **Deny — no answer available to execution makes it safe.** A destructive
   action on the blast radius of [058](058-destructive-shortcuts.md) §2, egress
   outside the envelope ([060](060-capability-envelope.md) §4), disarming a
-  guard ([085](085-guarded-config.md) §3), or an unclassifiable command
+  guard ([085](085-guarded-config.md) §3), a privilege-escalation request —
+  `sudo`, `su`, `doas`, `pkexec`, Windows `runas`/RunAs, macOS authorization,
+  UAC ([105](105-operating-privilege.md) §2) — or an unclassifiable command
   ([013](013-permissions-and-approvals.md) §8, fail closed).
 
 Deny is not liftable by a permission mode. The only way a denied command runs
@@ -99,7 +102,9 @@ commit gate's blocking checks stay the secret scan of
   classifier sees the command the shell will run, not the characters typed.
 - Wrappers are unwrapped up to a fixed depth; beyond it the command is opaque
   and denied as unknown. `env`, `sudo`, `timeout`, `xargs`, `sh -c` and
-  equivalents keep their inner command visible.
+  equivalents keep their inner command visible for the record; an escalation
+  wrapper is still denied as privilege escalation whatever the inner command
+  ([105](105-operating-privilege.md) §2).
 - Heredocs and here-strings are data passed to a command, not commands to run —
   **unless** the target is a shell, interpreter or command-executing wrapper:
   then the body is unwrapped and parsed under that target's rules, or
